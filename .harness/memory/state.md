@@ -73,6 +73,8 @@ actualizado: 2026-11-05
 
 ## Estado del backlog
 
+- **[2026-11-19] 013** (trazabilidad por agente de las escrituras con API key, ADR-036) implementada y DESPLEGADA (`9a10eebb`, migración `b3c4d5e6f7a8`, respaldo `respaldos/postgres_db-pre-0013-20261119T065749Z.dump`). Consulta: `GET /auth/agent-keys/writes` o SQL de `docs/API.md`. Pendiente: Carlos decide si registrar también las cuentas `agent` por contraseña antes de retirarlas; commits 012/013 sin push.
+
 - **Génesis en modo alineación completada** (2026-09-04): arquitectura detectada y
   registrada en `constitution.md` Art. 2 + `ADR-001`.
 - **[2026-09-04] Feature `001-sidebar-contextual-por-seccion` — `verified` + DESPLEGADA**

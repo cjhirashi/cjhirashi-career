@@ -8,6 +8,19 @@ subtipo: history
 > Append-only, orden cronológico inverso (lo más reciente arriba). Una entrada
 > Session-End por sesión, con el formato fijo de `method.md §10`.
 
+## [2026-11-19] 013 Trazabilidad por agente de las escrituras con API key — implementada y desplegada
+- **Qué pasó:** Carlos ordenó (2026-11-19 00:48 CDMX, vía `main`) que cada escritura hecha con una API key deje el `agent_id` de la key. Las 7 keys de OpenClaw ya estaban en producción y el servidor las trataba como el dueño sin rastro.
+- **Fase alcanzada:** implemented (carril SDD; la orden directa aprueba Gate 1/2). Commit `9a10eebb` (sin push).
+- **Hecho:** tabla `agent_write_log` (migración `b3c4d5e6f7a8`) escrita por un `after_flush` de SQLAlchemy en la misma transacción (una fila por registro creado/modificado/borrado: agente, key, método, ruta, tabla, id, hora; sin valores; falla cerrada); `GET /auth/agent-keys/writes` para consultar; ADR-036 y notas en ADR-032/035.
+- **Pruebas:** 11 nuevas en Postgres desechable (26 con `test_agent_keys`); mutación comprobada; migración up/down/up sobre la restauración del respaldo de producción; `tests/unit` 506 passed y los mismos 16 fallos que en `HEAD` (`test_middleware`, `test_database`).
+- **Despliegue:** respaldo `respaldos/postgres_db-pre-0013-20261119T065749Z.dump` (00:57 CDMX); imagen previa `:pre-0013`; migración antes de recrear `api` (01:09:58 CDMX); `/health` 200. Prueba real 01:10:20 CDMX con key temporal `prueba-trazabilidad` (agent `prueba`) sobre `tags`: crear, editar y borrar dejaron 3 filas; ambas keys de prueba revocadas; las 8 keys reales sin tocar.
+- **Docs actualizadas:** ADR-036, notas en ADR-032/035, arc42 05/06/08/11/12, API/SECURITY/DATABASE/ARCHITECTURE, READMEs de models/services/routes/middleware/alembic, conteos medidos (377 operaciones, 60 modelos, 58 migraciones).
+- **Gate:** sigue cerrado por la cobertura de la spec 010 (0/35 RF), preexistente.
+- **Límites:** no registra las escrituras del Admin ni de cuentas `agent` por contraseña; registros anteriores sin agente.
+- **Hallazgo (spec 012):** el `commit` de `get_db` corre tras enviar la respuesta (FastAPI 0.104.1): crear o revocar una key y usarla en el mismo instante puede dar 401/404 o dejarla vigente unos ms.
+- **Modelos usados:** AIRA (claude-sonnet-5-5); sin subagentes.
+- **Próximo paso:** que `main` consulte `GET /auth/agent-keys/writes?agent_id=<agente>` con la sesión del dueño (o el SQL de `docs/API.md`); decidir si se registran también las cuentas `agent` por contraseña antes de retirarlas.
+
 ## [2026-11-05] Revisión completa de la documentación del producto (arc42, ADR, guías y READMEs)
 - **Qué pasó:** Carlos señaló que la documentación mencionaba Qdrant como si siguiera igual y exigió que cada cambio actualice su documentación y que los docs de este proyecto y de Synapse queden al 100 % con el estado actual. Medido antes de tocar: el arc42 (01 a 12), la mayoría de los ADR, el README raíz y varias guías llevaban entre 64 y 121 commits de código sin editarse (desde agosto o septiembre) y describían un diseño que ya no existe (MCP Server, `/api/v1`, puerto 8001, red `network-cjhirashi-srv`, «diseño en validación»).
 - **Fase alcanzada:** documentación (sin código de producto; solo corregí el `target` del proxy de Vite en `admin` y `portfolio` de `:8001` a `:8000`, y un comentario).
