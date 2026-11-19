@@ -20,6 +20,7 @@ import { CareerResourcePage } from '@/pages/CareerResourcePage'
 import { FilesPage } from '@/pages/FilesPage'
 import { ErrorReportsPage, ErrorReportDetailPage } from '@/pages/ErrorReportsPage'
 import { TasksPage } from '@/pages/TasksPage'
+import { AgentKeysPage } from '@/pages/AgentKeysPage'
 import { AgentPdfTemplatesPage } from '@/pages/AgentPdfTemplatesPage'
 import { AgentPdfTemplateStylesPage } from '@/pages/AgentPdfTemplateStylesPage'
 
@@ -178,6 +179,16 @@ export const App: React.FC = () => {
               <PrivateRoute>
                 <Layout>
                   <AgentPdfTemplateStylesPage />
+                </Layout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/settings/agent-keys"
+            element={
+              <PrivateRoute>
+                <Layout>
+                  <AgentKeysPage />
                 </Layout>
               </PrivateRoute>
             }

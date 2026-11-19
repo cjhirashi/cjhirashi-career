@@ -141,6 +141,10 @@ CRUD sin `POST` (`build_crud_router(create_schema=None)`) de los mensajes del fo
 
 Sin auth para el Portal: lectura de home, about, contact, projects, blog, y `POST /contact-message` (formulario de contacto: honeypot, límite 3/h por IP y correo, guarda en `contact_messages` y avisa al dueño; `services/contact_message_service.py`). Transforma Markdown de una línea por ítem a `List[str]` para que el SPA no conozca esa convención.
 
+### `agent_keys.py` — `/auth/agent-keys`
+
+API keys de agentes externos (ADR-035): crear (el valor plano solo en esa respuesta), listar, reasignar `agent_id` y revocar. Solo con la sesión del dueño; el alcance de las keys (`/career/*` y `POST /files`) las deja fuera de esta ruta. Lógica en `services/agent_key_service.py`.
+
 ### `notifications.py` — `/notifications`
 
 Bandeja de avisos in-app (ADR-016): lista, contador de no leídos, marcar uno y marcar todos como leídos. Los avisos los crean el scheduler (turnos de tareas) y el formulario de contacto.

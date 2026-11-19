@@ -115,6 +115,7 @@ flowchart TB
 | Modelo | Tabla | Rol |
 |---|---|---|
 | `UserNotification` | `user_notifications` | Avisos in-app: mensajes de contacto |
+| `AgentApiKey` | `agent_api_keys` | API keys de agentes externos: solo el hash SHA-256, nombre único entre vigentes (ADR-035) |
 | `ErrorReport` | `error_reports` | Registro centralizado de fallas con huella para deduplicar (ADR-018) |
 | `ContactMessage` | `contact_messages` | Mensajes del formulario de contacto del portafolio |
 | `PersonalProfile` | `personal_profile` | Hechos biográficos de referencia |

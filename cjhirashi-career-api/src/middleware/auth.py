@@ -11,6 +11,7 @@ from sqlalchemy import select
 from typing import Optional
 from models.user import User
 from services.auth_service import AuthService
+from services.agent_key_service import AgentKeyService, has_api_key_prefix
 from database import get_db
 from config import settings
 import logging
@@ -26,6 +27,36 @@ security = HTTPBearer()
 # ============================================================================
 # Dependencias de autenticación
 # ============================================================================
+def _enforce_agent_scope(request: Request) -> None:
+    """Un agente (cuenta de rol `agent` o API key) solo toca datos de carrera y sube archivos.
+
+    La subida es intencionalmente la única operación de /files permitida: listar,
+    cambiar visibilidad, descargar o borrar siguen siendo solo del administrador,
+    así un agente no puede enumerar ni alterar los demás archivos reales de Carlos.
+    """
+    career_path = request.url.path.startswith("/career/")
+    file_upload = request.url.path == "/files" and request.method == "POST"
+    if not career_path and not file_upload:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Agent token is not authorized for this endpoint",
+        )
+
+
+async def _user_from_agent_key(request: Request, raw: str, db: AsyncSession) -> User:
+    """Autentica con una API key de agente (spec 012): el dueño de la key, con alcance de agente."""
+    owner = await AgentKeyService(db).resolve(raw)
+    if owner is None:
+        # Inválida, mal formada o revocada: mismo 401 en los tres casos.
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales inválidas",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    _enforce_agent_scope(request)
+    return owner
+
+
 async def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
@@ -45,6 +76,9 @@ async def get_current_user(
         HTTPException: Si el token es inválido o el usuario no existe
     """
     token = credentials.credentials
+
+    if has_api_key_prefix(token):
+        return await _user_from_agent_key(request, token, db)
 
     # Decodificar y validar token
     try:
@@ -80,22 +114,9 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-    # Dedicated agents must never become general-purpose API users. Their
-    # approved surface is career data, uploading a new public
-    # file (e.g. an agent-generated diagram), and the unauthenticated
-    # /public portal (the latter is handled without this dependency).
-    # File upload is intentionally the *only* /files operation allowed -
-    # listing/visibility/download/delete stay admin-only so an agent token
-    # can never enumerate, toggle, or remove Carlos's other real uploads
-    # (resumes, certificates, ...) via that bucket.
+    # Dedicated agents must never become general-purpose API users.
     if user.access_role == "agent":
-        career_path = request.url.path.startswith("/career/")
-        file_upload = request.url.path == "/files" and request.method == "POST"
-        if not career_path and not file_upload:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Agent token is not authorized for this endpoint",
-            )
+        _enforce_agent_scope(request)
 
         # Agents operate on the portfolio owner's records. An explicit owner_id
         # in the JWT takes precedence; otherwise fall back to the configured

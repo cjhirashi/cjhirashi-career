@@ -791,6 +791,24 @@
       white-space: nowrap;
       border: 0;
     }
+
+    /* Pestañas con texto propio (sin iconos que las distingan): conservan el nombre en el celular. */
+    .view-tabs-labeled .view-tab {
+      min-height: 40px;
+    }
+
+    .view-tabs-labeled .view-tab-icon {
+      display: none;
+    }
+
+    .view-tabs-labeled .view-tab-label {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
   }
 
   .view-tab:hover:not(.is-active):not(.is-indicator) {

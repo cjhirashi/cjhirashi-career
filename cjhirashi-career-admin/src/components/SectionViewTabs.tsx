@@ -33,6 +33,8 @@ interface SectionViewTabsProps {
   /** Keys that navigate. Other tabs are indicators only. */
   interactiveKeys?: string[]
   onSelect?: (key: string) => void
+  /** Mantiene el nombre visible en el celular (los iconos no bastan para distinguir las pestañas). */
+  showLabels?: boolean
 }
 
 /** Folder-style tabs for the views of the current admin section. */
@@ -41,11 +43,12 @@ export const SectionViewTabs: React.FC<SectionViewTabsProps> = ({
   activeKey,
   interactiveKeys,
   onSelect,
+  showLabels,
 }) => {
   if (views.length === 0) return null
   const clickable = new Set(interactiveKeys ?? [])
   return (
-    <div className="view-tabs" role="tablist" aria-label="Vistas de la sección">
+    <div className={clsx('view-tabs', showLabels && 'view-tabs-labeled')} role="tablist" aria-label="Vistas de la sección">
       {views.map((view) => {
         const selected = view.key === activeKey
         const isButton = clickable.has(view.key) && Boolean(onSelect)

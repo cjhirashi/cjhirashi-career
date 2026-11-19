@@ -33,6 +33,10 @@ graph LR
 
 Las cuentas con `access_role = agent` son para agentes externos. `middleware/auth.py` solo les permite `/career/*` y `POST /files` (subida); cualquier otra ruta responde **403** «Agent token is not authorized for this endpoint». No pueden listar, cambiar la visibilidad, descargar ni borrar archivos, para que un token de agente no enumere ni retire los archivos reales de Carlos. Las rutas `/public` no pasan por esta dependencia.
 
+## API keys de agente
+
+El dueño crea desde el Admin (`/settings/agent-keys`) keys `cjc_ak_…` de larga vida para agentes externos (ADR-035). En la base solo se guarda su SHA-256 (`agent_api_keys.key_hash`); el valor plano se muestra una vez. `middleware/auth.py` las acepta como `Authorization: Bearer` y las limita al mismo alcance del rol `agent` (`/career/*` y `POST /files`), de modo que una key no puede crear ni revocar keys. Una key inválida, mal formada, revocada o de un dueño inactivo responde el mismo **401**. `last_used_at` se actualiza en modo mejor esfuerzo.
+
 ## Aislamiento por usuario
 
 Todo endpoint de carrera filtra por el `user_id` del **token**, nunca del cuerpo de la petición (`CareerRepository`). Un recurso de otro usuario responde `404`, no `403`, para no revelar su existencia. El portal público lee con el usuario dueño del portafolio (`PUBLIC_PORTAL_USER_ID`).

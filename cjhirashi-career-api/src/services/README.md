@@ -96,6 +96,7 @@ Vacío. Los consumidores importan módulos concretos (`from services import stor
 
 | Módulo | Rol |
 |---|---|
+| `agent_key_service.py` | API keys de agentes externos: genera `cjc_ak_…`, guarda solo el hash, resuelve la key a su dueño activo y actualiza `last_used_at` (mejor esfuerzo) |
 | `contact_message_service.py` | Lógica de los mensajes de contacto del portafolio: valida, limita la tasa, guarda y avisa al dueño |
 | `error_reporting.py` | Camino de **escritura** del registro de fallas (ADR-018): huella, deduplicación y decorador `capture_errors` |
 | `error_report_service.py` | Camino de **lectura y gestión** del registro de fallas: lista, resumen, resolver y purgar |

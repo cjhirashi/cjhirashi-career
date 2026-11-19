@@ -27,6 +27,7 @@ from routes import pdf_templates, pdf_template_styles
 from routes import files
 from routes import public
 from routes import notifications
+from routes import agent_keys
 from routes import error_reports
 from routes import events
 from routes import portal_metrics
@@ -262,6 +263,7 @@ app.include_router(career_metrics.router)
 app.include_router(career_methodologies.router)
 app.include_router(bedrock_tasks.router)
 app.include_router(notifications.router)
+app.include_router(agent_keys.router)
 app.include_router(admin_contact_messages.router)
 app.include_router(pdf_templates.router)
 app.include_router(pdf_template_styles.router)

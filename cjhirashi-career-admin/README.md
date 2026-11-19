@@ -10,7 +10,7 @@ SPA privada (puerto host 8002) con la que Carlos gestiona su carrera, los agente
 - **Carrera**: vista genérica por recurso (`/career/:resourceKey/:recordSlug?`: identidad, competencias, evidencia, vacantes, aplicaciones, contactos, entrevistas, CVs, cartas…) y archivos (`/files`).
 - **Tareas** (`/tasks`): lista, kanban, calendario y Gantt.
 - **Plantillas y estilos de PDF** (`/agent/pdf-templates`, `/agent/pdf-template-styles`): las rutas conservan el prefijo `/agent` por compatibilidad.
-- **Configuración**: registro de errores (`/settings/error-reports`).
+- **Configuración**: registro de errores (`/settings/error-reports`) y API keys de agentes externos (`/settings/agent-keys`, ADR-035).
 - **Notificaciones**: campana con los mensajes de contacto del portal.
 
 ## Stack

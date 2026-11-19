@@ -269,6 +269,7 @@ Definida en migraciones o scripts SQL; agrega métricas semanales de búsqueda.
 | `e5f6a7b8c9d0` | `agent_profile_ids` en `operational_methodologies` (columna retirada en `8d4f2a6c1e93`) |
 | `8d4f2a6c1e93` | Retiro del subsistema Bedrock y del catálogo de agentes |
 | `9e5a3b7d2c04` | Retiro del descubrimiento de vacantes (columnas de board) |
+| `a0c1d2e3f4b5` | Tabla `agent_api_keys` (API keys de agentes externos, ADR-035) |
 
 ```bash
 cd cjhirashi-career-api/

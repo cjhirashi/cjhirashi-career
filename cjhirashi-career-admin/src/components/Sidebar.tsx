@@ -15,6 +15,7 @@ import {
   ClipboardList,
   Settings,
   AlertTriangle,
+  KeyRound,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -60,6 +61,7 @@ const PDF_LINKS: NavLink[] = [
 ]
 
 const SETTINGS_LINKS: NavLink[] = [
+  { label: 'API keys de agentes', path: '/settings/agent-keys', icon: KeyRound },
   { label: 'Reportes de Falla', path: '/settings/error-reports', icon: AlertTriangle, countKey: 'errorsPending' },
   {
     label: 'Metodologías Operativas',

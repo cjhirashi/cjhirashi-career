@@ -32,6 +32,19 @@ Referencia rápida de todos los endpoints. Para detalle por dominio, ver los REA
 
 ---
 
+## API keys de agentes — `/auth/agent-keys`
+
+Solo con la sesión del dueño (JWT); una key de agente recibe 403 aquí. El valor plano de la key solo viaja en la respuesta de la creación.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/auth/agent-keys` | Crea una key. Body `{label (1–64), agent_id?}`; 201 con `{id, label, key, agent_id, created_at}`; 409 si el nombre ya está en una key vigente |
+| GET | `/auth/agent-keys` | Lista las keys del dueño (vigentes y revocadas) sin el valor ni el hash |
+| PATCH | `/auth/agent-keys/{id}` | Cambia `agent_id` de una key vigente; 404 si es ajena, inexistente o revocada |
+| DELETE | `/auth/agent-keys/{id}` | Revoca la key (204); 404 si es ajena o inexistente |
+
+Uso: `Authorization: Bearer cjc_ak_…` en `/career/*` y `POST /files`; cualquier otra ruta responde 403 y una key inválida o revocada, 401.
+
 ## Carrera — CRUD genérico — `/career/{resource}`
 
 → [sections/infrastructure/README.md](sections/infrastructure/README.md)
@@ -219,8 +232,8 @@ Además, bajo `/agent-tasks`: `GET /agent-tasks/distinct/{campo}`; bajo `/files`
 | 201 | Creado |
 | 204 | Sin contenido (delete exitoso) |
 | 400 | Request inválido |
-| 401 | Token ausente/inválido |
-| 403 | Token de rol `agent` fuera de su lista de rutas, o cuenta inactiva |
+| 401 | Token o API key ausente, inválida o revocada |
+| 403 | Token de rol `agent` o API key de agente fuera de su lista de rutas, o cuenta inactiva |
 | 404 | Recurso no encontrado |
 | 429 | Límite de tasa excedido (contacto, analítica, ingesta de errores) |
 | 422 | Error de validación Pydantic |

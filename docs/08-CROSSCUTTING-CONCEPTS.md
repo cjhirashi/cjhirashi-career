@@ -14,10 +14,11 @@
 | Portal público | Sin autenticación; CORS restringido y límites de tasa | Solo lectura de lo publicable (`/public/*`); escribe contacto y analítica |
 | Admin Panel | JWT HS256 emitido por `POST /auth/login` (acceso 7 días, refresco 30), contraseñas con bcrypt (12 rondas) | Acceso completo del único administrador a sus datos |
 | Agente externo | JWT de un usuario con `access_role = agent` | Solo `/career/*` y `POST /files` (subida); lo demás responde 403 (`middleware/auth.py`) |
+| Agente externo con API key | `Authorization: Bearer cjc_ak_…`, creada por el dueño en el Admin (hash SHA-256 en `agent_api_keys`, ADR-035) | Mismo alcance que el rol `agent`; sin gestión de keys; revocable al instante |
 
 - **Aislamiento por usuario**: todo endpoint de carrera filtra por el `user_id` del token. El portal público lee con el usuario dueño del portafolio (`PUBLIC_PORTAL_USER_ID`).
 - **Sin RBAC multiusuario**: hay un administrador y cuentas de agente acotadas.
-- **Punto de mayor sensibilidad**: el token `agent` puede escribir datos de carrera sin supervisión en tiempo real.
+- **Punto de mayor sensibilidad**: el token `agent` y las API keys de agente pueden escribir datos de carrera sin supervisión en tiempo real.
 
 ## Persistencia
 

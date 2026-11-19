@@ -1,6 +1,6 @@
 # Autenticación — `/auth`
 
-Gestión de usuarios y tokens JWT para el Admin Panel y los agentes externos (rol `agent`).
+Gestión de usuarios y tokens JWT para el Admin Panel y los agentes externos (rol `agent` o API key `cjc_ak_…`, ADR-035; sus rutas en `routes/agent_keys.py`).
 
 ## Arquitectura
 

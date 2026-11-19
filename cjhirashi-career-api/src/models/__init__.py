@@ -68,6 +68,7 @@ from models.operational_methodology import OperationalMethodology
 # Tablero de tareas
 from models.bedrock_task import BedrockTask
 from models.user_notification import UserNotification
+from models.agent_api_key import AgentApiKey
 from models.error_report import ErrorReport
 from models.pdf_output_template import PdfOutputTemplate
 from models.pdf_template_style import PdfTemplateStyle
@@ -144,6 +145,7 @@ __all__ = [
     # Tablero de tareas
     "BedrockTask",
     "UserNotification",
+    "AgentApiKey",
     "ErrorReport",
     "PdfOutputTemplate",
     "PdfTemplateStyle",
