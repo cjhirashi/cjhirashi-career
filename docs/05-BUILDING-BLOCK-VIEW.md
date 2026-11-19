@@ -58,7 +58,7 @@ SPA React sin estado de negocio: `/`, `/about`, `/projects`, `/projects/:slug`, 
 
 ## Nivel 2 — API REST
 
-Capas: `routes/` → `services/` → `repositories/` → `models/` (la lógica de negocio vive en `services/`). 419 operaciones HTTP en 282 rutas.
+Capas: `routes/` → `services/` → `repositories/` → `models/` (la lógica de negocio vive en `services/`). 377 operaciones HTTP en 244 rutas.
 
 | Dominio | Módulos de ruta | Servicios principales |
 |---|---|---|
@@ -74,7 +74,7 @@ Autorización: `middleware/auth.py` valida el JWT y restringe el rol `agent` a `
 
 ## Nivel 2 — PostgreSQL
 
-Una instancia (`postgres_db`) con la base `career_db`: 58 tablas y 56 migraciones Alembic (head `9e5a3b7d2c04`). Dominios: usuarios y sesiones; carrera (identidad, búsqueda y vacantes, presencia digital, soporte y metodologías); tareas (`bedrock_tasks`); archivos; analítica del portafolio (`portal_*`); observabilidad (`audit_logs`, `error_reports`, `events`, `user_notifications`); y mensajes de contacto. El esquema, los IDs prefijados y las migraciones están en [`DATABASE.md`](../cjhirashi-career-api/docs/DATABASE.md), que es la fuente de verdad.
+Una instancia (`postgres_db`) con la base `career_db`: 60 tablas y 58 migraciones Alembic (head `b3c4d5e6f7a8`). Dominios: usuarios y sesiones; carrera (identidad, búsqueda y vacantes, presencia digital, soporte y metodologías); tareas (`bedrock_tasks`); archivos; analítica del portafolio (`portal_*`); observabilidad (`audit_logs`, `agent_write_log`, `error_reports`, `events`, `user_notifications`); y mensajes de contacto. El esquema, los IDs prefijados y las migraciones están en [`DATABASE.md`](../cjhirashi-career-api/docs/DATABASE.md), que es la fuente de verdad.
 
 ## Interfaces entre bloques
 

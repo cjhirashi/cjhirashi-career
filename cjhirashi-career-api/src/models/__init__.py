@@ -69,6 +69,7 @@ from models.operational_methodology import OperationalMethodology
 from models.bedrock_task import BedrockTask
 from models.user_notification import UserNotification
 from models.agent_api_key import AgentApiKey
+from models.agent_write_log import AgentWriteLog
 from models.error_report import ErrorReport
 from models.pdf_output_template import PdfOutputTemplate
 from models.pdf_template_style import PdfTemplateStyle
@@ -146,6 +147,7 @@ __all__ = [
     "BedrockTask",
     "UserNotification",
     "AgentApiKey",
+    "AgentWriteLog",
     "ErrorReport",
     "PdfOutputTemplate",
     "PdfTemplateStyle",

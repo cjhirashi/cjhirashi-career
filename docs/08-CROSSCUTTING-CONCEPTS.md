@@ -23,7 +23,7 @@
 ## Persistencia
 
 - **PostgreSQL** es la única fuente de verdad de carrera; la API la usa con SQLAlchemy 2 async (asyncpg).
-- **Esquema**: Alembic es la fuente de verdad para despliegues (`alembic upgrade head`); 53 migraciones. Detalle y dominios: [`cjhirashi-career-api/docs/DATABASE.md`](../cjhirashi-career-api/docs/DATABASE.md).
+- **Esquema**: Alembic es la fuente de verdad para despliegues (`alembic upgrade head`); 58 migraciones. Detalle y dominios: [`cjhirashi-career-api/docs/DATABASE.md`](../cjhirashi-career-api/docs/DATABASE.md).
 - **IDs prefijados** por recurso (p. ej. `comp-12`) .
 - **Archivos** en MinIO (bucket único), con metadatos y visibilidad en `file_uploads`.
 - **Respaldo** de PostgreSQL antes de cualquier migración con datos.
@@ -37,6 +37,7 @@
 
 - **Logs**: `logging` a stdout (INFO; DEBUG si `DEBUG=true`).
 - **`audit_logs`**: historial de las escrituras de agentes anteriores al 2026-11-11 (estado antes y después, usuario, recurso, IP); ya no recibe filas. Las ediciones manuales del Admin no se auditan.
+- **`agent_write_log`** (ADR-036): una fila por registro creado, modificado o borrado con una API key de agente (`agent_id` y `key_id` de la key al escribir, método, ruta, tabla, id y hora), escrita por un evento `after_flush` en la misma transacción que la escritura; sin valores del cuerpo ni la key. Se consulta con `GET /auth/agent-keys/writes` (sesión del dueño). Las escrituras del Admin y de cuentas `agent` por contraseña no se registran.
 
 ## Seguridad
 

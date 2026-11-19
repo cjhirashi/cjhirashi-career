@@ -20,7 +20,7 @@ Un agente externo entraba con usuario y contraseña de una cuenta de rol `agent`
 ## Consecuencias
 
 - Las cuentas de agente por contraseña siguen funcionando; retirarlas o migrar la herramienta `career_api` es un paso aparte.
-- Las escrituras por key no se auditan (igual que las del rol `agent`, ADR-032).
+- ~~Las escrituras por key no se auditan~~ — revisado por el [ADR-036](036-trazabilidad-escrituras-por-agente.md): desde 2026-11-19 cada escritura con key deja una fila en `agent_write_log` con el `agent_id` de la key. Las del rol `agent` por contraseña siguen sin registro.
 - Una key filtrada da acceso de escritura a los datos de carrera hasta que se revoque; la revocación es inmediata.
 - `last_used_at` se actualiza en cada uso en modo mejor esfuerzo.
 

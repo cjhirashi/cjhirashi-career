@@ -143,7 +143,7 @@ Sin auth para el Portal: lectura de home, about, contact, projects, blog, y `POS
 
 ### `agent_keys.py` — `/auth/agent-keys`
 
-API keys de agentes externos (ADR-035): crear (el valor plano solo en esa respuesta), listar, reasignar `agent_id` y revocar. Solo con la sesión del dueño; el alcance de las keys (`/career/*` y `POST /files`) las deja fuera de esta ruta. Lógica en `services/agent_key_service.py`.
+API keys de agentes externos (ADR-035): crear (el valor plano solo en esa respuesta), listar, reasignar `agent_id` y revocar. Solo con la sesión del dueño; el alcance de las keys (`/career/*` y `POST /files`) las deja fuera de esta ruta. Lógica en `services/agent_key_service.py`. `GET /auth/agent-keys/writes` lista las escrituras hechas con keys del dueño (filtros por agente, key, tabla, registro, operación y fecha; ADR-036), con `services/agent_write_audit.py`.
 
 ### `notifications.py` — `/notifications`
 

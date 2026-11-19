@@ -232,7 +232,8 @@ El subsistema Bedrock (conversaciones, uso, perfiles, herramientas) se retiró e
 | Tabla | Modelo | Propósito |
 |-------|--------|-----------|
 | `file_uploads` | `FileUpload` | Metadatos MinIO (path, mime, category, is_public) |
-| `audit_logs` | `AuditLog` | Cambios del agente (old/new values JSON) |
+| `audit_logs` | `AuditLog` | Cambios del agente (old/new values JSON); solo historial anterior al 2026-11-11 |
+| `agent_write_log` | `AgentWriteLog` | Escrituras hechas con una API key de agente: agente, key, método, ruta, tabla, id del registro y hora; sin valores (ADR-036) |
 | `events` | `Event` | Tracking de actividad (18 tipos) |
 | `metrics` | `Metrics` | Métricas precomputadas por usuario |
 
@@ -270,6 +271,7 @@ Definida en migraciones o scripts SQL; agrega métricas semanales de búsqueda.
 | `8d4f2a6c1e93` | Retiro del subsistema Bedrock y del catálogo de agentes |
 | `9e5a3b7d2c04` | Retiro del descubrimiento de vacantes (columnas de board) |
 | `a0c1d2e3f4b5` | Tabla `agent_api_keys` (API keys de agentes externos, ADR-035) |
+| `b3c4d5e6f7a8` | Tabla `agent_write_log` (escrituras hechas con API key, por agente; ADR-036) |
 
 ```bash
 cd cjhirashi-career-api/

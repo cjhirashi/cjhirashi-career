@@ -37,6 +37,8 @@ Las cuentas con `access_role = agent` son para agentes externos. `middleware/aut
 
 El dueño crea desde el Admin (`/settings/agent-keys`) keys `cjc_ak_…` de larga vida para agentes externos (ADR-035). En la base solo se guarda su SHA-256 (`agent_api_keys.key_hash`); el valor plano se muestra una vez. `middleware/auth.py` las acepta como `Authorization: Bearer` y las limita al mismo alcance del rol `agent` (`/career/*` y `POST /files`), de modo que una key no puede crear ni revocar keys. Una key inválida, mal formada, revocada o de un dueño inactivo responde el mismo **401**. `last_used_at` se actualiza en modo mejor esfuerzo.
 
+**Trazabilidad por agente (ADR-036):** `middleware/auth.py` marca la sesión de cada petición con key de escritura, y un evento `after_flush` (`services/agent_write_audit.py`) inserta en `agent_write_log`, en la misma transacción, una fila por registro creado, modificado o borrado: `agent_id` y `key_id` de la key al escribir, método, ruta sin query, tabla, id y hora. No guarda la key, su hash ni valores del cuerpo. Falla cerrada: si el log no se puede escribir, la escritura falla. `agent_id` es una etiqueta de la key, no una identidad verificada. No registra las escrituras del Admin ni de las cuentas de rol `agent` por contraseña.
+
 ## Aislamiento por usuario
 
 Todo endpoint de carrera filtra por el `user_id` del **token**, nunca del cuerpo de la petición (`CareerRepository`). Un recurso de otro usuario responde `404`, no `403`, para no revelar su existencia. El portal público lee con el usuario dueño del portafolio (`PUBLIC_PORTAL_USER_ID`).

@@ -12,6 +12,7 @@ from typing import Optional
 from models.user import User
 from services.auth_service import AuthService
 from services.agent_key_service import AgentKeyService, has_api_key_prefix
+from services.agent_write_audit import start_agent_write_audit
 from database import get_db
 from config import settings
 import logging
@@ -45,8 +46,8 @@ def _enforce_agent_scope(request: Request) -> None:
 
 async def _user_from_agent_key(request: Request, raw: str, db: AsyncSession) -> User:
     """Autentica con una API key de agente (spec 012): el dueño de la key, con alcance de agente."""
-    owner = await AgentKeyService(db).resolve(raw)
-    if owner is None:
+    found = await AgentKeyService(db).authenticate(raw)
+    if found is None:
         # Inválida, mal formada o revocada: mismo 401 en los tres casos.
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -54,6 +55,15 @@ async def _user_from_agent_key(request: Request, raw: str, db: AsyncSession) -> 
             headers={"WWW-Authenticate": "Bearer"},
         )
     _enforce_agent_scope(request)
+    key, owner = found
+    start_agent_write_audit(
+        db,
+        owner_id=owner.id,
+        key_id=key.id,
+        agent_id=key.agent_id,
+        method=request.method,
+        path=request.url.path,
+    )
     return owner
 
 

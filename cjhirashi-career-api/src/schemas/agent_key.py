@@ -33,3 +33,18 @@ class AgentKeyCreated(BaseModel):
     key: str
     agent_id: Optional[str] = None
     created_at: datetime
+
+
+class AgentWriteOut(BaseModel):
+    id: int
+    occurred_at: datetime
+    agent_id: Optional[str] = None
+    key_id: str
+    operation: str
+    resource: str
+    record_id: Optional[str] = None
+    method: str
+    request_path: str
+
+    class Config:
+        from_attributes = True

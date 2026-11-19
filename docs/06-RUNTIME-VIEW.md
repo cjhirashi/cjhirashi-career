@@ -81,7 +81,7 @@ sequenceDiagram
 1. El Admin envía el cambio al CRUD genérico `/career/{recurso}` (IDs prefijados, p. ej. `comp-12`).
 2. La API valida el esquema y limita todo al `user_id` del token.
 3. La escritura no dispara ningún indexado.
-4. Las ediciones manuales no generan `audit_logs`: `audit_logs` conserva el historial de escrituras de agentes anteriores al 2026-11-11 y ya no recibe filas.
+4. Las ediciones manuales no generan `audit_logs`: `audit_logs` conserva el historial de escrituras de agentes anteriores al 2026-11-11 y ya no recibe filas. Si la escritura llega con una API key de agente, la misma transacción deja una fila en `agent_write_log` con el agente, el método, la tabla y el id del registro (ADR-036).
 
 ## Analítica del portafolio: de la visita al tablero
 

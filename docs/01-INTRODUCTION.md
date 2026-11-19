@@ -30,7 +30,7 @@ Los **agentes de IA** no son un canal propio: son clientes externos de la API RE
 | 1 | Portal público | `cjhirashi-career-portfolio` | SPA React: Inicio, Sobre mí, Proyectos, Blog, Contacto, Privacidad; rastreador de analítica |
 | 2 | Admin Panel | `cjhirashi-career-admin` | SPA React: carrera, vacantes, archivos, PDF, métricas, mensajes de contacto, agentes |
 | 3 | API REST | `cjhirashi-career-api` | FastAPI: autenticación, CRUD de carrera, PDF (WeasyPrint), archivos, analítica; dueña del esquema |
-| 4 | PostgreSQL | `postgres_db` | Persistencia de todo el negocio (69 modelos, 53 migraciones Alembic) |
+| 4 | PostgreSQL | `postgres_db` | Persistencia de todo el negocio (60 modelos, 58 migraciones Alembic) |
 | 5 | MinIO | `minio_storage` | Archivos (bucket único; los públicos se sirven como archivos públicos) |
 
 Detalle de bloques: [05-BUILDING-BLOCK-VIEW.md](./05-BUILDING-BLOCK-VIEW.md). Despliegue: [07-DEPLOYMENT-VIEW.md](./07-DEPLOYMENT-VIEW.md).

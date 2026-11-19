@@ -96,6 +96,7 @@ Vacío. Los consumidores importan módulos concretos (`from services import stor
 
 | Módulo | Rol |
 |---|---|
+| `agent_write_audit.py` | Trazabilidad por agente (ADR-036): `start_agent_write_audit` marca la sesión, un listener `after_flush` inserta en `agent_write_log` una fila por registro creado/modificado/borrado con key (misma transacción, falla cerrada) y `AgentWriteAuditService.list` la consulta |
 | `agent_key_service.py` | API keys de agentes externos: genera `cjc_ak_…`, guarda solo el hash, resuelve la key a su dueño activo y actualiza `last_used_at` (mejor esfuerzo) |
 | `contact_message_service.py` | Lógica de los mensajes de contacto del portafolio: valida, limita la tasa, guarda y avisa al dueño |
 | `error_reporting.py` | Camino de **escritura** del registro de fallas (ADR-018): huella, deduplicación y decorador `capture_errors` |

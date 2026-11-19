@@ -42,8 +42,11 @@ Solo con la sesión del dueño (JWT); una key de agente recibe 403 aquí. El val
 | GET | `/auth/agent-keys` | Lista las keys del dueño (vigentes y revocadas) sin el valor ni el hash |
 | PATCH | `/auth/agent-keys/{id}` | Cambia `agent_id` de una key vigente; 404 si es ajena, inexistente o revocada |
 | DELETE | `/auth/agent-keys/{id}` | Revoca la key (204); 404 si es ajena o inexistente |
+| GET | `/auth/agent-keys/writes` | Escrituras hechas con keys del dueño, de la más reciente a la más antigua (ADR-036). Filtros opcionales `agent_id`, `key_id`, `resource` (tabla, p. ej. `tags`), `record_id`, `operation` (`create`/`update`/`delete`), `since` (ISO 8601 con zona), `skip`, `limit` (1–200, 50 por defecto). Cada fila: `id`, `occurred_at`, `agent_id`, `key_id`, `operation`, `resource`, `record_id`, `method`, `request_path` |
 
-Uso: `Authorization: Bearer cjc_ak_…` en `/career/*` y `POST /files`; cualquier otra ruta responde 403 y una key inválida o revocada, 401.
+Uso: `Authorization: Bearer cjc_ak_…` en `/career/*` y `POST /files`; cualquier otra ruta responde 403 y una key inválida o revocada, 401. Toda escritura con key (POST, PUT, PATCH, DELETE) deja su rastro en `agent_write_log` sin cambiar la respuesta.
+
+Consulta directa por SQL (`docker exec postgres_db psql -U career_admin -d career_db`): `SELECT occurred_at, operation, resource, record_id, method, request_path FROM agent_write_log WHERE agent_id = 'aira' ORDER BY occurred_at DESC LIMIT 50;`
 
 ## Carrera — CRUD genérico — `/career/{resource}`
 

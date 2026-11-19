@@ -27,7 +27,7 @@ Scheme `HTTPBearer()` lee `Authorization: Bearer <token>`.
 | `get_current_user` | Decodifica access token (`AuthService`), carga `User` por `sub`, exige `is_active`. 401 si falta token, firma inválida, usuario inexistente o inactivo. |
 | `get_optional_current_user` | Igual pero retorna `None` sin header (rutas mixtas). |
 
-`get_current_user` también acepta `Authorization: Bearer cjc_ak_…` (API key de agente, ADR-035): la resuelve con `AgentKeyService`, autentica como el dueño de la key y aplica el mismo alcance del rol `agent` (`/career/*` y `POST /files`, 403 fuera de él); inválida, mal formada o revocada → 401.
+`get_current_user` también acepta `Authorization: Bearer cjc_ak_…` (API key de agente, ADR-035): la resuelve con `AgentKeyService`, autentica como el dueño de la key y aplica el mismo alcance del rol `agent` (`/career/*` y `POST /files`, 403 fuera de él); inválida, mal formada o revocada → 401. En POST/PUT/PATCH/DELETE marca además la sesión con `start_agent_write_audit` para que cada cambio quede en `agent_write_log` con el agente de la key (ADR-036).
 
 El `user_id` del token es el único origen de aislamiento: body y query nunca eligen el dueño de la fila.
 

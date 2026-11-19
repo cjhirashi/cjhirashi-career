@@ -104,6 +104,11 @@ class AgentKeyService:
 
     async def resolve(self, raw: str) -> Optional[User]:
         """El dueño activo de la key vigente `raw`, o `None` si no debe autenticar."""
+        found = await self.authenticate(raw)
+        return found[1] if found else None
+
+    async def authenticate(self, raw: str) -> Optional[tuple[AgentApiKey, User]]:
+        """La key vigente `raw` con su dueño activo, o `None` si no debe autenticar."""
         if not is_well_formed_api_key(raw):
             return None
         result = await self.db.execute(
@@ -115,7 +120,7 @@ class AgentKeyService:
         if row is None or not row[1].is_active:
             return None
         await self._touch(row[0].id)
-        return row[1]
+        return row[0], row[1]
 
     async def _get_owned(self, owner_id: str, key_id: str) -> Optional[AgentApiKey]:
         result = await self.db.execute(

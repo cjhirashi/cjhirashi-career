@@ -13,7 +13,7 @@ El plan original en tres fases (sistema manual, MCP Server, Agent Bedrock) se cu
 
 | Bloque | Qué incluye | Referencia |
 |---|---|---|
-| **API REST + PostgreSQL** | JWT, CRUD de carrera (≈48 recursos bajo `/career`), archivos en MinIO, PDF, health checks; 419 operaciones, 58 tablas, 56 migraciones | [`cjhirashi-career-api/`](../cjhirashi-career-api/README.md) |
+| **API REST + PostgreSQL** | JWT, CRUD de carrera (≈48 recursos bajo `/career`), archivos en MinIO, PDF, health checks; 377 operaciones, 60 tablas, 58 migraciones | [`cjhirashi-career-api/`](../cjhirashi-career-api/README.md) |
 | **Admin Panel** | 24 pantallas: dashboard, recursos de carrera, archivos, tareas (lista, kanban, calendario, Gantt), PDF, métricas, configuración | [`cjhirashi-career-admin/`](../cjhirashi-career-admin/README.md) |
 | **Portal público** | Inicio, Sobre mí, Proyectos, Blog, Contacto, Privacidad | [`cjhirashi-career-portfolio/`](../cjhirashi-career-portfolio/README.md) |
 | **Spec 007** | Vacantes: etapa del proceso y estado calculado (verified) | — |

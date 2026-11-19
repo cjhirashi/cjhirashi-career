@@ -115,6 +115,7 @@ flowchart TB
 | Modelo | Tabla | Rol |
 |---|---|---|
 | `UserNotification` | `user_notifications` | Avisos in-app: mensajes de contacto |
+| `AgentWriteLog` | `agent_write_log` | Una fila por registro creado, modificado o borrado con una API key de agente: agente, key, método, ruta, tabla, id y hora; sin valores (ADR-036) |
 | `AgentApiKey` | `agent_api_keys` | API keys de agentes externos: solo el hash SHA-256, nombre único entre vigentes (ADR-035) |
 | `ErrorReport` | `error_reports` | Registro centralizado de fallas con huella para deduplicar (ADR-018) |
 | `ContactMessage` | `contact_messages` | Mensajes del formulario de contacto del portafolio |

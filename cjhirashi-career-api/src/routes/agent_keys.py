@@ -4,16 +4,18 @@ Gestión de las API keys de agentes externos (spec 012).
 Solo con la sesión del dueño: una key de agente no puede crear ni revocar keys
 porque el middleware limita a las keys a `/career/*` y `POST /files`.
 """
-from typing import List
+from datetime import datetime
+from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
 from middleware.auth import get_current_user
 from models.user import User
-from schemas.agent_key import AgentKeyCreate, AgentKeyCreated, AgentKeyOut, AgentKeyUpdate
+from schemas.agent_key import AgentKeyCreate, AgentKeyCreated, AgentKeyOut, AgentKeyUpdate, AgentWriteOut
 from services.agent_key_service import AgentKeyLabelTaken, AgentKeyNotFound, AgentKeyService
+from services.agent_write_audit import AgentWriteAuditService
 
 router = APIRouter(prefix="/auth/agent-keys", tags=["Agent keys"])
 
@@ -37,6 +39,32 @@ async def list_agent_keys(
     db: AsyncSession = Depends(get_db),
 ):
     return await AgentKeyService(db).list(current_user.id)
+
+
+@router.get("/writes", response_model=List[AgentWriteOut], summary="Escrituras hechas con API keys (más recientes primero)")
+async def list_agent_writes(
+    agent_id: Optional[str] = Query(None, description="Agente de la key al escribir"),
+    key_id: Optional[str] = Query(None),
+    resource: Optional[str] = Query(None, description="Tabla del registro, p. ej. tags"),
+    record_id: Optional[str] = Query(None),
+    operation: Optional[str] = Query(None, pattern="^(create|update|delete)$"),
+    since: Optional[datetime] = Query(None, description="ISO 8601 con zona"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await AgentWriteAuditService(db).list(
+        current_user.id,
+        agent_id=agent_id,
+        key_id=key_id,
+        resource=resource,
+        record_id=record_id,
+        operation=operation,
+        since=since,
+        skip=skip,
+        limit=limit,
+    )
 
 
 @router.patch("/{key_id}", response_model=AgentKeyOut, summary="Reasignar el agente de una key vigente")

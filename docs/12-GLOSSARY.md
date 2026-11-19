@@ -23,7 +23,9 @@ Términos en orden alfabético. Los del MCP Server (retirado el 2026-09-04, [ADR
 
 **Arnés (`.harness/`)** — Método, constitución, specs y memoria con los que se trabaja el repo (SDD Anchored). No es documentación de producto.
 
-**Audit log (`audit_logs`)** — Registro de cada escritura del agente con el estado completo antes y después.
+**Audit log (`audit_logs`)** — Historial de las escrituras de agentes anteriores al 2026-11-11, con el estado antes y después; ya no recibe filas.
+
+**Registro de escrituras de agente (`agent_write_log`)** — Una fila por registro creado, modificado o borrado con una API key de agente: agente, key, método, ruta, tabla, id y hora (ADR-036).
 
 
 **Canal (de entrada)** — Punto de acceso autónomo al sistema: hoy son dos, Portal y Admin.

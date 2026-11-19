@@ -29,7 +29,7 @@ Orquestación: `docker-compose.yml`, con la red Docker externa `net-cjhirashi-ca
 - **3 módulos de aplicación**: `cjhirashi-career-admin`, `cjhirashi-career-portfolio` y `cjhirashi-career-api`. La generación de PDF (WeasyPrint) es una capacidad de la API, no un módulo ni un contenedor aparte. Los agentes de IA son externos: se conectan a la API con un token de rol `agent` (solo `/career/*` y la subida de archivos).
 - **Infraestructura**: PostgreSQL 15 (`postgres_db`) y MinIO (`minio_storage`).
 - **Stack**: React 18 + Vite + TypeScript (admin y portfolio, Node 20), FastAPI + SQLAlchemy 2 + Alembic (API, Python 3.11), WeasyPrint.
-- **Datos**: 58 tablas y 56 migraciones Alembic (head `9e5a3b7d2c04`). La API expone 372 operaciones HTTP (241 rutas), de las que 315 cuelgan de `/career`.
+- **Datos**: 60 tablas y 58 migraciones Alembic (head `b3c4d5e6f7a8`). La API expone 377 operaciones HTTP (244 rutas), de las que 315 cuelgan de `/career`.
 
 ## Qué hace cada módulo
 
