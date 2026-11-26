@@ -193,14 +193,14 @@ describe('Sidebar', () => {
   })
 
   describe('career domain sections', () => {
-    it('should render all 5 domains directly - no outer "Carrera" wrapper to expand first', () => {
+    it('should render all 4 domains directly - no outer "Carrera" wrapper to expand first', () => {
       renderSidebar(true, mockOnToggle)
       expect(screen.queryByText('Carrera')).not.toBeInTheDocument()
       expect(screen.getByText('Identidad Profesional')).toBeInTheDocument()
       expect(screen.getByText('Operativa de Búsqueda')).toBeInTheDocument()
       expect(screen.getByText('Presencia Digital')).toBeInTheDocument()
       expect(screen.getByText('Networking')).toBeInTheDocument()
-      expect(screen.getByText('Soporte')).toBeInTheDocument()
+      expect(screen.queryByText('Soporte')).not.toBeInTheDocument()
     })
 
     it('should not expose a domain resource link until that domain is expanded', () => {
@@ -225,7 +225,7 @@ describe('Sidebar', () => {
       await waitFor(() => expect(historyLink).toHaveAccessibleName('Historial Laboral, 4 registros'))
       expect(historyLink.querySelector('svg')).toBeInTheDocument()
 
-      const profileLink = screen.getByRole('link', { name: 'Datos personales' })
+      const profileLink = screen.getByRole('link', { name: 'Identidad' })
       expect(profileLink.querySelector('svg')).toBeInTheDocument()
       expect(profileLink).not.toHaveAccessibleName(/registros/)
     })
@@ -263,14 +263,11 @@ describe('Sidebar', () => {
       )
     })
 
-    it('lists Metodologías Operativas and Reportes de Falla under "Settings"', () => {
+    it('lists Reportes de Falla under "Settings"', () => {
       renderSidebar(true, mockOnToggle)
       fireEvent.click(screen.getByText('Settings'))
 
-      expect(screen.getByRole('link', { name: /Metodologías Operativas/ })).toHaveAttribute(
-        'href',
-        '/career/operational-methodologies'
-      )
+      expect(screen.queryByRole('link', { name: /Metodologías Operativas/ })).not.toBeInTheDocument()
       expect(screen.getByRole('link', { name: /Reportes de Falla/ })).toHaveAttribute(
         'href',
         '/settings/error-reports'

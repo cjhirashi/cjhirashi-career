@@ -8,7 +8,6 @@ import {
   BarChart3,
   FolderOpen,
   LineChart,
-  Workflow,
   FileText,
   FileType,
   Palette,
@@ -45,7 +44,6 @@ const SETTINGS_DOMAIN_KEY = 'settings'
 type SidebarCountKey =
   | 'pdfTemplates'
   | 'pdfStyles'
-  | 'methodologies'
   | 'errorsPending'
 
 interface NavLink {
@@ -63,12 +61,6 @@ const PDF_LINKS: NavLink[] = [
 const SETTINGS_LINKS: NavLink[] = [
   { label: 'API keys de agentes', path: '/settings/agent-keys', icon: KeyRound },
   { label: 'Reportes de Falla', path: '/settings/error-reports', icon: AlertTriangle, countKey: 'errorsPending' },
-  {
-    label: 'Metodologías Operativas',
-    path: '/career/operational-methodologies',
-    icon: Workflow,
-    countKey: 'methodologies',
-  },
 ]
 
 const RecordCount: React.FC<{ count?: number }> = ({ count }) => {

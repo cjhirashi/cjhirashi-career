@@ -75,13 +75,6 @@ export function useSidebarCounts(expandedDomain: string | null) {
     ...countQueryOptions,
   })
 
-  const methodologiesQuery = useQuery({
-    queryKey: careerQueryKey('operational-methodologies', { count: true }),
-    queryFn: () => careerApi.count('operational-methodologies'),
-    enabled: loadSettings,
-    ...countQueryOptions,
-  })
-
   const career: Record<string, number | undefined> = {}
   careerKeys.forEach((key, index) => {
     career[key] = careerQueries[index]?.data
@@ -94,7 +87,6 @@ export function useSidebarCounts(expandedDomain: string | null) {
     nav: {
       pdfTemplates: pdfTemplatesQuery.data,
       pdfStyles: pdfStylesQuery.data,
-      methodologies: methodologiesQuery.data,
       errorsPending: errorReportsQuery.data?.pending,
     },
   }

@@ -38,17 +38,6 @@ export interface Identity {
   updated_at: ISODateTime
 }
 
-export type IdentityDimension = 'passion' | 'profession' | 'vocation' | 'mission'
-
-export interface IdentityReflection {
-  id: string
-  user_id: string
-  dimension: IdentityDimension
-  content?: string | null
-  tags?: string | null
-  updated_at: ISODateTime
-}
-
 export type CompetencyType = 'technical' | 'transferable' | 'business'
 
 export interface Competency {
@@ -64,7 +53,6 @@ export interface Competency {
   depth_description?: string | null
   market_gaps?: string | null
   honesty_note?: string | null
-  aligned_differentiator_ids?: string[] | null
   proficiency_score?: number | null
   featured_on_home: boolean
   created_at: ISODateTime
@@ -139,55 +127,6 @@ export interface Achievement {
   visible_in_interview: boolean
   visible_on_portal: boolean
   home: boolean
-  created_at: ISODateTime
-}
-
-export interface StarStory {
-  id: string
-  user_id: string
-  title: string
-  duration_seconds?: number | null
-  narrative?: string | null
-  key_points?: string | null
-  achievement_id?: string | null
-  cross_pattern?: string | null
-  role_application?: string | null
-  times_practiced: number
-  active_in_interviews: boolean
-  created_at: ISODateTime
-}
-
-export type ReviewType = 'gap_analysis' | 'transition_decision' | 'quarterly_review'
-export type TrackingStatus = 'active' | 'completed' | 'paused'
-
-export interface CareerReview {
-  id: string
-  user_id: string
-  review_date?: ISODate | null
-  review_type?: ReviewType | null
-  context?: string | null
-  decision_or_finding?: string | null
-  result_or_learning?: string | null
-  action_items?: string | null
-  tracking_status: TrackingStatus
-  created_at: ISODateTime
-}
-
-export type Severity = 'critical' | 'high' | 'medium' | 'low'
-export type Viability = 'viable' | 'viable_with_caveats' | 'not_viable'
-export type ClosureStatus = 'not_started' | 'in_progress' | 'completed' | 'paused'
-
-export interface RoleGapAnalysis {
-  id: string
-  user_id: string
-  target_role_id: string
-  gap_name: string
-  severity?: Severity | null
-  market_requirement?: string | null
-  closing_plan?: string | null
-  viability?: Viability | null
-  closure_status: ClosureStatus
-  target_date?: ISODate | null
   created_at: ISODateTime
 }
 
@@ -630,34 +569,6 @@ export interface PortalContactRecord {
   availability_status?: string | null
   preferred_contact_method?: string | null
   footer_links?: unknown[] | null
-  created_at: ISODateTime
-  updated_at: ISODateTime
-}
-
-// ---------------------------------------------------------------------------
-// Dominio 4: Soporte
-// ---------------------------------------------------------------------------
-
-export interface Tag {
-  id: string
-  user_id: string
-  tag_name: string
-  entity_type?: string | null
-  color_hex?: string | null
-  is_active: boolean
-  created_at: ISODateTime
-}
-
-// ---------------------------------------------------------------------------
-// Dominio 5: Metodologías Operativas
-// ---------------------------------------------------------------------------
-
-export interface OperationalMethodology {
-  id: string
-  user_id: string
-  title: string
-  description?: string | null
-  content: string
   created_at: ISODateTime
   updated_at: ISODateTime
 }

@@ -43,9 +43,9 @@ describe('CareerResourcePage', () => {
   })
 
   it('does not show the section description in the view window', async () => {
-    renderAt('/career/differentiators')
+    renderAt('/career/target-roles')
     await waitFor(() => expect(mockedCareerApi.list).toHaveBeenCalled())
-    expect(screen.queryByText(/pilares de ventaja competitiva/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/priorizados y validados con datos reales/i)).not.toBeInTheDocument()
   })
 
   it('shows a not-found message for an unknown resource key', () => {

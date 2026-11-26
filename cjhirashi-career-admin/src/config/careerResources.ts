@@ -17,18 +17,14 @@ import {
   Building2,
   Calendar,
   Circle,
-  ClipboardCheck,
   Compass,
   FileText,
   Folder,
-  GitBranch,
   Github,
   Globe,
   GraduationCap,
   Handshake,
   Home,
-  Layers,
-  Lightbulb,
   Link2,
   Linkedin,
   Mail,
@@ -41,12 +37,8 @@ import {
   Scale,
   Search,
   Send,
-  Sparkles,
-  Star,
-  Tag,
   Target,
   Trophy,
-  User,
   UserCircle,
   Users,
   type LucideIcon,
@@ -219,68 +211,6 @@ const fitBadge = (value: unknown) => {
 // Dominio 1: Identidad Profesional
 // ---------------------------------------------------------------------------
 
-export const personalProfileConfig: ResourceConfig = {
-  key: 'personal-profile',
-  label: 'Datos personales',
-  labelSingular: 'Ficha personal',
-  genderFeminine: true,
-  mode: 'singleton',
-  description:
-    'Ficha biográfica de referencia para el gestor de carrera y los agentes: nombre legal, fecha de nacimiento, ubicación, contacto e idiomas. No es la narrativa profesional (eso vive en Identidad). Úsala como fuente de verdad al redactar CVs, cartas y formularios.',
-  columns: [],
-  fields: [
-    { name: 'full_name', label: 'Nombre completo', type: 'text', required: true, fullWidth: true },
-    { name: 'preferred_name', label: 'Nombre preferido', type: 'text', helpText: 'Cómo quieres que te llamen o cómo aparece el nombre corto en un CV.' },
-    { name: 'date_of_birth', label: 'Fecha de nacimiento', type: 'date' },
-    { name: 'nationality', label: 'Nacionalidad', type: 'text' },
-    { name: 'city', label: 'Ciudad', type: 'text' },
-    { name: 'country', label: 'País', type: 'text' },
-    { name: 'phone', label: 'Teléfono', type: 'text' },
-    { name: 'email', label: 'Correo de contacto', type: 'text', helpText: 'Correo que debe ir en CVs y postulaciones; no tiene que ser el del login.' },
-    {
-      name: 'languages',
-      label: 'Idiomas',
-      type: 'textarea',
-      fullWidth: true,
-      helpText: 'Markdown. Ej. Español nativo, Inglés C1.',
-    },
-    {
-      name: 'work_authorization',
-      label: 'Autorización de trabajo',
-      type: 'textarea',
-      fullWidth: true,
-      helpText: 'Visas, ciudadanía, restricciones geográficas relevantes para postulaciones.',
-    },
-    {
-      name: 'notes',
-      label: 'Notas personales',
-      type: 'textarea',
-      fullWidth: true,
-      helpText: 'Contexto extra para el gestor de carrera (familia, movilidad, disponibilidad, etc.).',
-    },
-  ],
-}
-
-export const differentiatorsConfig: ResourceConfig = {
-  key: 'differentiators',
-  label: 'Diferenciadores',
-  labelSingular: 'Diferenciador',
-  genderFeminine: false,
-  description:
-    'Tus pilares de ventaja competitiva verificable (5-7 activos máximo) - nunca adjetivos sueltos, cada uno necesita evidencia real en "Evidencia" para pasar a tu narrativa comunicable. Es la raíz de la que se derivan tus roles objetivo.',
-  columns: [
-    { key: 'pillar_name', label: 'Pilar' },
-    { key: 'is_active', label: 'Activo', format: 'boolean' },
-  ],
-  fields: [
-    { name: 'pillar_name', label: 'Nombre del pilar', type: 'text', required: true },
-    { name: 'pillar_description', label: 'Descripción', type: 'textarea', fullWidth: true },
-    { name: 'strengths', label: 'Fortalezas', type: 'textarea', fullWidth: true },
-    { name: 'evidence', label: 'Evidencia', type: 'textarea', fullWidth: true },
-    { name: 'is_active', label: 'Activo', type: 'boolean' },
-  ],
-}
-
 export const identityConfig: ResourceConfig = {
   key: 'identity',
   label: 'Identidad',
@@ -316,35 +246,6 @@ export const identityConfig: ResourceConfig = {
       type: 'text',
       placeholder: 'ej. Lun-Vie 9:00-18:00 CST',
     },
-  ],
-}
-
-export const identityReflectionsConfig: ResourceConfig = {
-  key: 'identity-reflections',
-  label: 'Reflexiones IKIGAI',
-  labelSingular: 'Reflexión',
-  genderFeminine: true,
-  description:
-    'Una reflexión honesta por cada una de las 4 dimensiones IKIGAI (lo que amas, sabes, el mundo necesita, paga), con evidencia concreta. Es la raíz de todo el dominio de Identidad: sin las 4 alineadas hay riesgo de burnout, insatisfacción, superfluidad o expertise insuficiente.',
-  columns: [
-    { key: 'dimension', label: 'Dimensión', format: 'badge' },
-    { key: 'content', label: 'Contenido', format: 'truncate' },
-  ],
-  fields: [
-    {
-      name: 'dimension',
-      label: 'Dimensión',
-      type: 'select',
-      required: true,
-      options: [
-        { value: 'passion', label: 'Pasión' },
-        { value: 'profession', label: 'Profesión' },
-        { value: 'vocation', label: 'Vocación' },
-        { value: 'mission', label: 'Misión' },
-      ],
-    },
-    { name: 'content', label: 'Contenido', type: 'textarea', fullWidth: true },
-    { name: 'tags', label: 'Tags', type: 'textarea', fullWidth: true },
   ],
 }
 
@@ -404,16 +305,6 @@ export const competenciesConfig: ResourceConfig = {
       },
       helpText: 'Herramientas o librerías de esta competencia, cada una con su tiempo de uso.',
     },
-    {
-      name: 'aligned_differentiator_ids',
-      label: 'Diferenciadores alineados',
-      type: 'fk-multi-select',
-      fkResource: 'differentiators',
-      fkLabelField: 'pillar_name',
-      fullWidth: true,
-      placeholder: '— Selecciona diferenciadores —',
-      helpText: 'Selecciona los diferenciadores que esta competencia respalda.',
-    },
     { name: 'depth_description', label: 'Descripción de profundidad', type: 'textarea', fullWidth: true },
     { name: 'market_gaps', label: 'Brechas de mercado', type: 'textarea', fullWidth: true },
     { name: 'honesty_note', label: 'Nota de honestidad', type: 'textarea', fullWidth: true },
@@ -468,7 +359,7 @@ export const targetRolesConfig: ResourceConfig = {
   labelSingular: 'Rol objetivo',
   genderFeminine: false,
   description:
-    'Los roles que persigues, priorizados y validados con datos reales de mercado (salario, vacantes activas, fecha de validación). Cada rol activo debe estar sustentado por al menos 2-3 pilares de Diferenciadores - si no, es aspiracional, no objetivo real.',
+    'Los roles que persigues, priorizados y validados con datos reales de mercado (salario, vacantes activas, fecha de validación). Cada rol activo debe estar sustentado por evidencia de competencias y logros - si no, es aspiracional, no objetivo real.',
   columns: [
     { key: 'role_name', label: 'Rol' },
     { key: 'priority_order', label: 'Prioridad', format: 'number' },
@@ -647,133 +538,6 @@ export const achievementsConfig: ResourceConfig = {
         valuePlaceholder: 'Ej. 15 minutos vs. 1 año',
       },
     },
-  ],
-}
-
-export const starStoriesConfig: ResourceConfig = {
-  key: 'star-stories',
-  label: 'Historias STAR',
-  labelSingular: 'Historia STAR',
-  genderFeminine: true,
-  description:
-    'Tu repertorio de máximo 4 historias activas (60-90 segundos), listas para decirse en voz alta bajo presión, cubriendo 4 ángulos distintos (éxito, conflicto, proyecto complejo, error/aprendizaje). Si un logro nuevo es más fuerte, reemplaza a la más débil - nunca se acumula una quinta.',
-  columns: [
-    { key: 'title', label: 'Título' },
-    { key: 'duration_seconds', label: 'Duración (s)', format: 'number' },
-    { key: 'times_practiced', label: 'Veces practicada', format: 'number' },
-    { key: 'active_in_interviews', label: 'Activa', format: 'boolean' },
-  ],
-  fields: [
-    { name: 'title', label: 'Título', type: 'text', required: true },
-    { name: 'duration_seconds', label: 'Duración en segundos (60-90)', type: 'number' },
-    { name: 'achievement_id', label: 'Logro relacionado', type: 'fk-select', fkResource: 'achievements', fkLabelField: 'title' },
-    { name: 'cross_pattern', label: 'Patrón transversal', type: 'creatable-select' },
-    { name: 'times_practiced', label: 'Veces practicada', type: 'number' },
-    { name: 'active_in_interviews', label: 'Activa en entrevistas', type: 'boolean' },
-    { name: 'narrative', label: 'Narrativa', type: 'textarea', fullWidth: true },
-    { name: 'role_application', label: 'Aplicación al rol', type: 'textarea', fullWidth: true },
-    { name: 'key_points', label: 'Puntos clave', type: 'textarea', fullWidth: true },
-  ],
-}
-
-export const careerReviewsConfig: ResourceConfig = {
-  key: 'career-reviews',
-  label: 'Revisiones de Carrera',
-  labelSingular: 'Revisión',
-  genderFeminine: true,
-  description:
-    'Bitácora cronológica de decisiones, hallazgos y aprendizajes de tu evolución de carrera - le da al sistema memoria de proceso, no solo de resultado final. Registra aquí cada hito antes de propagarlo a Identidad o Análisis de Brechas.',
-  columns: [
-    { key: 'review_date', label: 'Fecha', format: 'date' },
-    { key: 'review_type', label: 'Tipo', format: 'badge' },
-    { key: 'tracking_status', label: 'Estado', format: 'badge' },
-  ],
-  fields: [
-    { name: 'review_date', label: 'Fecha de revisión', type: 'date' },
-    {
-      name: 'review_type',
-      label: 'Tipo de revisión',
-      type: 'select',
-      options: [
-        { value: 'gap_analysis', label: 'Análisis de brechas' },
-        { value: 'transition_decision', label: 'Decisión de transición' },
-        { value: 'quarterly_review', label: 'Revisión trimestral' },
-      ],
-    },
-    {
-      name: 'tracking_status',
-      label: 'Estado de seguimiento',
-      type: 'select',
-      options: [
-        { value: 'active', label: 'Activa' },
-        { value: 'completed', label: 'Completada' },
-        { value: 'paused', label: 'Pausada' },
-      ],
-    },
-    { name: 'context', label: 'Contexto', type: 'textarea', fullWidth: true },
-    { name: 'decision_or_finding', label: 'Decisión / hallazgo', type: 'textarea', fullWidth: true },
-    { name: 'result_or_learning', label: 'Resultado / aprendizaje', type: 'textarea', fullWidth: true },
-    {
-      name: 'action_items',
-      label: 'Acciones a tomar',
-      type: 'textarea',
-      fullWidth: true,
-    },
-  ],
-}
-
-export const roleGapAnalysisConfig: ResourceConfig = {
-  key: 'role-gap-analysis',
-  label: 'Análisis de Brechas',
-  labelSingular: 'Brecha',
-  genderFeminine: true,
-  description:
-    'Brechas contra los requisitos reales de mercado de cada Rol Objetivo, con severidad, viabilidad y plan de cierre. Cuando Competencias o Certificaciones cierran una brecha, actualízala aquí explícitamente a "Completada" - no lo dejes implícito.',
-  columns: [
-    { key: 'gap_name', label: 'Brecha' },
-    { key: 'severity', label: 'Severidad', format: 'badge' },
-    { key: 'viability', label: 'Viabilidad', format: 'badge' },
-    { key: 'closure_status', label: 'Estado', format: 'badge' },
-    { key: 'target_date', label: 'Fecha objetivo', format: 'date' },
-  ],
-  fields: [
-    { name: 'target_role_id', label: 'Rol objetivo', type: 'fk-select', fkResource: 'target-roles', fkLabelField: 'role_name', required: true },
-    { name: 'gap_name', label: 'Nombre de la brecha', type: 'text', required: true },
-    {
-      name: 'severity',
-      label: 'Severidad',
-      type: 'select',
-      options: [
-        { value: 'critical', label: 'Crítica' },
-        { value: 'high', label: 'Alta' },
-        { value: 'medium', label: 'Media' },
-        { value: 'low', label: 'Baja' },
-      ],
-    },
-    {
-      name: 'viability',
-      label: 'Viabilidad',
-      type: 'select',
-      options: [
-        { value: 'viable', label: 'Viable' },
-        { value: 'viable_with_caveats', label: 'Viable con salvedades' },
-        { value: 'not_viable', label: 'No viable' },
-      ],
-    },
-    {
-      name: 'closure_status',
-      label: 'Estado de cierre',
-      type: 'select',
-      options: [
-        { value: 'not_started', label: 'No iniciada' },
-        { value: 'in_progress', label: 'En progreso' },
-        { value: 'completed', label: 'Completada' },
-        { value: 'paused', label: 'Pausada' },
-      ],
-    },
-    { name: 'target_date', label: 'Fecha objetivo de cierre', type: 'date' },
-    { name: 'market_requirement', label: 'Requisito de mercado', type: 'textarea', fullWidth: true },
-    { name: 'closing_plan', label: 'Plan de cierre', type: 'textarea', fullWidth: true },
   ],
 }
 
@@ -1931,58 +1695,6 @@ export const portalContactConfig: ResourceConfig = {
 }
 
 // ---------------------------------------------------------------------------
-// Dominio 4: Soporte
-// ---------------------------------------------------------------------------
-
-export const tagsConfig: ResourceConfig = {
-  key: 'tags',
-  label: 'Etiquetas',
-  labelSingular: 'Etiqueta',
-  genderFeminine: true,
-  description:
-    'Catálogo editorial de vocabulario controlado - sin relación técnica (FK) con ninguna otra tabla. Existe para evitar variantes sueltas del mismo concepto en campos de texto libre como los tags de Publicaciones.',
-  columns: [
-    { key: 'tag_name', label: 'Nombre' },
-    { key: 'entity_type', label: 'Tipo de entidad' },
-    { key: 'is_active', label: 'Activo', format: 'boolean' },
-  ],
-  fields: [
-    { name: 'tag_name', label: 'Nombre del tag', type: 'text', required: true },
-    { name: 'entity_type', label: 'Tipo de entidad', type: 'creatable-select' },
-    { name: 'color_hex', label: 'Color (hex)', type: 'text', placeholder: '#22bfd4' },
-    { name: 'is_active', label: 'Activo', type: 'boolean' },
-  ],
-}
-
-// ---------------------------------------------------------------------------
-// Dominio 5: Metodologías Operativas
-// ---------------------------------------------------------------------------
-
-export const operationalMethodologiesConfig: ResourceConfig = {
-  key: 'operational-methodologies',
-  label: 'Metodologías Operativas',
-  labelSingular: 'Metodología Operativa',
-  genderFeminine: true,
-  description:
-    'Protocolos y frameworks operativos de trabajo sobre las tablas de carrera y cómo se relacionan entre ellas, uno por registro.',
-  columns: [
-    { key: 'title', label: 'Título' },
-  ],
-  fields: [
-    { name: 'title', label: 'Título', type: 'text', required: true, fullWidth: true },
-    { name: 'description', label: 'Descripción breve', type: 'textarea', fullWidth: true },
-    {
-      name: 'content',
-      label: 'Instrucciones (Markdown)',
-      type: 'textarea',
-      required: true,
-      fullWidth: true,
-      helpText: 'Contenido completo de la metodología/protocolo, en Markdown.',
-    },
-  ],
-}
-
-// ---------------------------------------------------------------------------
 // Registry
 // ---------------------------------------------------------------------------
 
@@ -1994,9 +1706,7 @@ export const operationalMethodologiesConfig: ResourceConfig = {
 // Sidebar to render a collapsible "Carrera" section grouped exactly as
 // validated with the user - do not reshuffle keys between groups.
 
-// 'methodologies' isn't a CAREER_DOMAINS entry - operational-methodologies
-// is not a career-domain resource Carlos browses the same way as the other 29.
-export type CareerDomainKey = 'identity' | 'search' | 'digital' | 'networking' | 'support'
+export type CareerDomainKey = 'identity' | 'search' | 'digital' | 'networking'
 
 export interface CareerDomainGroup {
   key: CareerDomainKey
@@ -2011,18 +1721,12 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
     label: 'Identidad Profesional',
     icon: Compass,
     resourceKeys: [
-      'personal-profile',
-      'differentiators',
       'identity',
-      'identity-reflections',
       'competencies',
       'certifications',
       'target-roles',
       'work-history',
       'achievements',
-      'star-stories',
-      'career-reviews',
-      'role-gap-analysis',
       'projects',
     ],
   },
@@ -2061,28 +1765,16 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
     // above (matches the approved schema grouping) - not duplicated here.
     resourceKeys: ['contact-interactions', 'networking-activities'],
   },
-  {
-    key: 'support',
-    label: 'Soporte',
-    icon: Tag,
-    resourceKeys: ['tags'],
-  },
 ]
 
 /** Icon for a career resource in the sidebar. Fallback is a generic circle. */
 export const CAREER_RESOURCE_ICONS: Record<string, LucideIcon> = {
-  'personal-profile': User,
-  differentiators: Sparkles,
   identity: Quote,
-  'identity-reflections': Lightbulb,
   competencies: Award,
   certifications: GraduationCap,
   'target-roles': Target,
   'work-history': Briefcase,
   achievements: Trophy,
-  'star-stories': Star,
-  'career-reviews': ClipboardCheck,
-  'role-gap-analysis': GitBranch,
   projects: Folder,
   'fit-scoring-factors': Scale,
   'market-segments': PieChart,
@@ -2106,8 +1798,6 @@ export const CAREER_RESOURCE_ICONS: Record<string, LucideIcon> = {
   'portal-about': UserCircle,
   'portal-contact': Mail,
   publications: Newspaper,
-  tags: Tag,
-  'operational-methodologies': Layers,
 }
 
 export function resourceNavIcon(resourceKey: string): LucideIcon {
@@ -2120,18 +1810,12 @@ export function isTableResource(config: ResourceConfig | undefined): boolean {
 }
 
 export const CAREER_RESOURCES: Record<string, ResourceConfig> = {
-  'personal-profile': personalProfileConfig,
-  differentiators: differentiatorsConfig,
   identity: identityConfig,
-  'identity-reflections': identityReflectionsConfig,
   competencies: competenciesConfig,
   certifications: certificationsConfig,
   'target-roles': targetRolesConfig,
   'work-history': workHistoryConfig,
   achievements: achievementsConfig,
-  'star-stories': starStoriesConfig,
-  'career-reviews': careerReviewsConfig,
-  'role-gap-analysis': roleGapAnalysisConfig,
   projects: projectsConfig,
   'fit-scoring-factors': fitScoringFactorsConfig,
   'market-segments': marketSegmentsConfig,
@@ -2155,8 +1839,6 @@ export const CAREER_RESOURCES: Record<string, ResourceConfig> = {
   'portal-about': portalAboutConfig,
   'portal-contact': portalContactConfig,
   publications: publicationsConfig,
-  tags: tagsConfig,
-  'operational-methodologies': operationalMethodologiesConfig,
 }
 
 /** Spanish table name for a career (or PDF-style) resource key. */
