@@ -113,7 +113,6 @@ El HTML no debe incluir CSS. El estilo se referencia con `style_id`.
 | Consumidor | Cómo usa plantillas |
 |------------|---------------------|
 | Admin Panel | UI CRUD en `/agent/pdf-templates` |
-| `POST /career/cv-versions/{id}/pdf` | PDF de CV desde markdown + template |
 
 ---
 

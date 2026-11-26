@@ -1315,16 +1315,14 @@ export const cvVersionsConfig: ResourceConfig = {
   labelSingular: 'Versión de CV',
   genderFeminine: true,
   description:
-    'Cada dato aquí tiene fuente obligatoria en otra tabla (Identidad, Historial, Logros, Competencias) - nunca redactado de memoria ni con nivel inflado. Un CV ya aprobado no se actualiza automáticamente si su fuente cambia después.',
+    'Registro de analítica de cada CV (rol, vacantes, estado, fechas). El CV en sí vive en la bóveda Carrera de Synapse, no aquí.',
   columns: [
     { key: 'title', label: 'Título' },
     { key: 'status', label: 'Estado', format: 'badge', badgeColor: badgeByStatusGeneric },
-    { key: 'length_pages', label: 'Páginas', format: 'number' },
   ],
   fields: [
     { name: 'title', label: 'Título', type: 'text', required: true },
     { name: 'target_role_id', label: 'Rol objetivo', type: 'fk-select', fkResource: 'target-roles', fkLabelField: 'role_name' },
-    { name: 'length_pages', label: 'Número de páginas', type: 'number' },
     {
       name: 'status',
       label: 'Estado',
@@ -1345,15 +1343,7 @@ export const cvVersionsConfig: ResourceConfig = {
       placeholder: '— Selecciona vacantes —',
       helpText: 'Selecciona las vacantes a las que apunta esta versión de CV.',
     },
-    {
-      name: 'content',
-      label: 'Contenido',
-      type: 'textarea',
-      fullWidth: true,
-      helpText: 'Markdown - se usa tal cual para generar el PDF (ver botón "Generar PDF").',
-    },
   ],
-  pdfExportField: 'content',
 }
 
 export const pdfOutputTemplatesConfig: ResourceConfig = {
@@ -1488,7 +1478,6 @@ export const coverLetterVersionsConfig: ResourceConfig = {
         { value: 'final', label: 'Final' },
       ],
     },
-    { name: 'body_content', label: 'Contenido', type: 'textarea', fullWidth: true },
   ],
 }
 

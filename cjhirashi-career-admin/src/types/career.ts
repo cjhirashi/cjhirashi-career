@@ -425,11 +425,8 @@ export interface CVVersion {
   user_id: string
   target_role_id?: string | null
   title: string
-  length_pages?: number | null
   status: VersionStatus
-  content?: string | null
   target_vacancy_ids?: string[] | null
-  file_upload_id?: string | null
   created_at: ISODateTime
   updated_at: ISODateTime
 }
@@ -441,8 +438,6 @@ export interface CoverLetterVersion {
   target_vacancy_id?: string | null
   title: string
   status: VersionStatus
-  body_content?: string | null
-  file_upload_id?: string | null
   created_at: ISODateTime
   updated_at: ISODateTime
 }

@@ -75,9 +75,7 @@ Patrón por cada resource key (37 recursos):
 
 `fit-scoring-factors`, `market-segments`, `role-narratives`, `search-plans`, `networking-contacts`, `target-companies`, `vacancies`, `cv-versions`, `cover-letter-versions`, `applications`, `application-interactions`, `interviews`, `contact-interactions`, `networking-activities`
 
-| Método | Path extra |
-|--------|------------|
-| POST | `/career/cv-versions/{id}/pdf` |
+`cv-versions` y `cover-letter-versions` son solo analítica (vínculos, estado, fechas): el contenido y el PDF ya no viven aquí, sino en la bóveda Carrera de Synapse (2026-11-26).
 
 ### Presencia digital (6 recursos)
 

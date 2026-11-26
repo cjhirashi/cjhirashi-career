@@ -5,23 +5,13 @@ Aggregates CRUD routers for: fit_scoring_factors, market_segments,
 role_narratives, search_plans, networking_contacts, target_companies,
 vacancies, cv_versions, cover_letter_versions, applications,
 application_interactions, interviews, contact_interactions,
-networking_activities. Also hand-writes cv_versions' one non-CRUD endpoint
-(PDF export), on top of the CRUD router `build_crud_router` gives it.
+networking_activities. cv_versions y cover_letter_versions son solo
+analítica (sin contenido ni PDF desde 2026-11-26).
 """
 # ============================================================================
 # Imports
 # ============================================================================
-import re
-
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import StreamingResponse
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from database import get_db
-from middleware.auth import get_current_user
-from models.user import User
-from repositories.career_repository import CareerRepository
-from services.pdf_service import PDFGeneratorError, generate_markdown_document
+from fastapi import APIRouter
 
 from models.fit_scoring_factor import FitScoringFactor
 from models.market_segment import MarketSegment
@@ -125,77 +115,8 @@ router.include_router(build_crud_router(
     prefix="/cv-versions", tags=["Career - Search"], model=CVVersion,
     create_schema=CVVersionCreate, update_schema=CVVersionUpdate,
     response_schema=CVVersionResponse, entity_name="CV version",
-    # PDF-content table: the agent should read a CV version's Markdown
-    # `content` straight from Postgres.
+    # Solo analítica: el contenido del CV vive en la bóveda Carrera (2026-11-26).
 ))
-
-# ============================================================================
-# Helper: repositorio de versiones de CV (endpoint PDF)
-# ============================================================================
-# Repository instance dedicated to the endpoint below - separate from the one
-# `build_crud_router` builds internally (not exposed outside that factory),
-# but identical in behaviour: `get_for_user` enforces the same row-level
-# ownership check (404 if the row doesn't belong to `current_user`) as every
-# other cv-versions endpoint.
-_cv_version_repo = CareerRepository(CVVersion, resource_key="cv-versions")
-
-
-# ============================================================================
-# Endpoint: exportación PDF de versión de CV
-# ============================================================================
-@router.post(
-    "/cv-versions/{cv_version_id}/pdf",
-    tags=["Career - Search"],
-    summary="Render a CV version's Markdown content into a downloadable PDF",
-)
-async def generate_cv_version_pdf(
-    cv_version_id: str,
-    template_id: str | None = Query(None, description="Optional PDF output template id (ej. pdt-1)"),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    cv_version = await _cv_version_repo.get_for_user(db, current_user.id, cv_version_id)
-    if cv_version is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="CV version not found")
-
-    if not cv_version.content or not cv_version.content.strip():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="La versión de CV no tiene contenido para generar el PDF",
-        )
-
-    try:
-        if template_id is not None:
-            from models.pdf_output_template import PdfOutputTemplate
-            from services.pdf_service import generate_html_template_pdf
-            from services.pdf_template_css import resolve_template_css
-            from services.pdf_template_render import render_template_html
-
-            tpl = await db.get(PdfOutputTemplate, template_id)
-            if tpl is None or tpl.user_id != current_user.id or not tpl.is_active:
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PDF template not found")
-            html = render_template_html(
-                tpl.html_template,
-                {"title": cv_version.title, "content": cv_version.content, "body": cv_version.content},
-            )
-            css_content = await resolve_template_css(db, tpl)
-            pdf_bytes = await generate_html_template_pdf(
-                title=cv_version.title, html_body=html, css_content=css_content
-            )
-        else:
-            pdf_bytes = await generate_markdown_document(cv_version.title, cv_version.content)
-    except PDFGeneratorError as e:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
-
-    safe_title = re.sub(r"[^a-zA-Z0-9]+", "-", cv_version.title.strip()).strip("-") or "cv"
-    filename = f"{safe_title}.pdf"
-
-    return StreamingResponse(
-        iter([pdf_bytes]),
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-    )
-
 
 # ============================================================================
 # Cartas de presentación

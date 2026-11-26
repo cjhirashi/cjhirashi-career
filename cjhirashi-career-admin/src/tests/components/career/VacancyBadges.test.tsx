@@ -87,7 +87,7 @@ describe('Vacantes: badges de Estado y Etapa en la tabla', () => {
 
   it('no regresión: cv-versions.status sigue mostrando el código crudo en su badge/cápsula', async () => {
     mockedCareerApi.list.mockResolvedValue([
-      { id: 'cvv-1', user_id: 'usr-1', title: 'CV Base', status: 'approved', length_pages: 2 },
+      { id: 'cvv-1', user_id: 'usr-1', title: 'CV Base', status: 'approved' },
     ] as never)
     render(<CareerResourceView config={CAREER_RESOURCES['cv-versions']} />)
     const row = (await screen.findByText('CV Base')).closest('tr') as HTMLElement

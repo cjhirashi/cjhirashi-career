@@ -2,7 +2,7 @@
 CoverLetterVersion Model - Versioned cover letters tailored to target roles/vacancies.
 Career domain (v2) - Búsqueda.
 """
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, CheckConstraint
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, CheckConstraint
 from sqlalchemy.sql import func
 from database import Base
 
@@ -12,10 +12,11 @@ from services.id_generator import register_id_listener
 
 class CoverLetterVersion(Base):
     """
-    A cover letter version tailored to a target role and/or vacancy.
+    Registro de analítica de una carta de presentación.
 
-    NOTE: same `file_upload_id` discrepancy as `CVVersion` - see that model
-    docstring.
+    Desde 2026-11-26 la carta vive solo en la bóveda Carrera de Synapse: esta
+    tabla ya no guarda su texto (`body_content`) ni archivo PDF
+    (`file_upload_id`); solo vínculos, estado y fechas.
     """
 
     __tablename__ = "cover_letter_versions"
@@ -30,8 +31,6 @@ class CoverLetterVersion(Base):
 
     title = Column(String(255), nullable=False)
     status = Column(String(30), default="draft", nullable=True, index=True)
-    body_content = Column(Text, nullable=True)
-    file_upload_id = Column(String(20), nullable=True)
 
     notes = Column(Text, nullable=True)
 

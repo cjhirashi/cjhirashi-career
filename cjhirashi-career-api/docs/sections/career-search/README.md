@@ -143,20 +143,9 @@ Spec 008. `vacancies` guarda cuatro textos largos opcionales sobre la empresa y 
 
 ---
 
-## Endpoint custom: PDF de CV
+## CV y cartas: solo analítica (2026-11-26)
 
-| Método | Path | Descripción |
-|--------|------|-------------|
-| `POST` | `/career/cv-versions/{cv_version_id}/pdf` | Renderiza CV Markdown → PDF descargable |
-
-**Query params:**
-- `template_id` (opcional) — ID de plantilla `pdt-N` en `/pdf-templates`
-
-**Flujo:**
-1. Carga `CVVersion` del usuario
-2. Si hay `template_id`, usa HTML template + `render_template_html`
-3. Si no, genera PDF desde Markdown con `generate_markdown_document`
-4. Retorna `StreamingResponse` (`application/pdf`)
+`cv-versions` y `cover-letter-versions` guardan únicamente id, título, rol/vacantes objetivo, `status`, `notes` y fechas. El contenido (`content`, `body_content`), `length_pages`, `file_upload_id` y el endpoint `POST /career/cv-versions/{id}/pdf` se retiraron: el CV y la carta viven en la bóveda Carrera de Synapse.
 
 ---
 
@@ -178,14 +167,6 @@ Ver [career-metrics](../career-metrics/README.md).
 ```bash
 curl -s "http://localhost:8000/career/vacancies?search=pending&limit=50" \
   -H "Authorization: Bearer $TOKEN"
-```
-
-## Ejemplo: generar PDF de CV
-
-```bash
-curl -s -X POST "http://localhost:8000/career/cv-versions/cvv-3/pdf?template_id=pdt-1" \
-  -H "Authorization: Bearer $TOKEN" \
-  -o cv.pdf
 ```
 
 ---

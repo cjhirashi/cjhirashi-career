@@ -465,11 +465,8 @@ VersionStatusLiteral = Literal["draft", "approved", "final"]
 class CVVersionBase(BaseModel):
     target_role_id: Optional[str] = None
     title: str = Field(..., max_length=255)
-    length_pages: Optional[int] = None
     status: VersionStatusLiteral = "draft"
-    content: Optional[str] = None
     target_vacancy_ids: Optional[List[str]] = None
-    file_upload_id: Optional[str] = None
 
 
 class CVVersionCreate(CVVersionBase):
@@ -479,11 +476,8 @@ class CVVersionCreate(CVVersionBase):
 class CVVersionUpdate(BaseModel):
     target_role_id: Optional[str] = None
     title: Optional[str] = Field(None, max_length=255)
-    length_pages: Optional[int] = None
     status: Optional[VersionStatusLiteral] = None
-    content: Optional[str] = None
     target_vacancy_ids: Optional[List[str]] = None
-    file_upload_id: Optional[str] = None
 
 
 class CVVersionResponse(CVVersionBase):
@@ -505,8 +499,6 @@ class CoverLetterVersionBase(BaseModel):
     target_vacancy_id: Optional[str] = None
     title: str = Field(..., max_length=255)
     status: VersionStatusLiteral = "draft"
-    body_content: Optional[str] = None
-    file_upload_id: Optional[str] = None
 
 
 class CoverLetterVersionCreate(CoverLetterVersionBase):
@@ -518,8 +510,6 @@ class CoverLetterVersionUpdate(BaseModel):
     target_vacancy_id: Optional[str] = None
     title: Optional[str] = Field(None, max_length=255)
     status: Optional[VersionStatusLiteral] = None
-    body_content: Optional[str] = None
-    file_upload_id: Optional[str] = None
 
 
 class CoverLetterVersionResponse(CoverLetterVersionBase):
