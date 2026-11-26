@@ -67,13 +67,13 @@ Patrón por cada resource key (37 recursos):
 
 → [sections/career-identity/README.md](sections/career-identity/README.md)
 
-`identity`, `competencies`, `certifications`, `target-roles`, `work-history`, `achievements`, `projects`
+`competencies`, `certifications`, `target-roles`, `work-history`, `achievements`, `projects`
 
 ### Búsqueda (14 recursos)
 
 → [sections/career-search/README.md](sections/career-search/README.md)
 
-`fit-scoring-factors`, `market-segments`, `role-narratives`, `search-plans`, `networking-contacts`, `target-companies`, `vacancies`, `cv-versions`, `cover-letter-versions`, `applications`, `application-interactions`, `interviews`, `contact-interactions`, `networking-activities`
+`market-segments`, `search-plans`, `networking-contacts`, `target-companies`, `vacancies`, `cv-versions`, `cover-letter-versions`, `applications`, `application-interactions`, `interviews`, `contact-interactions`, `networking-activities`
 
 `cv-versions` y `cover-letter-versions` son solo analítica (vínculos, estado, fechas): el contenido y el PDF ya no viven aquí, sino en la bóveda Carrera de Synapse (2026-11-26).
 
@@ -81,13 +81,15 @@ Patrón por cada resource key (37 recursos):
 
 → [sections/career-digital/README.md](sections/career-digital/README.md)
 
-`publications`, `linkedin-profile`, `github-profile`, `portal-home`, `portal-about`, `portal-contact`
+`publications`, `portal-home`, `portal-about`, `portal-contact`
 
 | Método | Path extra |
 |--------|------------|
-| GET | `/career/github-profile/repos` |
+| GET | `/career/github/repos` |
 
 > Retiradas el 2026-11-26 (orden de Carlos): `identity-reflections`, `differentiators`, `personal-profile`, `operational-methodologies`, `career-reviews`, `role-gap-analysis`, `star-stories` y `tags` (migración `e8f9a0b1c2d3`).
+
+> Retiradas el 2026-11-26 (orden de Carlos, 2.ª tanda): `fit-scoring-factors`, `role-narratives` (sin migrar), `identity`, `linkedin-profile` y `github-profile` (migradas a `portal-about` y `portal-contact`; migración `f9b0c1d2e3f4`). El panel de repos pasó a `GET /career/github/repos`.
 
 ---
 

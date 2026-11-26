@@ -9,7 +9,7 @@ ORM SQLAlchemy 2.0. Todas las clases heredan de `database.Base`. IDs de negocio 
 ```mermaid
 flowchart TB
     Base[database.Base] --> Core[user / refresh_token / file_upload / audit]
-    Base --> Identity[Identidad — 7 modelos]
+    Base --> Identity[Identidad — 6 modelos]
     Base --> Search[Búsqueda — 14 modelos]
     Base --> Digital[Digital — portal / publications / perfiles]
     Base --> Agent[bedrock_task / pdf_*]
@@ -42,7 +42,6 @@ flowchart TB
 
 | Módulo | Contenido |
 |--------|-----------|
-| `identity.py` | Singleton: tagline, bio, UVP (1:1 con User) |
 | `competencies.py` | Competencias técnicas / transferibles / negocio |
 | `certification.py` | Certificaciones (syllabus Markdown, `document_url`, status) |
 | `target_role.py` | Roles objetivo de la búsqueda |
@@ -56,9 +55,7 @@ flowchart TB
 
 | Módulo | Contenido |
 |--------|-----------|
-| `fit_scoring_factor.py` | Factores ponderados de fit de vacante |
 | `market_segment.py` | Canales mercado visible/oculto |
-| `role_narrative.py` | Narrativas reutilizables por rol |
 | `search_plan.py` | Planes semanales de búsqueda |
 | `networking_contact.py` | Red profesional |
 | `contact_interaction.py` | Log de comunicación con un contacto |
@@ -78,10 +75,8 @@ flowchart TB
 | Módulo | Contenido |
 |--------|-----------|
 | `publication.py` | Posts/blog (alimenta `/public` blog) |
-| `linkedin_profile.py` | Staging del perfil LinkedIn (no OAuth) |
-| `github_profile.py` | Username + copy; repos se piden en vivo |
 | `portal_home.py` | Hero y stats del Home público |
-| `portal_about.py` | Copy extra de Sobre mí (bio vive en `identity`) |
+| `portal_about.py` | Copy extra de Sobre mí (incluye eslogan, resumen y propuesta de valor, antes en `identity`) |
 | `portal_contact.py` | Contacto + footer (links sociales salen de perfiles) |
 | `portal_site.py` · `portal_visitor.py` · `portal_visit.py` | Analítica del portafolio: sitios medidos, visitantes seudónimos y visitas (SPEC-0010) |
 | `portal_event.py` | Eventos crudos de tráfico (ampliado con `site_id`, `visitor_id`, `visit_id`, `seq`, `props`) |

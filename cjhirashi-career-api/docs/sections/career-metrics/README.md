@@ -56,11 +56,10 @@ Snapshot agregado en tiempo real del estado de búsqueda.
 Incluye:
 - **Funnel** — etapas del pipeline (vacantes → aplicaciones → entrevistas)
 - **Breakdowns** — conteos por estado, fuente, etc.
-- **Fit rubric** — métricas de `FitScoringFactor`
 - **Market segments** — resumen de segmentos activos
 - **Active search plan** — plan de búsqueda vigente
 
-**Fuentes ORM directas:** `Vacancy`, `Application`, `Interview`, `MarketSegment`, `NetworkingContact`, `TargetCompany`, `FitScoringFactor`, `SearchPlan`
+**Fuentes ORM directas:** `Vacancy`, `Application`, `Interview`, `MarketSegment`, `NetworkingContact`, `TargetCompany`, `SearchPlan`
 
 ---
 

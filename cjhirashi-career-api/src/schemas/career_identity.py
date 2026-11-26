@@ -1,46 +1,12 @@
 """
 Pydantic schemas - Career domain (v2), Dominio 1: Identidad Profesional.
 
-Covers: identity, competencies, certifications, target_roles, work_history,
+Covers: competencies, certifications, target_roles, work_history,
 achievements, projects.
 """
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Literal, Union
 from datetime import date, datetime
-
-
-# ============================================================================
-# Identity
-# ============================================================================
-
-class IdentityBase(BaseModel):
-    professional_tagline: Optional[str] = Field(None, max_length=255)
-    bio_summary: Optional[str] = None
-    unique_value_proposition: Optional[str] = None
-    modality_priority: Optional[List[str]] = None
-    availability_hours: Optional[str] = Field(None, max_length=100)
-    notes: Optional[str] = None
-
-
-class IdentityCreate(IdentityBase):
-    pass
-    notes: Optional[str] = None
-
-
-class IdentityUpdate(IdentityBase):
-    pass
-    notes: Optional[str] = None
-
-
-class IdentityResponse(IdentityBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
 
 
 # ============================================================================

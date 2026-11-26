@@ -38,8 +38,6 @@ flowchart TB
 | Resource key | Path | Modelo | Descripción |
 |--------------|------|--------|-------------|
 | `publications` | `/career/publications` | `Publication` | Artículos, posts de blog |
-| `linkedin-profile` | `/career/linkedin-profile` | `LinkedInProfile` | Datos del perfil LinkedIn |
-| `github-profile` | `/career/github-profile` | `GitHubProfile` | Username y metadata GitHub |
 | `portal-home` | `/career/portal-home` | `PortalHome` | Contenido hero del portal |
 | `portal-about` | `/career/portal-about` | `PortalAbout` | Texto About del portal |
 | `portal-contact` | `/career/portal-contact` | `PortalContact` | Datos de contacto público |
@@ -50,10 +48,10 @@ flowchart TB
 
 | Método | Path | Descripción |
 |--------|------|-------------|
-| `GET` | `/career/github-profile/repos` | Lista repos públicos del username conectado (API GitHub en vivo) |
+| `GET` | `/career/github/repos` | Lista repos públicos del username conectado (API GitHub en vivo) |
 
 **Flujo:**
-1. Lee `GitHubProfile` del usuario autenticado
+1. Lee `github_username` de `portal-contact` del usuario autenticado
 2. Llama API pública de GitHub con el username almacenado
 3. Retorna payload de repos (no persistido en BD)
 
@@ -66,8 +64,8 @@ flowchart TB
 | Recurso | Endpoint |
 |---------|----------|
 | `portal-home`, `projects`, `publications`, `competencies` | `GET /public/home` |
-| `portal-about`, `identity`, `work-history` | `GET /public/about` |
-| `portal-contact`, `linkedin-profile`, `github-profile` | `GET /public/contact` |
+| `portal-about`, `work-history` | `GET /public/about` |
+| `portal-contact` (incluye `linkedin_url`, `github_url`, `github_username`) | `GET /public/contact` |
 | `publications` (blog) | `GET /public/blog`, `/public/blog/{slug}` |
 
 Solo publicaciones con `platform=portfolio_web` y `status=published` aparecen en el blog.

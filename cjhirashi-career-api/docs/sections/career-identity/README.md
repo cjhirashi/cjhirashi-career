@@ -38,7 +38,6 @@ Cada fila expone el patrón CRUD estándar de 6 endpoints. Ver [infrastructure](
 
 | Resource key | Path | Modelo | Descripción |
 |--------------|------|--------|-------------|
-| `identity` | `/career/identity` | `Identity` | Perfil de identidad narrativa (singleton por usuario) |
 | `competencies` | `/career/competencies` | `Competency` | Competencias y niveles |
 | `certifications` | `/career/certifications` | `Certification` | Certificaciones |
 | `target-roles` | `/career/target-roles` | `TargetRole` | Roles objetivo de carrera |
@@ -72,7 +71,7 @@ Estos recursos alimentan endpoints públicos (solo lectura):
 
 | Recurso | Endpoint público |
 |---------|------------------|
-| `identity`, `work-history`, `competencies`, `certifications` | `GET /public/about` |
+| `work-history`, `competencies`, `certifications` | `GET /public/about` (eslogan, resumen y propuesta de valor salen de `portal-about`) |
 | `projects` | `GET /public/projects`, `/public/home` |
 | `competencies` | Skills en home y about |
 
@@ -105,7 +104,7 @@ curl -s -X POST http://localhost:8000/career/competencies \
 
 ## Notas
 
-- **`identity`** suele ser un registro único por usuario (el Admin lo trata como singleton): tagline, bio y UVP.
+- `identity` se retiró el 2026-11-26: tagline, bio y propuesta de valor viven en `portal-about`.
 - IDs devueltos siempre en formato prefijado (`ach-17`, `cmp-42`)
 
 Ver también: [career-search](../career-search/README.md)

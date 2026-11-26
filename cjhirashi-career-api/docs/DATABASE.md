@@ -125,7 +125,6 @@ Documentación API: [sections/career-identity/README.md](./sections/career-ident
 
 | Tabla | Modelo | Prefijo |
 |-------|--------|---------|
-| `identity` | `Identity` | `idn` |
 | `competencies` | `Competency` | `cmp` |
 | `certifications` | `Certification` | `crt` |
 | `target_roles` | `TargetRole` | `trl` |
@@ -143,9 +142,7 @@ Documentación API: [sections/career-search/README.md](./sections/career-search/
 
 | Tabla | Modelo | Prefijo |
 |-------|--------|---------|
-| `fit_scoring_factors` | `FitScoringFactor` | `fsf` |
 | `market_segments` | `MarketSegment` | `mks` |
-| `role_narratives` | `RoleNarrative` | `rna` |
 | `search_plans` | `SearchPlan` | `spl` |
 | `networking_contacts` | `NetworkingContact` | `nwc` |
 | `target_companies` | `TargetCompany` | `tco` |
@@ -169,8 +166,6 @@ Documentación API: [sections/career-digital/README.md](./sections/career-digita
 | Tabla | Modelo | Prefijo |
 |-------|--------|---------|
 | `publications` | `Publication` | `pub` |
-| `linkedin_profile` | `LinkedInProfile` | `lnr` |
-| `github_profile` | `GitHubProfile` | `ghp` |
 | `portal_home` | `PortalHome` | `phm` |
 | `portal_about` | `PortalAbout` | `pab` |
 | `portal_contact` | `PortalContact` | `pco` |

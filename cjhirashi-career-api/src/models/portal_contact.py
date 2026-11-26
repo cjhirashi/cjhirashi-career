@@ -1,7 +1,7 @@
 """
 PortalContact Model - copy for the public portal's Contact page AND the
-site-wide footer links. LinkedIn/GitHub links are read from linkedin_profile/
-github_profile, not duplicated here - `footer_links` covers everything else
+site-wide footer links. LinkedIn/GitHub links live here (linkedin_url, github_url, github_username);
+`footer_links` covers everything else
 (resume download, X/Twitter, a second email, etc.). One row per user.
 Career domain (v2) - Presencia Digital.
 """
@@ -28,8 +28,13 @@ class PortalContact(Base):
     availability_status = Column(String(50), nullable=True)
     preferred_contact_method = Column(String(100), nullable=True)
     # [{label, url}, ...] - anything else that belongs in the portal's footer
-    # beyond the LinkedIn/GitHub links (which come from their own tables).
+    # beyond the LinkedIn/GitHub links (their own columns).
     footer_links = Column(JSONB, nullable=True)
+    # Enlaces sociales (migrados de linkedin_profile y github_profile, retiradas el
+    # 2026-11-26); github_username alimenta el panel de repos del admin.
+    linkedin_url = Column(String(500), nullable=True)
+    github_url = Column(String(500), nullable=True)
+    github_username = Column(String(255), nullable=True)
 
     notes = Column(Text, nullable=True)
 

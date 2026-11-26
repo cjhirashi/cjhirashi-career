@@ -22,15 +22,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from config import settings
 
-from models.identity import Identity
 from models.work_history import WorkHistory
 from models.achievement import Achievement
 from models.competencies import Competency
 from models.certification import Certification
 from models.project import Project
 from models.publication import Publication
-from models.linkedin_profile import LinkedInProfile
-from models.github_profile import GitHubProfile
 from models.portal_home import PortalHome
 from models.portal_about import PortalAbout
 from models.portal_contact import PortalContact
@@ -185,7 +182,7 @@ def _stats(home: Optional[PortalHome]) -> List[PublicStat]:
 # ============================================================================
 @router.get("/home", response_model=PublicHomeResponse)
 async def get_home(db: AsyncSession = Depends(get_db)):
-    # No fallback to Identity here on purpose: what's in the Portal · Home
+    # No fallback to other tables here on purpose: what's in the Portal · Home
     # admin form is exactly what the Home page shows, nothing borrowed
     # silently from another table - empty field means empty on the site.
     home = (await db.execute(select(PortalHome).where(PortalHome.user_id == USER_ID))).scalar_one_or_none()
@@ -262,7 +259,6 @@ async def get_home(db: AsyncSession = Depends(get_db)):
 # ============================================================================
 @router.get("/about", response_model=PublicAboutResponse)
 async def get_about(db: AsyncSession = Depends(get_db)):
-    identity = (await db.execute(select(Identity).where(Identity.user_id == USER_ID))).scalar_one_or_none()
     about = (await db.execute(select(PortalAbout).where(PortalAbout.user_id == USER_ID))).scalar_one_or_none()
     history = (
         await db.execute(
@@ -296,9 +292,9 @@ async def get_about(db: AsyncSession = Depends(get_db)):
 
     return PublicAboutResponse(
         name=about.name if about else None,
-        professional_tagline=identity.professional_tagline if identity else None,
-        bio_summary=identity.bio_summary if identity else None,
-        unique_value_proposition=identity.unique_value_proposition if identity else None,
+        professional_tagline=about.professional_tagline if about else None,
+        bio_summary=about.bio_summary if about else None,
+        unique_value_proposition=about.unique_value_proposition if about else None,
         photo_url=about.photo_url if about else None,
         work_history=[
             PublicWorkHistoryEntry(
@@ -331,12 +327,6 @@ async def get_contact(db: AsyncSession = Depends(get_db)):
     contact = (
         await db.execute(select(PortalContact).where(PortalContact.user_id == USER_ID))
     ).scalar_one_or_none()
-    linkedin = (
-        await db.execute(select(LinkedInProfile).where(LinkedInProfile.user_id == USER_ID))
-    ).scalar_one_or_none()
-    github = (
-        await db.execute(select(GitHubProfile).where(GitHubProfile.user_id == USER_ID))
-    ).scalar_one_or_none()
 
     return PublicContactResponse(
         contact_email=contact.contact_email if contact else None,
@@ -345,8 +335,8 @@ async def get_contact(db: AsyncSession = Depends(get_db)):
         availability_status=contact.availability_status if contact else None,
         preferred_contact_method=contact.preferred_contact_method if contact else None,
         footer_links=contact.footer_links if contact and contact.footer_links else [],
-        linkedin_url=linkedin.profile_url if linkedin else None,
-        github_url=github.profile_url if github else None,
+        linkedin_url=contact.linkedin_url if contact else None,
+        github_url=contact.github_url if contact else None,
     )
 
 

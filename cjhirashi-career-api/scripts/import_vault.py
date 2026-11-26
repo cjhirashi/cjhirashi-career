@@ -61,15 +61,12 @@ from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from database import AsyncSessionLocal  # noqa: E402
 from models.user import User  # noqa: E402
-from models.identity import Identity  # noqa: E402
 from models.competencies import Competency  # noqa: E402
 from models.certification import Certification  # noqa: E402
 from models.target_role import TargetRole  # noqa: E402
 from models.work_history import WorkHistory  # noqa: E402
 from models.achievement import Achievement  # noqa: E402
 from models.project import Project  # noqa: E402
-from models.fit_scoring_factor import FitScoringFactor  # noqa: E402
-from models.role_narrative import RoleNarrative  # noqa: E402
 from models.networking_contact import NetworkingContact  # noqa: E402
 from models.target_company import TargetCompany  # noqa: E402
 from models.vacancy import Vacancy  # noqa: E402
@@ -196,61 +193,6 @@ async def get_user_id(session: AsyncSession, username: str = "cjhirashi") -> int
 # ===========================================================================
 
 D1 = "1 - SECCIÓN - Identidad profesional"
-
-
-async def import_identity(session, vault: Path, user_id: int, report: ImportReport) -> None:
-    """Fuente: 1.1.3 - Narrativa & Perfil Bio.md (About Me -> bio_summary,
-    headline -> professional_tagline) + 1.1.2 positioning statement ->
-    unique_value_proposition."""
-    table = "identity"
-    try:
-        professional_tagline = (
-            "AI Solutions Architect | Intelligent Automation & Agentic AI Systems | "
-            "20+ Years Systematizing Mission-Critical Operations"
-        )
-        bio_summary = (
-            "Rediseñé el algoritmo de control que logró la certificación de bioseguridad de un "
-            "laboratorio en Colombia, superando un desafío técnico que antes una consultora "
-            "internacional no había logrado resolver. Ese resultado no fue casualidad. Cuando logro "
-            "construir un sistema completo en mi cabeza antes de tocarlo, sé exactamente dónde va a "
-            "fallar, y ahí es donde diseño la solución. Durante más de 20 años diseñé y programé "
-            "sistemas de control para que garantizaran las condiciones exactas que procesos críticos "
-            "necesitaban para operar: farmacéutica, laboratorios, oficinas, entre otros. Hoy aplico "
-            "ese mismo pensamiento a la sistematización de procesos con Inteligencia Artificial. Mi "
-            "valor está en diseñar sistemas en los que la organización pueda confiar y que pueda "
-            "sostener, no solo que funcionen hoy. Anticipo fallos antes de que ocurran y construyo "
-            "procesos que no dependen de las personas para operar bien. Apliqué ese mismo enfoque a "
-            "Data Science y Machine Learning: completé un bootcamp especializado en Data Science con "
-            "Python, SQL y Apache Spark, y desarrollé proyectos reales de ML que incluyen predicción "
-            "de churn con Random Forest (F1=0.611, AUC-ROC=0.860) y modelos de decisión de inversión "
-            "con bootstrapping. Trabajo con herramientas de IA de frontera como Claude, ChatGPT y "
-            "Gemini. Me interesa trabajar con empresas que necesitan fortalecer sus sistemas, "
-            "especialmente las que desarrollan soluciones con IA o diseñan modelos LLM propios. "
-            "Siempre estoy abierto a conectar con profesionales y organizaciones que busquen "
-            "fortalecer sus sistemas de forma confiable, sin dejarlos al azar."
-        )
-        unique_value_proposition = (
-            "Para empresas con problemas reales de sistematización de procesos -especialmente las que "
-            "desarrollan soluciones con IA o diseñan modelos LLM propios- que necesitan convertir "
-            "procesos que hoy dependen del conocimiento de las personas en sistemas confiables que "
-            "operen solos, ofrezco un arquitecto que diseña Y programa la solución completa -no solo "
-            "la arquitectura- anticipando fallos antes de que ocurran, porque llevo 20 años forjando "
-            "ese mismo patrón en sistemas físicos donde fallar tenía consecuencias reales, con "
-            "evidencia reciente y verificable de aplicarlo ya a IA (el sistema de bóvedas). Mi "
-            "diferenciador no es 'experiencia en IA': es 20 años de rigor sistematizando procesos, "
-            "demostrado ahora en un dominio nuevo con evidencia viva, no con años acumulados."
-        )
-        row = Identity(
-            user_id=user_id,
-            professional_tagline=professional_tagline,
-            bio_summary=bio_summary,
-            unique_value_proposition=unique_value_proposition,
-        )
-        session.add(row)
-        await session.flush()
-        report.add(table, 1)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
 
 
 D135 = D1 + "/1.3 - SECCIÓN - Registro Evidencia Empírica/1.3.5 - SECCIÓN - Proyectos de Portafolio"
@@ -934,111 +876,6 @@ async def import_achievements(session, vault: Path, user_id: int, report: Import
 # ===========================================================================
 
 D2 = "2 - SECCIÓN - Operativa de carrera"
-
-
-async def import_fit_scoring_factors(session, vault: Path, user_id: int, report: ImportReport) -> None:
-    """Fuente: 2.1.2 - Matriz Oportunidades.md, tabla "Scoring Multidimensional"
-    (7 factores/pesos)."""
-    table = "fit_scoring_factors"
-    path = vault / D2 / "2.1 - SECCIÓN - Estrategia de Búsqueda de Empleo" / "2.1.2 - Matriz Oportunidades.md"
-    n = 0
-    try:
-        body = strip_frontmatter(read_text(path))[1]
-        seen = set()
-        for line in body.split("\n"):
-            m = re.match(r"\|\s*\*\*([^*]+)\*\*\s*\|\s*(\d+)%\s*\|\s*1-5\s*\|\s*([^|]+)\|", line)
-            if m and m.group(1) not in seen:
-                seen.add(m.group(1))
-                session.add(
-                    FitScoringFactor(
-                        user_id=user_id, factor_name=m.group(1).strip(),
-                        weight_percentage=int(m.group(2)), scoring_guide=m.group(3).strip(),
-                        display_order=len(seen),
-                    )
-                )
-                n += 1
-        await session.flush()
-        report.add(table, n)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, f"{path.name}: {e}")
-
-
-async def import_role_narratives(session, vault: Path, user_id: int, report: ImportReport,
-                                  role_ids: dict[str, int]) -> None:
-    """Fuente: 1.1.3 - Narrativa & Perfil Bio.md -- About Me (LinkedIn),
-    Elevator Pitch (base + 3 Ask), y headlines por canal (secciones 1, 3 y 4)."""
-    table = "role_narratives"
-    ai_role = role_ids.get("AI Solutions Architect / AI Architect")
-    rows = [
-        dict(title="About Me (LinkedIn)", usage_context="linkedin_about", target_role_id=ai_role,
-             full_narrative=(
-                 "Gancho: Rediseñé el algoritmo de control que logró la certificación de bioseguridad de un "
-                 "laboratorio en Colombia, superando un desafío técnico que antes una consultora "
-                 "internacional no había logrado resolver. Convicción: Ese resultado no fue casualidad. "
-                 "Cuando logro construir un sistema completo en mi cabeza antes de tocarlo, sé exactamente "
-                 "dónde va a fallar. Trayectoria: Durante más de 20 años diseñé y programé sistemas de "
-                 "control para operaciones críticas; hoy aplico ese mismo pensamiento a la sistematización "
-                 "de procesos con IA. Propuesta de valor: Diseño sistemas en los que la organización pueda "
-                 "confiar. Fit cultural: empresas que desarrollan soluciones con IA o diseñan modelos LLM "
-                 "propios. Cierre: Siempre estoy abierto a conectar con profesionales y organizaciones que "
-                 "busquen fortalecer sus sistemas de forma confiable."
-             ), key_points=["Hook (Bioterio)", "Convicción", "Trayectoria 20 años", "Propuesta de valor",
-                            "Formación DS/ML", "Fit cultural", "CTA"]),
-        dict(title="Elevator Pitch - Núcleo (Hook + Value + Proof)", usage_context="elevator_pitch_core",
-             target_role_id=ai_role,
-             full_narrative=(
-                 "Hook: Rediseñé el sistema de control de un laboratorio de bioseguridad en Colombia, un "
-                 "proyecto donde una consultora internacional ya se había rendido antes que yo. Lo resolví "
-                 "en un día. Value: Eso es lo que hago -convierto procesos que dependen de las personas en "
-                 "sistemas que operan solos. Llevo 20 años haciéndolo con sistemas físicos críticos, y "
-                 "ahora hago lo mismo con Inteligencia Artificial. Proof: El resultado: pasamos todas las "
-                 "pruebas de certificación a la primera, superando el nivel de bioseguridad que nos "
-                 "pedían, sin que nadie nos lo pidiera."
-             ), key_points=["Hook", "Value", "Proof"]),
-        dict(title="Elevator Pitch - Ask (Networking)", usage_context="elevator_pitch_networking",
-             target_role_id=ai_role,
-             full_narrative="Si conoces gente en automatización o IA que esté buscando este tipo de "
-             "perfil, me encantaría que me conectaras.", key_points=None),
-        dict(title="Elevator Pitch - Ask (Entrevista)", usage_context="elevator_pitch_interview",
-             target_role_id=ai_role,
-             full_narrative="Por eso me interesa esta posición, creo que es exactamente el tipo de reto "
-             "donde puedo aportar ese mismo enfoque.", key_points=None),
-        dict(title="Elevator Pitch - Ask (Evento de industria)", usage_context="elevator_pitch_event",
-             target_role_id=ai_role,
-             full_narrative="¿Tu equipo tiene algún proceso que dependa demasiado de las personas para "
-             "operar? Me encantaría entender el caso.", key_points=None),
-        dict(title="Headline LinkedIn (dual track)", usage_context="linkedin_headline", target_role_id=ai_role,
-             full_narrative="AI Solutions Architect | Data Scientist · Intelligent Automation · Agentic AI "
-             "| 20+ Years in Mission-Critical Systems", key_points=None),
-        dict(title="Headline CV general - Track A", usage_context="cv_track_a", target_role_id=ai_role,
-             full_narrative="AI Solutions Architect | Intelligent Automation & Agentic AI Systems",
-             key_points=None),
-        dict(title="Headline CV - Track B (Data Scientist)", usage_context="cv_track_b",
-             target_role_id=role_ids.get("Intelligent Automation Architect / Process Automation Architect"),
-             full_narrative="Data Scientist | Machine Learning · Python · SQL | Systems Thinker with 20+ "
-             "Years in Mission-Critical Operations", key_points=None),
-        dict(title="Firma de email para reclutador", usage_context="email_signature", target_role_id=ai_role,
-             full_narrative="Carlos Jiménez Hirashi — AI Solutions Architect — [teléfono] | [LinkedIn]",
-             key_points=None),
-        dict(title="Bio de GitHub", usage_context="github_bio", target_role_id=ai_role,
-             full_narrative="Construyendo sistemas, de automatización a IA, que eliminan la dependencia de "
-             "las personas para operar.", key_points=None),
-    ]
-    n = 0
-    try:
-        for r in rows:
-            session.add(
-                RoleNarrative(
-                    user_id=user_id, target_role_id=r["target_role_id"], title=r["title"],
-                    usage_context=r["usage_context"], full_narrative=r["full_narrative"],
-                    key_points=r["key_points"], is_active=True,
-                )
-            )
-            n += 1
-        await session.flush()
-        report.add(table, n)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
 
 
 NETWORKING_CONTACT_FILES = [
@@ -1855,7 +1692,6 @@ async def run_import(vault_dir: Path) -> ImportReport:
         print(f"Usuario resuelto: username=cjhirashi -> user_id={user_id}")
 
         # --- Dominio 1: Identidad ---
-        await import_identity(session, vault_dir, user_id, report)
         competency_ids = await import_competencies(session, vault_dir, user_id, report)
         await import_certifications(session, vault_dir, user_id, report, competency_ids)
         role_ids = await import_target_roles(session, vault_dir, user_id, report)
@@ -1864,8 +1700,6 @@ async def run_import(vault_dir: Path) -> ImportReport:
         project_ids = await import_projects(session, vault_dir, user_id, report)
 
         # --- Dominio 2: Búsqueda ---
-        await import_fit_scoring_factors(session, vault_dir, user_id, report)
-        await import_role_narratives(session, vault_dir, user_id, report, role_ids)
         contact_ids = await import_networking_contacts(session, vault_dir, user_id, report)
         await import_target_companies(session, vault_dir, user_id, report, role_ids, contact_ids)
         await import_vacancies(session, vault_dir, user_id, report)

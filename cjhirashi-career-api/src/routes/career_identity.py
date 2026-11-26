@@ -1,7 +1,7 @@
 """
 Career domain (v2), Dominio 1: Identidad Profesional.
 
-Aggregates CRUD routers for: identity, competencies, certifications, target_roles,
+Aggregates CRUD routers for: competencies, certifications, target_roles,
 work_history, achievements, projects.
 """
 # ============================================================================
@@ -9,7 +9,6 @@ work_history, achievements, projects.
 # ============================================================================
 from fastapi import APIRouter
 
-from models.identity import Identity
 from models.competencies import Competency
 from models.certification import Certification
 from models.target_role import TargetRole
@@ -18,7 +17,6 @@ from models.achievement import Achievement
 from models.project import Project
 
 from schemas.career_identity import (
-    IdentityCreate, IdentityUpdate, IdentityResponse,
     CompetencyCreate, CompetencyUpdate, CompetencyResponse,
     CertificationCreate, CertificationUpdate, CertificationResponse,
     TargetRoleCreate, TargetRoleUpdate, TargetRoleResponse,
@@ -37,12 +35,6 @@ router = APIRouter(prefix="/career", tags=["Career - Identity"])
 # ============================================================================
 # Identidad profesional
 # ============================================================================
-router.include_router(build_crud_router(
-    prefix="/identity", tags=["Career - Identity"], model=Identity,
-    create_schema=IdentityCreate, update_schema=IdentityUpdate,
-    response_schema=IdentityResponse, entity_name="identity",
-))
-
 # ============================================================================
 # Competencias y certificaciones
 # ============================================================================

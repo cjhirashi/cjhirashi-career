@@ -3,11 +3,9 @@ PortalAbout Model - copy for the public portal's "Sobre Mí" page. One row
 per user.
 Career domain (v2) - Presencia Digital.
 
-NOTE (checklist Paulina #12): photo_url + name alone are insufficient for a
-public "About me" page, so bio_text/headline/timeline_milestones were added
-here even though a bio/tagline already exists in `identity` - that one is
-the internal narrative built from Reflexiones IKIGAI; this is portal-facing
-copy the user may want to phrase differently for a public audience.
+NOTE: professional_tagline, bio_summary y unique_value_proposition vienen de la
+tabla `identity` (retirada el 2026-11-26) y son los que lee /public/about.
+headline y bio_text son anteriores, con otro texto, y el portal público no los lee.
 """
 from sqlalchemy import Column, Integer, Text, String, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
@@ -30,6 +28,11 @@ class PortalAbout(Base):
     name = Column(String(255), nullable=True)
     headline = Column(String(255), nullable=True)
     bio_text = Column(Text, nullable=True)
+    # Lo que /public/about muestra como eslogan, resumen y propuesta de valor
+    # (migrado desde la tabla `identity`, retirada el 2026-11-26).
+    professional_tagline = Column(String(255), nullable=True)
+    bio_summary = Column(Text, nullable=True)
+    unique_value_proposition = Column(Text, nullable=True)
     # Lista de hitos [{date, title, description}, ...] para una línea de
     # tiempo en la página pública.
     timeline_milestones = Column(JSONB, nullable=True)

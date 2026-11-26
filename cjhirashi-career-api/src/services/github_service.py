@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings
-from models.github_profile import GitHubProfile
+from models.portal_contact import PortalContact
 
 logger = logging.getLogger(__name__)
 
@@ -170,9 +170,9 @@ async def connection_status() -> dict[str, Any]:
 
 
 async def profile_username(db: AsyncSession, user_id: str) -> Optional[str]:
-    result = await db.execute(select(GitHubProfile).where(GitHubProfile.user_id == user_id))
+    result = await db.execute(select(PortalContact).where(PortalContact.user_id == user_id))
     row = result.scalar_one_or_none()
-    username = (row.username or "").strip() if row else ""
+    username = (row.github_username or "").strip() if row else ""
     return username or None
 
 
@@ -185,10 +185,10 @@ async def resolve_owner(db: AsyncSession, user_id: str, owner: Optional[str] = N
         return {"owner": status["login"], "source": "token"}
     username = await profile_username(db, user_id)
     if username:
-        return {"owner": username, "source": "github-profile"}
+        return {"owner": username, "source": "portal-contact"}
     return {
         "error": (
-            "No hay dueño de GitHub: configura GITHUB_TOKEN o el username en github-profile."
+            "No hay dueño de GitHub: configura GITHUB_TOKEN o el username de GitHub en Portal · Contacto."
         )
     }
 

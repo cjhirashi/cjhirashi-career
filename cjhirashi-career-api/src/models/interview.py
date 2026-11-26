@@ -33,8 +33,6 @@ class Interview(Base):
     # --- Campos de negocio ---
     application_id = Column(String(20), ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    narrative_used_id = Column(String(20), ForeignKey("role_narratives.id", ondelete="SET NULL"), nullable=True
-    )
 
     interview_type = Column(String(50), nullable=True)
     scheduled_at = Column(DateTime(timezone=True), nullable=True)

@@ -238,7 +238,7 @@ class TestDatabaseCleanup:
     async def test_lazy_loading_not_available_after_session_close(self, test_db):
         """Verificar que lazy loading no funciona después de cerrar sesión."""
         from models.user import User
-        from models.identity import Identity
+        from models.portal_contact import PortalContact
         from services.auth_service import AuthService
 
         user_id = None
@@ -255,11 +255,8 @@ class TestDatabaseCleanup:
             user_id = user.id
 
             # Dentro de sesión, relaciones se pueden cargar
-            identity = Identity(
-                user_id=user_id,
-                ikigai_passion="test"
-            )
-            session.add(identity)
+            contact = PortalContact(user_id=user_id)
+            session.add(contact)
             await session.flush()
 
         # Después de cerrar sesión, el usuario debe estar detached

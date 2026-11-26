@@ -21,7 +21,6 @@ from middleware.auth import get_current_user
 from models.application import Application
 from models.application_interaction import ApplicationInteraction
 from models.contact_interaction import ContactInteraction
-from models.fit_scoring_factor import FitScoringFactor
 from models.interview import Interview
 from models.market_segment import MarketSegment
 from models.networking_activity import NetworkingActivity
@@ -33,7 +32,6 @@ from models.user import User
 from models.vacancy import Vacancy
 from schemas.career_metrics import (
     CountBreakdown,
-    FitFactorMetric,
     FunnelStage,
     KpiMetric,
     MarketSegmentMetric,
@@ -219,17 +217,6 @@ async def get_search_overview(
     companies_by_tier = await _count_by(db, user_id, TargetCompany, TargetCompany.tier)
     companies_by_status = await _count_by(db, user_id, TargetCompany, TargetCompany.status)
 
-    fit_factor_rows = (
-        await db.execute(
-            select(FitScoringFactor)
-            .where(FitScoringFactor.user_id == user_id)
-            .order_by(FitScoringFactor.display_order.asc())
-        )
-    ).scalars().all()
-    fit_scoring_factors = [
-        FitFactorMetric(factor_name=f.factor_name, weight_percentage=f.weight_percentage) for f in fit_factor_rows
-    ]
-
     active_plan_row = (
         await db.execute(
             select(SearchPlan)
@@ -344,7 +331,6 @@ async def get_search_overview(
         networking_by_category=networking_by_category,
         companies_by_tier=companies_by_tier,
         companies_by_status=companies_by_status,
-        fit_scoring_factors=fit_scoring_factors,
         active_search_plan=active_search_plan,
         applications_by_status=applications_by_status,
         interviews_by_result=interviews_by_result,

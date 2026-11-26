@@ -1,7 +1,7 @@
 """
 Pydantic schemas - Career domain (v2), Dominio 3: Presencia Digital.
 
-Covers: publications, linkedin_profile, github_profile, portal_home,
+Covers: publications, portal_home,
 portal_about, portal_contact.
 """
 from pydantic import BaseModel, Field
@@ -77,78 +77,6 @@ class PublicationResponse(PublicationBase):
 
 
 # ============================================================================
-# LinkedInProfile (singleton)
-# ============================================================================
-
-class LinkedInProfileBase(BaseModel):
-    headline: Optional[str] = Field(None, max_length=255)
-    about: Optional[str] = None
-    profile_url: Optional[str] = Field(None, max_length=500)
-    location: Optional[str] = Field(None, max_length=255)
-    experience: Optional[List[Any]] = None
-    education: Optional[List[Any]] = None
-    featured_skills: Optional[str] = None
-    featured_certifications: Optional[str] = None
-    languages: Optional[str] = None
-    notes: Optional[str] = None
-
-
-class LinkedInProfileCreate(LinkedInProfileBase):
-    pass
-    notes: Optional[str] = None
-
-
-class LinkedInProfileUpdate(LinkedInProfileBase):
-    pass
-    notes: Optional[str] = None
-
-
-class LinkedInProfileResponse(LinkedInProfileBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# GitHubProfile (singleton)
-# ============================================================================
-
-class GitHubProfileBase(BaseModel):
-    headline: Optional[str] = Field(None, max_length=255)
-    bio: Optional[str] = None
-    readme_markdown: Optional[str] = None
-    profile_url: Optional[str] = Field(None, max_length=500)
-    username: Optional[str] = Field(None, max_length=255)
-    notes: Optional[str] = None
-
-
-class GitHubProfileCreate(GitHubProfileBase):
-    pass
-    notes: Optional[str] = None
-
-
-class GitHubProfileUpdate(GitHubProfileBase):
-    pass
-    notes: Optional[str] = None
-
-
-class GitHubProfileResponse(GitHubProfileBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
 # PortalHome (singleton)
 # ============================================================================
 
@@ -202,6 +130,9 @@ class PortalAboutBase(BaseModel):
     name: Optional[str] = Field(None, max_length=255)
     headline: Optional[str] = Field(None, max_length=255)
     bio_text: Optional[str] = None
+    professional_tagline: Optional[str] = Field(None, max_length=255)
+    bio_summary: Optional[str] = None
+    unique_value_proposition: Optional[str] = None
     timeline_milestones: Optional[List[Dict[str, Any]]] = None
     notes: Optional[str] = None
 
@@ -238,6 +169,9 @@ class PortalContactBase(BaseModel):
     availability_status: Optional[str] = Field(None, max_length=50)
     preferred_contact_method: Optional[str] = Field(None, max_length=100)
     footer_links: Optional[List[Any]] = None
+    linkedin_url: Optional[str] = Field(None, max_length=500)
+    github_url: Optional[str] = Field(None, max_length=500)
+    github_username: Optional[str] = Field(None, max_length=255)
     notes: Optional[str] = None
 
 

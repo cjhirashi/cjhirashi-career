@@ -1,8 +1,7 @@
 """
 Career domain (v2), Dominio 2: Operativa de Búsqueda.
 
-Aggregates CRUD routers for: fit_scoring_factors, market_segments,
-role_narratives, search_plans, networking_contacts, target_companies,
+Aggregates CRUD routers for: market_segments, search_plans, networking_contacts, target_companies,
 vacancies, cv_versions, cover_letter_versions, applications,
 application_interactions, interviews, contact_interactions,
 networking_activities. cv_versions y cover_letter_versions son solo
@@ -13,9 +12,7 @@ analítica (sin contenido ni PDF desde 2026-11-26).
 # ============================================================================
 from fastapi import APIRouter
 
-from models.fit_scoring_factor import FitScoringFactor
 from models.market_segment import MarketSegment
-from models.role_narrative import RoleNarrative
 from models.search_plan import SearchPlan
 from models.networking_contact import NetworkingContact
 from models.target_company import TargetCompany
@@ -30,9 +27,7 @@ from models.contact_interaction import ContactInteraction
 from models.networking_activity import NetworkingActivity
 
 from schemas.career_search import (
-    FitScoringFactorCreate, FitScoringFactorUpdate, FitScoringFactorResponse,
     MarketSegmentCreate, MarketSegmentUpdate, MarketSegmentResponse,
-    RoleNarrativeCreate, RoleNarrativeUpdate, RoleNarrativeResponse,
     SearchPlanCreate, SearchPlanUpdate, SearchPlanResponse,
     NetworkingContactCreate, NetworkingContactUpdate, NetworkingContactResponse,
     TargetCompanyCreate, TargetCompanyUpdate, TargetCompanyResponse,
@@ -58,21 +53,9 @@ router = APIRouter(prefix="/career", tags=["Career - Search"])
 # Planificación y segmentación de mercado
 # ============================================================================
 router.include_router(build_crud_router(
-    prefix="/fit-scoring-factors", tags=["Career - Search"], model=FitScoringFactor,
-    create_schema=FitScoringFactorCreate, update_schema=FitScoringFactorUpdate,
-    response_schema=FitScoringFactorResponse, entity_name="fit scoring factor",
-))
-
-router.include_router(build_crud_router(
     prefix="/market-segments", tags=["Career - Search"], model=MarketSegment,
     create_schema=MarketSegmentCreate, update_schema=MarketSegmentUpdate,
     response_schema=MarketSegmentResponse, entity_name="market segment",
-))
-
-router.include_router(build_crud_router(
-    prefix="/role-narratives", tags=["Career - Search"], model=RoleNarrative,
-    create_schema=RoleNarrativeCreate, update_schema=RoleNarrativeUpdate,
-    response_schema=RoleNarrativeResponse, entity_name="role narrative",
 ))
 
 router.include_router(build_crud_router(

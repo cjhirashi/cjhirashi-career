@@ -128,8 +128,8 @@ async def test_reads_and_failed_writes_leave_no_rows(env):
     assert (await client.put("/career/certifications/crt-999", json={"name": "x"}, headers=h)).status_code == 404
     assert (await client.delete("/career/certifications/crt-999", headers=h)).status_code == 404
     assert (await client.post("/career/certifications", json={}, headers=h)).status_code == 422
-    assert (await client.post("/career/identity", json={}, headers=h)).status_code == 201
-    assert (await client.post("/career/identity", json={}, headers=h)).status_code == 409
+    assert (await client.post("/career/portal-contact", json={}, headers=h)).status_code == 201
+    assert (await client.post("/career/portal-contact", json={}, headers=h)).status_code == 409
     assert [r.operation for r in await log_rows(maker)] == ["create"]
 
 

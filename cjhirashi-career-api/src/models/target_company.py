@@ -35,10 +35,10 @@ class TargetCompany(Base):
     # --- Atributos nuevos (checklist Paulina #10) ---
     industry_sector = Column(String(100), nullable=True)
     company_culture = Column(Text, nullable=True)
-    # Alimenta el factor "Prestige/Brand" de fit_scoring_factors, que hoy no
+    # Alimenta el factor "Prestige/Brand" de la rúbrica de encaje (retirada), que hoy no
     # tiene de dónde tomar el dato.
     funding_stage = Column(String(50), nullable=True)
-    # Alimenta el factor "Technology Stack" de fit_scoring_factors.
+    # Alimenta el factor "Technology Stack" de la rúbrica de encaje (retirada).
     tech_stack = Column(JSONB, nullable=True)
     company_website = Column(String(500), nullable=True)
     linkedin_company_url = Column(String(500), nullable=True)

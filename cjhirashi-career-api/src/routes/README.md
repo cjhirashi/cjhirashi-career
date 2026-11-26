@@ -62,19 +62,19 @@ Usa `AuthService` + `UserRepository`. Tag OpenAPI: `Authentication`.
 
 ### `career_identity.py` — Identidad profesional
 
-Monta 7 CRUD bajo `/career`: identity, competencies, certifications, target-roles, work-history, achievements, projects.
+Monta 6 CRUD bajo `/career`: competencies, certifications, target-roles, work-history, achievements, projects.
 
 ### `career_search.py` — Operativa de búsqueda
 
-14 CRUD: fit-scoring-factors, market-segments, role-narratives, search-plans, networking-contacts, target-companies, vacancies, cv-versions, cover-letter-versions, applications, application-interactions, interviews, contact-interactions, networking-activities.
+12 CRUD: market-segments, search-plans, networking-contacts, target-companies, vacancies, cv-versions, cover-letter-versions, applications, application-interactions, interviews, contact-interactions, networking-activities.
 
 Extra no-CRUD: export PDF de `cv-versions` vía `pdf_service.generate_markdown_document`.
 
 ### `career_digital.py` — Presencia digital
 
-CRUD: publications, linkedin-profile, github-profile, portal-home, portal-about, portal-contact.
+CRUD: publications, portal-home, portal-about, portal-contact.
 
-Extra: `GET /career/github-profile/repos` — repos públicos en vivo (`github_service`).
+Extra: `GET /career/github/repos` — repos públicos en vivo (`github_service`).
 
 ### `career_metrics.py` — `/career/metrics`
 

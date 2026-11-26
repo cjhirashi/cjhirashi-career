@@ -10,7 +10,6 @@ from models.user import User
 # ----------------------------------------------------------------------------
 
 # Dominio 1: Identidad Profesional
-from models.identity import Identity
 from models.competencies import Competency
 from models.certification import Certification
 from models.target_role import TargetRole
@@ -19,9 +18,7 @@ from models.achievement import Achievement
 from models.project import Project
 
 # Dominio 2: Operativa de Búsqueda
-from models.fit_scoring_factor import FitScoringFactor
 from models.market_segment import MarketSegment
-from models.role_narrative import RoleNarrative
 from models.search_plan import SearchPlan
 from models.networking_contact import NetworkingContact
 from models.target_company import TargetCompany
@@ -37,8 +34,6 @@ from models.networking_activity import NetworkingActivity
 
 # Dominio 3: Presencia Digital
 from models.publication import Publication
-from models.linkedin_profile import LinkedInProfile
-from models.github_profile import GitHubProfile
 from models.portal_home import PortalHome
 from models.portal_about import PortalAbout
 from models.portal_contact import PortalContact
@@ -82,7 +77,6 @@ __all__ = [
     # Core
     "User",
     # Identity domain
-    "Identity",
     "Competency",
     "Certification",
     "TargetRole",
@@ -90,9 +84,7 @@ __all__ = [
     "Achievement",
     "Project",
     # Search domain
-    "FitScoringFactor",
     "MarketSegment",
-    "RoleNarrative",
     "SearchPlan",
     "NetworkingContact",
     "TargetCompany",
@@ -106,8 +98,6 @@ __all__ = [
     "NetworkingActivity",
     # Digital presence domain
     "Publication",
-    "LinkedInProfile",
-    "GitHubProfile",
     "PortalHome",
     "PortalAbout",
     "PortalContact",

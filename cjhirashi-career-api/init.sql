@@ -37,17 +37,6 @@ CREATE INDEX IF NOT EXISTS idx_users_created_at ON users(created_at);
 -- DOMINIO 1: IDENTIDAD PROFESIONAL
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS identity (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-    professional_tagline VARCHAR(255),
-    bio_summary TEXT,
-    unique_value_proposition TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_identity_user_id ON identity(user_id);
-
 CREATE TABLE IF NOT EXISTS competencies (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -184,18 +173,6 @@ CREATE INDEX IF NOT EXISTS idx_projects_featured ON projects(is_featured);
 -- DOMINIO 2: OPERATIVA DE BÚSQUEDA
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS fit_scoring_factors (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    factor_name VARCHAR(100) NOT NULL,
-    weight_percentage INTEGER,
-    scoring_guide TEXT,
-    display_order INTEGER,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_fit_scoring_factors_user_id ON fit_scoring_factors(user_id);
-
 CREATE TABLE IF NOT EXISTS market_segments (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -212,21 +189,6 @@ CREATE TABLE IF NOT EXISTS market_segments (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_market_segments_user_id ON market_segments(user_id);
-
-CREATE TABLE IF NOT EXISTS role_narratives (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    target_role_id INTEGER REFERENCES target_roles(id) ON DELETE SET NULL,
-    title VARCHAR(255) NOT NULL,
-    usage_context VARCHAR(100),
-    full_narrative TEXT,
-    key_points TEXT,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_role_narratives_user_id ON role_narratives(user_id);
-CREATE INDEX IF NOT EXISTS idx_role_narratives_context ON role_narratives(usage_context);
 
 CREATE TABLE IF NOT EXISTS search_plans (
     id SERIAL PRIMARY KEY,
@@ -386,7 +348,6 @@ CREATE TABLE IF NOT EXISTS interviews (
     answers_given TEXT,
     feedback_received TEXT,
     overall_impression VARCHAR(20) CHECK (overall_impression IN ('very_positive', 'positive', 'neutral', 'negative')),
-    narrative_used_id INTEGER REFERENCES role_narratives(id) ON DELETE SET NULL,
     interview_result VARCHAR(30) CHECK (interview_result IN ('pending', 'advanced', 'rejected', 'under_consideration')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -571,11 +532,9 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECU
 CREATE TRIGGER update_file_upload_updated_at BEFORE UPDATE ON file_upload FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- Dominio de carrera (v2)
-CREATE TRIGGER update_identity_updated_at BEFORE UPDATE ON identity FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_competencies_updated_at BEFORE UPDATE ON competencies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_target_roles_updated_at BEFORE UPDATE ON target_roles FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_projects_updated_at BEFORE UPDATE ON projects FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_role_narratives_updated_at BEFORE UPDATE ON role_narratives FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_search_plans_updated_at BEFORE UPDATE ON search_plans FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_networking_contacts_updated_at BEFORE UPDATE ON networking_contacts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_target_companies_updated_at BEFORE UPDATE ON target_companies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -584,7 +543,6 @@ CREATE TRIGGER update_cover_letter_versions_updated_at BEFORE UPDATE ON cover_le
 CREATE TRIGGER update_certifications_updated_at BEFORE UPDATE ON certifications FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_work_history_updated_at BEFORE UPDATE ON work_history FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_achievements_updated_at BEFORE UPDATE ON achievements FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_fit_scoring_factors_updated_at BEFORE UPDATE ON fit_scoring_factors FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_market_segments_updated_at BEFORE UPDATE ON market_segments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_vacancies_updated_at BEFORE UPDATE ON vacancies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_applications_updated_at BEFORE UPDATE ON applications FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -652,7 +610,7 @@ DO $$
 BEGIN
     RAISE NOTICE 'Database schema initialized successfully';
     RAISE NOTICE 'Admin user created: username=cjhirashi';
-    RAISE NOTICE 'Career domain (v2): identity, competencies, certifications, target_roles, work_history, achievements, projects, fit_scoring_factors, market_segments, role_narratives, search_plans, networking_contacts, target_companies, vacancies, cv_versions, cover_letter_versions, applications, application_interactions, interviews, contact_interactions, networking_activities, digital_platforms, content_pieces, publications';
+    RAISE NOTICE 'Career domain (v2): competencies, certifications, target_roles, work_history, achievements, projects, market_segments, search_plans, networking_contacts, target_companies, vacancies, cv_versions, cover_letter_versions, applications, application_interactions, interviews, contact_interactions, networking_activities, digital_platforms, content_pieces, publications';
     RAISE NOTICE 'System tables: users, refresh_token, file_upload, metrics, event, audit_log, user_sessions';
     RAISE NOTICE 'Views: search_metrics_view';
 END $$;

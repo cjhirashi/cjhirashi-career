@@ -16,7 +16,7 @@ from sqlalchemy.ext.compiler import compiles
 from httpx import AsyncClient, ASGITransport
 from database import Base, get_db
 from config import settings
-from models import User, Identity, Competency
+from models import User, Competency
 from services.auth_service import AuthService
 from app import app
 
@@ -53,7 +53,7 @@ async def _create_prefix_sequences(conn):
 # IDs prefijados). Sin ``TEST_DATABASE_URL`` el backend es SQLite y estos tests
 # no pueden pasar (no hay ``nextval``): se saltan con un motivo accionable en
 # vez de romper la compuerta.
-_PG_ONLY_FIXTURES = {"test_db", "db_session", "test_user", "test_identity", "test_competency"}
+_PG_ONLY_FIXTURES = {"test_db", "db_session", "test_user", "test_competency"}
 
 
 def pytest_collection_modifyitems(config, items):
@@ -150,28 +150,6 @@ async def test_user_data():
         "full_name": "New User",
         "professional_title": "Developer"
     }
-
-
-# ============================================================================
-# IDENTITY FIXTURES
-# ============================================================================
-
-@pytest.fixture
-async def test_identity(db_session: AsyncSession, test_user: User):
-    """Crear una identidad de prueba."""
-    identity = Identity(
-        user_id=test_user.id,
-        passion="Escribir código",
-        profession="Desarrollo de software",
-        vocation="Crear soluciones innovadoras",
-        mission="Impactar positivamente a través de la tecnología",
-        key_strengths="Experiencia en arquitectura",
-        unique_value_prop="Soluciones escalables y mantenibles"
-    )
-    db_session.add(identity)
-    await db_session.flush()
-    await db_session.refresh(identity)
-    return identity
 
 
 # ============================================================================

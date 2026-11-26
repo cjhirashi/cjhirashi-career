@@ -37,9 +37,7 @@ flowchart TB
 
 | Resource key | Path | Modelo | Notas |
 |--------------|------|--------|-------|
-| `fit-scoring-factors` | `/career/fit-scoring-factors` | `FitScoringFactor` | Rúbrica de encaje |
 | `market-segments` | `/career/market-segments` | `MarketSegment` | Segmentos de mercado |
-| `role-narratives` | `/career/role-narratives` | `RoleNarrative` | Narrativas por rol |
 | `search-plans` | `/career/search-plans` | `SearchPlan` | Planes de búsqueda activos |
 | `networking-contacts` | `/career/networking-contacts` | `NetworkingContact` | Contactos de networking |
 | `target-companies` | `/career/target-companies` | `TargetCompany` | Empresas objetivo |
@@ -92,7 +90,6 @@ reales vía API. Esquema confirmado leyendo directamente los modelos
 | Campo | Tipo | Notas |
 |-------|------|-------|
 | `application_id` | FK → `applications.id`, `CASCADE` | **Requerido.** FK ya existe y es correcta. |
-| `narrative_used_id` | FK → `role_narratives.id`, `SET NULL` | Opcional |
 | `interview_type` | string(50) | Libre |
 | `scheduled_at` | datetime | — |
 | `interviewers`, `questions_asked`, `answers_given`, `feedback_received` | text | — |

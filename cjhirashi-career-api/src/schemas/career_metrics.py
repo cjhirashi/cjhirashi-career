@@ -53,11 +53,6 @@ class MarketSegmentMetric(BaseModel):
     interviews_achieved: int = 0
 
 
-class FitFactorMetric(BaseModel):
-    factor_name: str
-    weight_percentage: Optional[int] = None
-
-
 class SearchPlanMetric(BaseModel):
     period_start: Optional[date] = None
     period_end: Optional[date] = None
@@ -119,7 +114,6 @@ class SearchOverviewResponse(BaseModel):
     networking_by_category: List[CountBreakdown]
     companies_by_tier: List[CountBreakdown]
     companies_by_status: List[CountBreakdown]
-    fit_scoring_factors: List[FitFactorMetric]
     active_search_plan: Optional[SearchPlanMetric] = None
     applications_by_status: List[CountBreakdown] = []
     interviews_by_result: List[CountBreakdown] = []

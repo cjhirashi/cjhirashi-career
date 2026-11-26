@@ -1,7 +1,7 @@
 """
 Pydantic schemas - Career domain (v2), Dominio 2: Operativa de Búsqueda.
 
-Covers: fit_scoring_factors, market_segments, role_narratives, search_plans,
+Covers: market_segments, search_plans,
 networking_contacts, target_companies, vacancies, cv_versions,
 cover_letter_versions, applications, application_interactions, interviews,
 contact_interactions, networking_activities.
@@ -12,38 +12,6 @@ from typing import Annotated, Optional, List, Dict, Any, Literal
 from datetime import date, datetime
 
 from services.vacancy_stage import ProcessStage, VacancyStatus, vacancy_status_for
-
-
-# ============================================================================
-# FitScoringFactor
-# ============================================================================
-
-class FitScoringFactorBase(BaseModel):
-    factor_name: str = Field(..., max_length=100)
-    weight_percentage: Optional[int] = Field(None, ge=0, le=100)
-    scoring_guide: Optional[str] = None
-    display_order: Optional[int] = None
-
-
-class FitScoringFactorCreate(FitScoringFactorBase):
-    pass
-
-
-class FitScoringFactorUpdate(BaseModel):
-    factor_name: Optional[str] = Field(None, max_length=100)
-    weight_percentage: Optional[int] = Field(None, ge=0, le=100)
-    scoring_guide: Optional[str] = None
-    display_order: Optional[int] = None
-
-
-class FitScoringFactorResponse(FitScoringFactorBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 # ============================================================================
@@ -82,42 +50,6 @@ class MarketSegmentUpdate(BaseModel):
 
 
 class MarketSegmentResponse(MarketSegmentBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# RoleNarrative
-# ============================================================================
-
-class RoleNarrativeBase(BaseModel):
-    target_role_id: Optional[str] = None
-    title: str = Field(..., max_length=255)
-    usage_context: Optional[str] = Field(None, max_length=100)
-    full_narrative: Optional[str] = None
-    key_points: Optional[str] = None
-    is_active: bool = True
-
-
-class RoleNarrativeCreate(RoleNarrativeBase):
-    pass
-
-
-class RoleNarrativeUpdate(BaseModel):
-    target_role_id: Optional[str] = None
-    title: Optional[str] = Field(None, max_length=255)
-    usage_context: Optional[str] = None
-    full_narrative: Optional[str] = None
-    key_points: Optional[str] = None
-    is_active: Optional[bool] = None
-
-
-class RoleNarrativeResponse(RoleNarrativeBase):
     id: str
     user_id: str
     created_at: datetime
@@ -616,7 +548,6 @@ class InterviewBase(BaseModel):
     answers_given: Optional[str] = None
     feedback_received: Optional[str] = None
     overall_impression: Optional[OverallImpressionLiteral] = None
-    narrative_used_id: Optional[str] = None
     interview_result: Optional[InterviewResultLiteral] = None
 
 
@@ -632,7 +563,6 @@ class InterviewUpdate(BaseModel):
     answers_given: Optional[str] = None
     feedback_received: Optional[str] = None
     overall_impression: Optional[OverallImpressionLiteral] = None
-    narrative_used_id: Optional[str] = None
     interview_result: Optional[InterviewResultLiteral] = None
 
 
