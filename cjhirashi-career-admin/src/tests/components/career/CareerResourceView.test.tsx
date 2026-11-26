@@ -541,15 +541,17 @@ describe('CareerResourceView · mensajes de contacto (SPEC-0011)', () => {
 })
 
 describe('Menú del Admin · mensajes de contacto (SPEC-0011)', () => {
-  it('lista contact-messages en el dominio Presencia Digital', async () => {
+  it('lista contact-messages en Contenido del portafolio público y ya no en Presencia Digital', async () => {
     const { CAREER_DOMAINS } = await import('@/config/careerResources')
-    const digital = CAREER_DOMAINS.find((domain) => domain.key === 'digital')
-    expect(digital?.resourceKeys).toContain('contact-messages')
+    const portfolio = CAREER_DOMAINS.find((domain) => domain.key === 'portfolio')
+    expect(portfolio?.resourceKeys).toContain('contact-messages')
+    expect(CAREER_DOMAINS.find((domain) => (domain.key as string) === 'digital')).toBeUndefined()
+    expect(CAREER_DOMAINS.some((domain) => domain.label === 'Presencia Digital')).toBe(false)
   })
 })
 
 describe('Menú del Admin · Contenido del portafolio público', () => {
-  it('agrupa en una sola sección las 8 entradas que alimentan el portal', async () => {
+  it('agrupa en una sola sección las 9 entradas que alimentan el portal', async () => {
     const { CAREER_DOMAINS } = await import('@/config/careerResources')
     const portfolio = CAREER_DOMAINS.find((domain) => domain.key === 'portfolio')
     expect(portfolio?.label).toBe('Contenido del portafolio público')
@@ -562,6 +564,7 @@ describe('Menú del Admin · Contenido del portafolio público', () => {
       'portal-home',
       'portal-about',
       'portal-contact',
+      'contact-messages',
     ])
     const identity = CAREER_DOMAINS.find((domain) => domain.key === 'identity')
     expect(identity?.resourceKeys).toContain('certifications')

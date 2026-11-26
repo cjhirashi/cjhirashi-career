@@ -10,7 +10,6 @@ describe('sidebar table resources', () => {
   })
 
   it('returns only table keys for a domain, in declared order', () => {
-    expect(tableResourceKeysForDomain('digital')).toEqual(['contact-messages'])
     expect(tableResourceKeysForDomain(null)).toEqual([])
     expect(tableResourceKeysForDomain('portfolio')).toEqual([
       'publications',
@@ -18,6 +17,7 @@ describe('sidebar table resources', () => {
       'work-history',
       'achievements',
       'competencies',
+      'contact-messages',
     ])
     expect(tableResourceKeysForDomain('identity')).toEqual(['certifications', 'target-roles'])
   })

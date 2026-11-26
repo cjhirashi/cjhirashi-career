@@ -1381,7 +1381,7 @@ export const networkingActivitiesConfig: ResourceConfig = {
 }
 
 // ---------------------------------------------------------------------------
-// Dominio 3: Presencia Digital
+// Dominio 3: Presencia Digital (su menú vive en «Contenido del portafolio público»)
 // ---------------------------------------------------------------------------
 
 export const publicationsConfig: ResourceConfig = {
@@ -1480,8 +1480,6 @@ export const portalAboutConfig: ResourceConfig = {
     { name: 'professional_tagline', label: 'Eslogan profesional (Sobre mí)', type: 'text', fullWidth: true },
     { name: 'bio_summary', label: 'Resumen biográfico (Sobre mí)', type: 'textarea', fullWidth: true },
     { name: 'unique_value_proposition', label: 'Propuesta de valor única (Sobre mí)', type: 'textarea', fullWidth: true },
-    { name: 'headline', label: 'Headline', type: 'text', fullWidth: true },
-    { name: 'bio_text', label: 'Biografía (texto público)', type: 'textarea', fullWidth: true },
     {
       name: 'timeline_milestones',
       label: 'Línea de tiempo',
@@ -1549,7 +1547,7 @@ export const portalContactConfig: ResourceConfig = {
 // Sidebar to render a collapsible "Carrera" section grouped exactly as
 // validated with the user - do not reshuffle keys between groups.
 
-export type CareerDomainKey = 'portfolio' | 'identity' | 'search' | 'digital' | 'networking'
+export type CareerDomainKey = 'portfolio' | 'identity' | 'search' | 'networking'
 
 export interface CareerDomainGroup {
   key: CareerDomainKey
@@ -1574,6 +1572,7 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
       'portal-home',
       'portal-about',
       'portal-contact',
+      'contact-messages',
     ],
   },
   {
@@ -1599,12 +1598,6 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
       'application-interactions',
       'interviews',
     ],
-  },
-  {
-    key: 'digital',
-    label: 'Presencia Digital',
-    icon: Globe,
-    resourceKeys: ['contact-messages'],
   },
   {
     key: 'networking',

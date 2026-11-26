@@ -193,13 +193,13 @@ describe('Sidebar', () => {
   })
 
   describe('career domain sections', () => {
-    it('should render all 5 domains directly - no outer "Carrera" wrapper to expand first', () => {
+    it('should render all 4 domains directly - no outer "Carrera" wrapper to expand first', () => {
       renderSidebar(true, mockOnToggle)
       expect(screen.queryByText('Carrera')).not.toBeInTheDocument()
       expect(screen.getByText('Contenido del portafolio público')).toBeInTheDocument()
       expect(screen.getByText('Identidad Profesional')).toBeInTheDocument()
       expect(screen.getByText('Operativa de Búsqueda')).toBeInTheDocument()
-      expect(screen.getByText('Presencia Digital')).toBeInTheDocument()
+      expect(screen.queryByText('Presencia Digital')).not.toBeInTheDocument()
       expect(screen.getByText('Networking')).toBeInTheDocument()
       expect(screen.queryByText('Soporte')).not.toBeInTheDocument()
     })
