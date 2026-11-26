@@ -5,7 +5,7 @@ Career domain (v2) - Presencia Digital.
 
 NOTE: professional_tagline, bio_summary y unique_value_proposition vienen de la
 tabla `identity` (retirada el 2026-11-26) y son los que lee /public/about.
-headline y bio_text son anteriores, con otro texto, y el portal público no los lee.
+headline y bio_text (anteriores, con otro texto, sin uso público) se retiraron el 2026-11-26.
 """
 from sqlalchemy import Column, Integer, Text, String, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
@@ -26,8 +26,6 @@ class PortalAbout(Base):
     # --- Campos de negocio ---
     photo_url = Column(String(1024), nullable=True)
     name = Column(String(255), nullable=True)
-    headline = Column(String(255), nullable=True)
-    bio_text = Column(Text, nullable=True)
     # Lo que /public/about muestra como eslogan, resumen y propuesta de valor
     # (migrado desde la tabla `identity`, retirada el 2026-11-26).
     professional_tagline = Column(String(255), nullable=True)

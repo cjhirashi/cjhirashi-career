@@ -130,6 +130,7 @@ Reglas de compatibilidad:
 - `vacancy_url` pasa de unique global a unique por `(user_id, vacancy_url)`.
 - `portal_about.headline`/`bio_text` tienen prioridad pública; si son NULL, `/public/about`
   usa `identity.professional_tagline`/`bio_summary`.
+  *(Histórico: `headline` y `bio_text` se retiraron el 2026-11-26; `/public/about` lee `portal_about.professional_tagline`/`bio_summary`/`unique_value_proposition`.)*
 - `completion_percentage` de search plans se backfillea a 0 y pasa a NOT NULL con
   default 0.
 - los conflictos REST usan `application/problem+json` RFC 9457.

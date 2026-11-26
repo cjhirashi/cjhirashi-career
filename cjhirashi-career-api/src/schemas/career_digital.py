@@ -128,8 +128,6 @@ class PortalHomeResponse(PortalHomeBase):
 class PortalAboutBase(BaseModel):
     photo_url: Optional[str] = Field(None, max_length=1024)
     name: Optional[str] = Field(None, max_length=255)
-    headline: Optional[str] = Field(None, max_length=255)
-    bio_text: Optional[str] = None
     professional_tagline: Optional[str] = Field(None, max_length=255)
     bio_summary: Optional[str] = None
     unique_value_proposition: Optional[str] = None
