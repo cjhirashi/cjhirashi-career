@@ -14,9 +14,7 @@ flowchart TB
         Ident[career-identity]
         Search[career-search]
         Digital[career-digital]
-        Support[career-support]
         Metrics[career-metrics]
-        Methods[career-methodologies]
     end
     subgraph Doc["Tareas y PDF"]
         Tasks[bedrock-tasks]
@@ -52,9 +50,7 @@ flowchart TB
 | [career-identity](career-identity/README.md) | Identidad, competencias, logros, proyectos… | 12 recursos CRUD |
 | [career-search](career-search/README.md) | Vacantes, aplicaciones, entrevistas, CVs… | 14 recursos CRUD + PDF |
 | [career-digital](career-digital/README.md) | Portal, publicaciones, perfiles sociales | 6 recursos CRUD + GitHub |
-| [career-support](career-support/README.md) | Etiquetas transversales | 1 recurso CRUD |
 | [career-metrics](career-metrics/README.md) | Métricas semanales y overview de búsqueda | 2 endpoints read-only |
-| [career-methodologies](career-methodologies/README.md) | Metodologías operativas | 1 recurso CRUD |
 
 ---
 

@@ -32,9 +32,7 @@ Cada dominio tiene un README detallado con endpoints, schemas, flujos y ejemplos
 | Carrera — Identidad | [sections/career-identity/README.md](sections/career-identity/README.md) |
 | Carrera — Búsqueda | [sections/career-search/README.md](sections/career-search/README.md) |
 | Carrera — Presencia digital | [sections/career-digital/README.md](sections/career-digital/README.md) |
-| Carrera — Tags | [sections/career-support/README.md](sections/career-support/README.md) |
 | Carrera — Métricas | [sections/career-metrics/README.md](sections/career-metrics/README.md) |
-| Carrera — Metodologías | [sections/career-methodologies/README.md](sections/career-methodologies/README.md) |
 | Tareas | [sections/bedrock-tasks/README.md](sections/bedrock-tasks/README.md) |
 | Plantillas PDF | [sections/pdf-templates/README.md](sections/pdf-templates/README.md) |
 | Estilos PDF | [sections/pdf-template-styles/README.md](sections/pdf-template-styles/README.md) |
@@ -65,9 +63,7 @@ Cada dominio tiene un README detallado con endpoints, schemas, flujos y ejemplos
 | `career_identity` | `/career/*` | JWT |
 | `career_search` | `/career/*` | JWT |
 | `career_digital` | `/career/*` | JWT |
-| `career_support` | `/career/tags` | JWT |
 | `career_metrics` | `/career/metrics` | JWT |
-| `career_methodologies` | `/career/operational-methodologies` | JWT |
 | `bedrock_tasks` | `/agent-tasks` | JWT |
 | `pdf_templates` | `/pdf-templates` | JWT |
 | `pdf_template_styles` | `/pdf-template-styles` | JWT |

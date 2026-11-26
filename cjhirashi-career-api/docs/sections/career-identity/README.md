@@ -38,18 +38,12 @@ Cada fila expone el patrón CRUD estándar de 6 endpoints. Ver [infrastructure](
 
 | Resource key | Path | Modelo | Descripción |
 |--------------|------|--------|-------------|
-| `personal-profile` | `/career/personal-profile` | `PersonalProfile` | Ficha biográfica singleton (nombre, fecha de nacimiento, contacto) |
-| `differentiators` | `/career/differentiators` | `Differentiator` | Diferenciadores profesionales |
 | `identity` | `/career/identity` | `Identity` | Perfil de identidad narrativa (singleton por usuario) |
-| `identity-reflections` | `/career/identity-reflections` | `IdentityReflection` | Reflexiones sobre identidad |
 | `competencies` | `/career/competencies` | `Competency` | Competencias y niveles |
 | `certifications` | `/career/certifications` | `Certification` | Certificaciones |
 | `target-roles` | `/career/target-roles` | `TargetRole` | Roles objetivo de carrera |
 | `work-history` | `/career/work-history` | `WorkHistory` | Historial laboral |
 | `achievements` | `/career/achievements` | `Achievement` | Logros profesionales |
-| `star-stories` | `/career/star-stories` | `StarStory` | Historias STAR (Situación-Tarea-Acción-Resultado) |
-| `career-reviews` | `/career/career-reviews` | `CareerReview` | Revisiones periódicas de carrera |
-| `role-gap-analysis` | `/career/role-gap-analysis` | `RoleGapAnalysis` | Análisis de brechas vs rol objetivo |
 | `projects` | `/career/projects` | `Project` | Proyectos del portafolio |
 
 ---
@@ -111,8 +105,7 @@ curl -s -X POST http://localhost:8000/career/competencies \
 
 ## Notas
 
-- **`personal-profile`** es un registro único por usuario: ficha biográfica de referencia (nombre legal, fecha de nacimiento, ubicación, contacto). El Admin y el agente de identidad la leen antes de redactar CVs o narrativa.
-- **`identity`** suele ser un registro único por usuario (el Admin lo trata como singleton): tagline, bio y UVP — no sustituye a `personal-profile`.
+- **`identity`** suele ser un registro único por usuario (el Admin lo trata como singleton): tagline, bio y UVP.
 - IDs devueltos siempre en formato prefijado (`ach-17`, `cmp-42`)
 
 Ver también: [career-search](../career-search/README.md)

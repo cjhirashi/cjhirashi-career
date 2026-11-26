@@ -10,18 +10,12 @@ from models.user import User
 # ----------------------------------------------------------------------------
 
 # Dominio 1: Identidad Profesional
-from models.personal_profile import PersonalProfile
-from models.differentiator import Differentiator
 from models.identity import Identity
-from models.identity_reflection import IdentityReflection
 from models.competencies import Competency
 from models.certification import Certification
 from models.target_role import TargetRole
 from models.work_history import WorkHistory
 from models.achievement import Achievement
-from models.star_story import StarStory
-from models.career_review import CareerReview
-from models.role_gap_analysis import RoleGapAnalysis
 from models.project import Project
 
 # Dominio 2: Operativa de Búsqueda
@@ -59,12 +53,6 @@ from models.portal_annotation import PortalAnnotation
 from models.portal_channel_rule import PortalChannelRule
 from models.portal_daily import PortalDaily
 
-# Dominio 4: Soporte
-from models.tag import Tag
-
-# Dominio 5: Metodologías Operativas
-from models.operational_methodology import OperationalMethodology
-
 # Tablero de tareas
 from models.bedrock_task import BedrockTask
 from models.user_notification import UserNotification
@@ -94,18 +82,12 @@ __all__ = [
     # Core
     "User",
     # Identity domain
-    "PersonalProfile",
-    "Differentiator",
     "Identity",
-    "IdentityReflection",
     "Competency",
     "Certification",
     "TargetRole",
     "WorkHistory",
     "Achievement",
-    "StarStory",
-    "CareerReview",
-    "RoleGapAnalysis",
     "Project",
     # Search domain
     "FitScoringFactor",
@@ -139,10 +121,6 @@ __all__ = [
     "PortalAnnotation",
     "PortalChannelRule",
     "PortalDaily",
-    # Support domain
-    "Tag",
-    # Operational methodologies domain
-    "OperationalMethodology",
     # Tablero de tareas
     "BedrockTask",
     "UserNotification",

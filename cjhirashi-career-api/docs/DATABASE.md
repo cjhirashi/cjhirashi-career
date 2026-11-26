@@ -21,7 +21,6 @@ Esquema PostgreSQL de cjhirashi-career: gestión de carrera, tareas, integracion
 - [Dominio: carrera — identidad](#dominio-carrera--identidad)
 - [Dominio: carrera — búsqueda](#dominio-carrera--búsqueda)
 - [Dominio: carrera — presencia digital](#dominio-carrera--presencia-digital)
-- [Dominio: soporte y metodologías](#dominio-soporte-y-metodologías)
 - [Dominio: tareas y plantillas PDF](#dominio-tareas-y-plantillas-pdf)
 - [Dominio: archivos y analítica](#dominio-archivos-y-analítica)
 - [Vistas SQL](#vistas-sql)
@@ -126,18 +125,12 @@ Documentación API: [sections/career-identity/README.md](./sections/career-ident
 
 | Tabla | Modelo | Prefijo |
 |-------|--------|---------|
-| `personal_profile` | `PersonalProfile` | `psp` |
-| `differentiators` | `Differentiator` | `dif` |
 | `identity` | `Identity` | `idn` |
-| `identity_reflections` | `IdentityReflection` | `idr` |
 | `competencies` | `Competency` | `cmp` |
 | `certifications` | `Certification` | `crt` |
 | `target_roles` | `TargetRole` | `trl` |
 | `work_history` | `WorkHistory` | `wkh` |
 | `achievements` | `Achievement` | `ach` |
-| `star_stories` | `StarStory` | `sts` |
-| `career_reviews` | `CareerReview` | `crv` |
-| `role_gap_analysis` | `RoleGapAnalysis` | `rga` |
 | `projects` | `Project` | `prj` — incluye `presentacion`, `tecnico`, `estado` (markdown) y `estado_verificado_el` (ADR-030, migraciones `5a1c7e9d2b30` y `6b2d8f4a1c57`, esta última retira los campos de texto anteriores) |
 
 Campos comunes: `user_id`, `notes` (texto libre añadido en migración prefijada), timestamps, columnas específicas por entidad.
@@ -206,16 +199,6 @@ reconstruir. Los visitantes `legacy=true` salen de eventos v1 y no tienen origen
 
 ---
 
-## Dominio: soporte y metodologías
-
-| Tabla | Modelo | Prefijo | API |
-|-------|--------|---------|-----|
-| `tags` | `Tag` | `tag` | [career-support](./sections/career-support/README.md) |
-| `operational_methodologies` | `OperationalMethodology` | `opm` | [career-methodologies](./sections/career-methodologies/README.md) |
-
-
----
-
 ## Dominio: tareas y plantillas PDF
 
 | Tabla | Modelo | Propósito |
@@ -272,6 +255,8 @@ Definida en migraciones o scripts SQL; agrega métricas semanales de búsqueda.
 | `9e5a3b7d2c04` | Retiro del descubrimiento de vacantes (columnas de board) |
 | `a0c1d2e3f4b5` | Tabla `agent_api_keys` (API keys de agentes externos, ADR-035) |
 | `b3c4d5e6f7a8` | Tabla `agent_write_log` (escrituras hechas con API key, por agente; ADR-036) |
+| `d7e8f9a0b1c2` | `cv_versions` y `cover_letter_versions` pasan a solo analítica |
+| `e8f9a0b1c2d3` | Retira 8 tablas sin uso: `identity_reflections`, `differentiators`, `personal_profile`, `operational_methodologies`, `career_reviews`, `role_gap_analysis`, `star_stories`, `tags` (2026-11-26). `competencies.aligned_differentiator_ids` queda como columna JSONB huérfana, sin uso |
 
 ```bash
 cd cjhirashi-career-api/
@@ -324,11 +309,9 @@ Ajustar usuario/BD según `.env` del proyecto (`POSTGRES_USER`, `POSTGRES_DB`).
 | Grupo de tablas | README sección |
 |-----------------|----------------|
 | users, refresh_tokens | [auth](./sections/auth/README.md) |
-| identidad (12 tablas) | [career-identity](./sections/career-identity/README.md) |
+| identidad (7 tablas) | [career-identity](./sections/career-identity/README.md) |
 | búsqueda (14 tablas) | [career-search](./sections/career-search/README.md) |
 | digital (6 tablas) | [career-digital](./sections/career-digital/README.md) |
-| tags | [career-support](./sections/career-support/README.md) |
-| operational_methodologies | [career-methodologies](./sections/career-methodologies/README.md) |
 | pdf_output_templates | [pdf-templates](./sections/pdf-templates/README.md) |
 | bedrock_tasks | [bedrock-tasks](./sections/bedrock-tasks/README.md) |
 | file_uploads | [files](./sections/files/README.md) |

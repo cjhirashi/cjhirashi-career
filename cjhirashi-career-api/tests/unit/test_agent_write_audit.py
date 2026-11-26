@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app import app
 from database import Base, get_db
 from models.agent_write_log import AgentWriteLog
-from models.tag import Tag
+from models.certification import Certification
 from models.user import User
 from services.agent_write_audit import start_agent_write_audit
 from services.auth_service import AuthService
@@ -90,33 +90,33 @@ async def test_create_update_delete_by_key_are_logged_with_agent(env):
     key = await new_key(client)
     h = key_headers(key["key"])
 
-    created = await client.post("/career/tags", json={"tag_name": "traza"}, headers=h)
+    created = await client.post("/career/certifications", json={"name": "traza"}, headers=h)
     assert created.status_code == 201
-    tag_id = created.json()["id"]
-    updated = await client.put(f"/career/tags/{tag_id}", json={"tag_name": "traza-2"}, headers=h)
+    cert_id = created.json()["id"]
+    updated = await client.put(f"/career/certifications/{cert_id}", json={"name": "traza-2"}, headers=h)
     assert updated.status_code == 200
-    deleted = await client.delete(f"/career/tags/{tag_id}", headers=h)
+    deleted = await client.delete(f"/career/certifications/{cert_id}", headers=h)
     assert deleted.status_code == 204
 
     rows = await log_rows(maker)
     assert [(r.operation, r.method, r.request_path) for r in rows] == [
-        ("create", "POST", "/career/tags"),
-        ("update", "PUT", f"/career/tags/{tag_id}"),
-        ("delete", "DELETE", f"/career/tags/{tag_id}"),
+        ("create", "POST", "/career/certifications"),
+        ("update", "PUT", f"/career/certifications/{cert_id}"),
+        ("delete", "DELETE", f"/career/certifications/{cert_id}"),
     ]
     assert all(r.agent_id == "prueba" and r.key_id == key["id"] and r.owner_id == "usr-1" for r in rows)
-    assert all(r.resource == "tags" and r.record_id == tag_id for r in rows)
+    assert all(r.resource == "certifications" and r.record_id == cert_id for r in rows)
     assert all(r.occurred_at is not None for r in rows)
     async with maker() as s:
-        assert await s.get(Tag, tag_id) is None
+        assert await s.get(Certification, cert_id) is None
 
 
 @pytest.mark.requisito("RF-002")
 async def test_update_without_net_change_leaves_no_row(env):
     client, maker = env
     h = key_headers((await new_key(client))["key"])
-    tag_id = (await client.post("/career/tags", json={"tag_name": "igual"}, headers=h)).json()["id"]
-    assert (await client.put(f"/career/tags/{tag_id}", json={"tag_name": "igual"}, headers=h)).status_code == 200
+    cert_id = (await client.post("/career/certifications", json={"name": "igual"}, headers=h)).json()["id"]
+    assert (await client.put(f"/career/certifications/{cert_id}", json={"name": "igual"}, headers=h)).status_code == 200
     assert [r.operation for r in await log_rows(maker)] == ["create"]
 
 
@@ -124,12 +124,12 @@ async def test_update_without_net_change_leaves_no_row(env):
 async def test_reads_and_failed_writes_leave_no_rows(env):
     client, maker = env
     h = key_headers((await new_key(client))["key"])
-    assert (await client.get("/career/tags", headers=h)).status_code == 200
-    assert (await client.put("/career/tags/tag-999", json={"tag_name": "x"}, headers=h)).status_code == 404
-    assert (await client.delete("/career/tags/tag-999", headers=h)).status_code == 404
-    assert (await client.post("/career/tags", json={}, headers=h)).status_code == 422
-    assert (await client.post("/career/tags", json={"tag_name": "dup"}, headers=h)).status_code == 201
-    assert (await client.post("/career/tags", json={"tag_name": "dup"}, headers=h)).status_code == 409
+    assert (await client.get("/career/certifications", headers=h)).status_code == 200
+    assert (await client.put("/career/certifications/crt-999", json={"name": "x"}, headers=h)).status_code == 404
+    assert (await client.delete("/career/certifications/crt-999", headers=h)).status_code == 404
+    assert (await client.post("/career/certifications", json={}, headers=h)).status_code == 422
+    assert (await client.post("/career/identity", json={}, headers=h)).status_code == 201
+    assert (await client.post("/career/identity", json={}, headers=h)).status_code == 409
     assert [r.operation for r in await log_rows(maker)] == ["create"]
 
 
@@ -137,15 +137,15 @@ async def test_reads_and_failed_writes_leave_no_rows(env):
 async def test_row_and_change_commit_or_roll_back_together(env):
     _, maker = env
     async with maker() as s:
-        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="POST", path="/career/tags")
-        s.add(Tag(user_id="usr-1", tag_name="a-revertir"))
+        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="POST", path="/career/certifications")
+        s.add(Certification(user_id="usr-1", name="a-revertir"))
         await s.flush()
         assert len((await s.execute(select(AgentWriteLog))).scalars().all()) == 1
         await s.rollback()
     assert await log_rows(maker) == []
     async with maker() as s:
-        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="POST", path="/career/tags")
-        s.add_all([Tag(user_id="usr-1", tag_name="a"), Tag(user_id="usr-1", tag_name="b")])
+        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="POST", path="/career/certifications")
+        s.add_all([Certification(user_id="usr-1", name="a"), Certification(user_id="usr-1", name="b")])
         await s.commit()
     assert len(await log_rows(maker)) == 2
 
@@ -154,14 +154,14 @@ async def test_row_and_change_commit_or_roll_back_together(env):
 async def test_each_deleted_record_of_a_request_gets_its_own_row(env):
     _, maker = env
     async with maker() as s:
-        a, b = Tag(user_id="usr-1", tag_name="a"), Tag(user_id="usr-1", tag_name="b")
+        a, b = Certification(user_id="usr-1", name="a"), Certification(user_id="usr-1", name="b")
         s.add_all([a, b])
         await s.commit()
         ids = {a.id, b.id}
     async with maker() as s:
-        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="DELETE", path="/career/tags/x")
-        for tag in (await s.execute(select(Tag))).scalars().all():
-            await s.delete(tag)
+        start_agent_write_audit(s, owner_id="usr-1", key_id="k-1", agent_id="prueba", method="DELETE", path="/career/certifications/x")
+        for cert in (await s.execute(select(Certification))).scalars().all():
+            await s.delete(cert)
         await s.commit()
     rows = await log_rows(maker)
     assert {r.record_id for r in rows} == ids and {r.operation for r in rows} == {"delete"}
@@ -187,7 +187,7 @@ async def test_file_upload_by_key_is_logged(env, monkeypatch):
 @pytest.mark.requisito("RF-006")
 async def test_owner_session_writes_are_not_logged(env):
     client, maker = env
-    assert (await client.post("/career/tags", json={"tag_name": "mia"}, headers=session_headers())).status_code == 201
+    assert (await client.post("/career/certifications", json={"name": "mia"}, headers=session_headers())).status_code == 201
     assert await log_rows(maker) == []
 
 
@@ -196,12 +196,12 @@ async def test_agent_id_is_snapshot_at_write_time_and_nullable(env):
     client, maker = env
     key = await new_key(client, agent_id="aira")
     h = key_headers(key["key"])
-    await client.post("/career/tags", json={"tag_name": "uno"}, headers=h)
+    await client.post("/career/certifications", json={"name": "uno"}, headers=h)
     assert (await client.patch(f"/auth/agent-keys/{key['id']}", json={"agent_id": "tukey"}, headers=session_headers())).status_code == 200
-    await client.post("/career/tags", json={"tag_name": "dos"}, headers=h)
+    await client.post("/career/certifications", json={"name": "dos"}, headers=h)
     assert (await client.delete(f"/auth/agent-keys/{key['id']}", headers=session_headers())).status_code == 204
     anon = await new_key(client, label="sin-agente", agent_id=None)
-    await client.post("/career/tags", json={"tag_name": "tres"}, headers=key_headers(anon["key"]))
+    await client.post("/career/certifications", json={"name": "tres"}, headers=key_headers(anon["key"]))
 
     rows = await log_rows(maker)
     assert [(r.agent_id, r.key_id) for r in rows] == [("aira", key["id"]), ("tukey", key["id"]), (None, anon["id"])]
@@ -211,7 +211,7 @@ async def test_agent_id_is_snapshot_at_write_time_and_nullable(env):
 async def test_log_never_stores_key_hash_or_payload(env):
     client, maker = env
     key = await new_key(client)
-    await client.post("/career/tags", json={"tag_name": "texto-secreto-xyz", "notes": "dato-personal-xyz"}, headers=key_headers(key["key"]))
+    await client.post("/career/certifications", json={"name": "texto-secreto-xyz", "notes": "dato-personal-xyz"}, headers=key_headers(key["key"]))
     async with maker() as s:
         dump = (await s.execute(text("SELECT row_to_json(w)::text FROM agent_write_log w"))).scalars().all()
     assert dump
@@ -228,10 +228,10 @@ async def test_writes_endpoint_filters_pages_and_scopes_to_owner(env):
     aira = await new_key(client, label="op-aira", agent_id="aira")
     tukey = await new_key(client, label="op-tukey", agent_id="tukey")
     other = await new_key(client, label="op-otro", agent_id="aira", user_id="usr-2")
-    a1 = (await client.post("/career/tags", json={"tag_name": "a1"}, headers=key_headers(aira["key"]))).json()["id"]
-    await client.post("/career/tags", json={"tag_name": "t1"}, headers=key_headers(tukey["key"]))
-    await client.delete(f"/career/tags/{a1}", headers=key_headers(aira["key"]))
-    await client.post("/career/tags", json={"tag_name": "o1"}, headers=key_headers(other["key"]))
+    a1 = (await client.post("/career/certifications", json={"name": "a1"}, headers=key_headers(aira["key"]))).json()["id"]
+    await client.post("/career/certifications", json={"name": "t1"}, headers=key_headers(tukey["key"]))
+    await client.delete(f"/career/certifications/{a1}", headers=key_headers(aira["key"]))
+    await client.post("/career/certifications", json={"name": "o1"}, headers=key_headers(other["key"]))
 
     s = session_headers()
     allrows = (await client.get("/auth/agent-keys/writes", headers=s)).json()
@@ -240,7 +240,7 @@ async def test_writes_endpoint_filters_pages_and_scopes_to_owner(env):
 
     by_agent = (await client.get("/auth/agent-keys/writes", params={"agent_id": "aira"}, headers=s)).json()
     assert [r["operation"] for r in by_agent] == ["delete", "create"] and {r["record_id"] for r in by_agent} == {a1}
-    assert [r["agent_id"] for r in (await client.get("/auth/agent-keys/writes", params={"resource": "tags", "operation": "create", "key_id": tukey["id"]}, headers=s)).json()] == ["tukey"]
+    assert [r["agent_id"] for r in (await client.get("/auth/agent-keys/writes", params={"resource": "certifications", "operation": "create", "key_id": tukey["id"]}, headers=s)).json()] == ["tukey"]
     assert len((await client.get("/auth/agent-keys/writes", params={"record_id": a1}, headers=s)).json()) == 2
     assert len((await client.get("/auth/agent-keys/writes", params={"limit": 1, "skip": 1}, headers=s)).json()) == 1
     assert (await client.get("/auth/agent-keys/writes", params={"since": "2999-01-01T00:00:00+00:00"}, headers=s)).json() == []

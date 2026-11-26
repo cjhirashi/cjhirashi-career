@@ -37,19 +37,6 @@ CREATE INDEX IF NOT EXISTS idx_users_created_at ON users(created_at);
 -- DOMINIO 1: IDENTIDAD PROFESIONAL
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS differentiators (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    pillar_name VARCHAR(255) NOT NULL,
-    pillar_description TEXT,
-    strengths TEXT,
-    evidence TEXT,
-    is_active BOOLEAN DEFAULT TRUE NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_differentiators_user_id ON differentiators(user_id);
-
 CREATE TABLE IF NOT EXISTS identity (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -60,18 +47,6 @@ CREATE TABLE IF NOT EXISTS identity (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_identity_user_id ON identity(user_id);
-
-CREATE TABLE IF NOT EXISTS identity_reflections (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    dimension VARCHAR(50) NOT NULL CHECK (dimension IN ('passion', 'profession', 'vocation', 'mission')),
-    content TEXT,
-    tags TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    UNIQUE (user_id, dimension)
-);
-CREATE INDEX IF NOT EXISTS idx_identity_reflections_user_id ON identity_reflections(user_id);
 
 CREATE TABLE IF NOT EXISTS competencies (
     id SERIAL PRIMARY KEY,
@@ -86,7 +61,6 @@ CREATE TABLE IF NOT EXISTS competencies (
     depth_description TEXT,
     market_gaps TEXT,
     honesty_note TEXT,
-    aligned_differentiator_ids JSONB,
     proficiency_score INTEGER,
     is_highlighted BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -175,55 +149,6 @@ CREATE TABLE IF NOT EXISTS achievements (
 );
 CREATE INDEX IF NOT EXISTS idx_achievements_user_id ON achievements(user_id);
 CREATE INDEX IF NOT EXISTS idx_achievements_work_history_id ON achievements(work_history_id);
-
-CREATE TABLE IF NOT EXISTS star_stories (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    title VARCHAR(255) NOT NULL,
-    duration_seconds INTEGER CHECK (duration_seconds BETWEEN 60 AND 90),
-    narrative TEXT,
-    key_points TEXT,
-    achievement_id INTEGER REFERENCES achievements(id) ON DELETE SET NULL,
-    cross_pattern VARCHAR(255),
-    role_application TEXT,
-    times_practiced INTEGER DEFAULT 0,
-    active_in_interviews BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_star_stories_user_id ON star_stories(user_id);
-CREATE INDEX IF NOT EXISTS idx_star_stories_active ON star_stories(active_in_interviews);
-
-CREATE TABLE IF NOT EXISTS career_reviews (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    review_date DATE,
-    review_type VARCHAR(50) CHECK (review_type IN ('gap_analysis', 'transition_decision', 'quarterly_review')),
-    context TEXT,
-    decision_or_finding TEXT,
-    result_or_learning TEXT,
-    action_items TEXT,
-    tracking_status VARCHAR(30) DEFAULT 'active' CHECK (tracking_status IN ('active', 'completed', 'paused')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_career_reviews_user_id ON career_reviews(user_id);
-
-CREATE TABLE IF NOT EXISTS role_gap_analysis (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    target_role_id INTEGER NOT NULL REFERENCES target_roles(id) ON DELETE CASCADE,
-    gap_name VARCHAR(255) NOT NULL,
-    severity VARCHAR(20) CHECK (severity IN ('critical', 'high', 'medium', 'low')),
-    market_requirement TEXT,
-    closing_plan TEXT,
-    viability VARCHAR(30) CHECK (viability IN ('viable', 'viable_with_caveats', 'not_viable')),
-    closure_status VARCHAR(30) DEFAULT 'not_started' CHECK (closure_status IN ('not_started', 'in_progress', 'completed', 'paused')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_role_gap_analysis_user_id ON role_gap_analysis(user_id);
-CREATE INDEX IF NOT EXISTS idx_role_gap_analysis_role_id ON role_gap_analysis(target_role_id);
 
 CREATE TABLE IF NOT EXISTS projects (
     id SERIAL PRIMARY KEY,
@@ -569,19 +494,6 @@ CREATE INDEX IF NOT EXISTS idx_publications_platform_id ON publications(platform
 -- DOMINIO 4: SOPORTE
 -- ---------------------------------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS tags (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    tag_name VARCHAR(100) NOT NULL,
-    entity_type VARCHAR(100),
-    color_hex VARCHAR(7),
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    UNIQUE (user_id, tag_name)
-);
-CREATE INDEX IF NOT EXISTS idx_tags_user_id ON tags(user_id);
-
 -- ============================================================================
 -- NOTA: refresh_tokens, file_uploads, events, audit_logs
 -- ============================================================================
@@ -659,9 +571,7 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECU
 CREATE TRIGGER update_file_upload_updated_at BEFORE UPDATE ON file_upload FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- Dominio de carrera (v2)
-CREATE TRIGGER update_differentiators_updated_at BEFORE UPDATE ON differentiators FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_identity_updated_at BEFORE UPDATE ON identity FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_identity_reflections_updated_at BEFORE UPDATE ON identity_reflections FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_competencies_updated_at BEFORE UPDATE ON competencies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_target_roles_updated_at BEFORE UPDATE ON target_roles FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_projects_updated_at BEFORE UPDATE ON projects FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -674,9 +584,6 @@ CREATE TRIGGER update_cover_letter_versions_updated_at BEFORE UPDATE ON cover_le
 CREATE TRIGGER update_certifications_updated_at BEFORE UPDATE ON certifications FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_work_history_updated_at BEFORE UPDATE ON work_history FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_achievements_updated_at BEFORE UPDATE ON achievements FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_star_stories_updated_at BEFORE UPDATE ON star_stories FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_career_reviews_updated_at BEFORE UPDATE ON career_reviews FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_role_gap_analysis_updated_at BEFORE UPDATE ON role_gap_analysis FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_fit_scoring_factors_updated_at BEFORE UPDATE ON fit_scoring_factors FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_market_segments_updated_at BEFORE UPDATE ON market_segments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_vacancies_updated_at BEFORE UPDATE ON vacancies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -688,7 +595,6 @@ CREATE TRIGGER update_networking_activities_updated_at BEFORE UPDATE ON networki
 CREATE TRIGGER update_digital_platforms_updated_at BEFORE UPDATE ON digital_platforms FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_content_pieces_updated_at BEFORE UPDATE ON content_pieces FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_publications_updated_at BEFORE UPDATE ON publications FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_tags_updated_at BEFORE UPDATE ON tags FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ============================================================================
 -- INITIAL DATA - Usuario administrador
@@ -746,7 +652,7 @@ DO $$
 BEGIN
     RAISE NOTICE 'Database schema initialized successfully';
     RAISE NOTICE 'Admin user created: username=cjhirashi';
-    RAISE NOTICE 'Career domain (v2): differentiators, identity, identity_reflections, competencies, certifications, target_roles, work_history, achievements, star_stories, career_reviews, role_gap_analysis, projects, fit_scoring_factors, market_segments, role_narratives, search_plans, networking_contacts, target_companies, vacancies, cv_versions, cover_letter_versions, applications, application_interactions, interviews, contact_interactions, networking_activities, digital_platforms, content_pieces, publications, tags';
+    RAISE NOTICE 'Career domain (v2): identity, competencies, certifications, target_roles, work_history, achievements, projects, fit_scoring_factors, market_segments, role_narratives, search_plans, networking_contacts, target_companies, vacancies, cv_versions, cover_letter_versions, applications, application_interactions, interviews, contact_interactions, networking_activities, digital_platforms, content_pieces, publications';
     RAISE NOTICE 'System tables: users, refresh_token, file_upload, metrics, event, audit_log, user_sessions';
     RAISE NOTICE 'Views: search_metrics_view';
 END $$;

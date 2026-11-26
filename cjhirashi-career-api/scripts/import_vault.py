@@ -61,17 +61,12 @@ from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
 from database import AsyncSessionLocal  # noqa: E402
 from models.user import User  # noqa: E402
-from models.differentiator import Differentiator  # noqa: E402
 from models.identity import Identity  # noqa: E402
-from models.identity_reflection import IdentityReflection  # noqa: E402
 from models.competencies import Competency  # noqa: E402
 from models.certification import Certification  # noqa: E402
 from models.target_role import TargetRole  # noqa: E402
 from models.work_history import WorkHistory  # noqa: E402
 from models.achievement import Achievement  # noqa: E402
-from models.star_story import StarStory  # noqa: E402
-from models.career_review import CareerReview  # noqa: E402
-from models.role_gap_analysis import RoleGapAnalysis  # noqa: E402
 from models.project import Project  # noqa: E402
 from models.fit_scoring_factor import FitScoringFactor  # noqa: E402
 from models.role_narrative import RoleNarrative  # noqa: E402
@@ -203,48 +198,6 @@ async def get_user_id(session: AsyncSession, username: str = "cjhirashi") -> int
 D1 = "1 - SECCIÓN - Identidad profesional"
 
 
-async def import_differentiators(session, vault: Path, user_id: int, report: ImportReport) -> dict[str, int]:
-    """Fuente: 1.1.2 - Diferenciadores & Posicionamiento.md, seccion 1,
-    "### Pilar N: ...". 3 pilares."""
-    table = "differentiators"
-    path = vault / D1 / "1.1 - SECCIÓN - Núcleo de Identidad y Estrategia" / "1.1.2 - Diferenciadores & Posicionamiento.md"
-    name_to_id: dict[str, int] = {}
-    try:
-        body = strip_frontmatter(read_text(path))[1]
-        pillars = re.findall(
-            r"### \*\*Pilar (\d): ([^*]+)\*\*\n\n(.*?)(?=\n### \*\*Pilar|\n---\n\n## 2\.)",
-            body,
-            re.DOTALL,
-        )
-        for num, name, content in pillars:
-            name = name.strip()
-            que_es = re.search(r"\*\*¿Qué es\?\*\*\n(.*?)\n\n", content, re.DOTALL)
-            practica = re.search(r"\*\*¿Cómo se ve en práctica\?\*\*\n(.*?)\n\n", content, re.DOTALL)
-            evidencia = re.search(r"\*\*Evidencia[^:]*:\*\*\s*(.*?)(?:\n\n|$)", content, re.DOTALL)
-            strengths = []
-            if practica:
-                strengths = [
-                    re.sub(r"^-\s*", "", l).strip()
-                    for l in practica.group(1).split("\n")
-                    if l.strip().startswith("-")
-                ]
-            row = Differentiator(
-                user_id=user_id,
-                pillar_name=f"Pilar {num}: {name}",
-                pillar_description=clean_multiline(que_es.group(1)) if que_es else None,
-                strengths=strengths or None,
-                evidence=clean_multiline(evidencia.group(1)) if evidencia else None,
-                is_active=True,
-            )
-            session.add(row)
-            await session.flush()
-            name_to_id[name] = row.id
-        report.add(table, len(pillars))
-    except Exception as e:  # noqa: BLE001
-        report.error(table, f"{path.name}: {e}")
-    return name_to_id
-
-
 async def import_identity(session, vault: Path, user_id: int, report: ImportReport) -> None:
     """Fuente: 1.1.3 - Narrativa & Perfil Bio.md (About Me -> bio_summary,
     headline -> professional_tagline) + 1.1.2 positioning statement ->
@@ -296,81 +249,6 @@ async def import_identity(session, vault: Path, user_id: int, report: ImportRepo
         session.add(row)
         await session.flush()
         report.add(table, 1)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
-
-
-async def import_identity_reflections(session, vault: Path, user_id: int, report: ImportReport) -> None:
-    """Fuente: 1.1.1 - IKIGAI & Zona de Brillo.md, secciones 1-4."""
-    table = "identity_reflections"
-    reflections = [
-        (
-            "passion",
-            "Simplificar procesos para que sean más fáciles y de mayor calidad -facilitar mi vida y "
-            "la de los demás mejorando los resultados. Es la habilidad de mejorar las cosas. Viene de "
-            "mi visión de niño: quería controlar todo desde la palma de mis manos. Me energiza "
-            "entender el proceso de lo que quiero mejorar: al entenderlo, mi creatividad florece y la "
-            "información se conecta y fluye sin esfuerzo. Necesito construirlo en mi mente como un "
-            "sistema, crear el mapa completo; eso me permite detectar patrones de falla, y ahí surgen "
-            "las soluciones de forma casi perfecta. Me desenergiza tener que adivinar por no tener "
-            "idea de lo que se está haciendo, el desorden, los objetivos poco claros, hacer las cosas "
-            "al azar o sin forma.",
-        ),
-        (
-            "profession",
-            "20 años de automatización de sistemas HVAC: diseñé sistemas de control que operaban "
-            "equipos de aire acondicionado para lograr las condiciones ambientales exactas que cada "
-            "sector necesitaba para operar (farmacéutica, oficinas, bioterio). El sistema hacía todo "
-            "el trabajo operativo: el usuario solo presionaba un botón, y el sistema se encargaba de "
-            "operar eficientemente, anticiparse a fallas y reportar a mantenimiento. Ciencia de Datos: "
-            "del bootcamp TripleTen tengo el proceso completo entendido (limpieza de datos, "
-            "preparación/vectorización, entrenamiento, evaluación) pero me falta la repetición "
-            "constante. IA Generativa: 2 años de experimentación autodirigida (ChatGPT, Claude, Claude "
-            "Code, Gemini, Notion AI), que llevó al diseño del sistema de bóvedas con Claude + "
-            "Obsidian. Nota de honestidad: esto es experimentación autodirigida con herramientas de "
-            "consumo que produjo un sistema real y funcional, no práctica profesional de LLMOps en "
-            "entorno productivo -son cosas distintas, ambas válidas, pero no intercambiables.",
-        ),
-        (
-            "vocation",
-            "He logrado garantizar que los sistemas de los que dependen mis clientes funcionen sin "
-            "fallas. Lo que busco con IA es que sus agentes mejoren su operación día con día, "
-            "aprendiendo de sus fallos para rectificar, eliminando fallas y aumentando la calidad de "
-            "los procesos. El problema real: muchas empresas tienen procesos sin estándares, sin "
-            "comprensión de cómo replicarlos y mantener consistencia; cada empleado aprende al azar y "
-            "crea su propia experiencia, lo que genera fallas frecuentes y dependencia innecesaria "
-            "del personal. Reestructurar los sistemas con IA, perfeccionando su sistema de "
-            "aprendizaje, resuelve eso. El activo real a vender: sistematizo procesos operativos, y "
-            "ahora el objetivo es hacerlo con IA. Aunque en IA llevo poco tiempo desarrollándola, "
-            "llevo toda mi vida replicando el proceso de sistematizar, de forma profesional, 20 años.",
-        ),
-        (
-            "mission",
-            "3 roles objetivo validados con mercado real 2026 (LinkedIn, ZipRecruiter, Indeed, Axial "
-            "Search - julio 2026), ordenados por accesibilidad: 1) Intelligent Automation Architect / "
-            "Process Automation Architect -entrada más realista, salario mediano ~$150K (rango "
-            "$88K-$215K); 2) AI Solutions Architect / AI Architect -~8,000 vacantes activas en "
-            "LinkedIn EE.UU., promedio ~$128,756/año (rango $91K-$166K); 3) Agentic AI Architect -rol "
-            "de más rápido crecimiento en 2026, salario mediano más alto de los tres (~$188,000 total "
-            "pay). Lo que pagan por: sistematización probada de procesos críticos durante 20 años "
-            "(Bioterio, DHL, McQuay), programación real con historial de dominio acelerado de "
-            "lenguajes nuevos, capacidad de traducir negocio-técnico (20 años con C-suite), evidencia "
-            "viva y reciente de aplicar ese patrón a IA (sistema de bóvedas), track record "
-            "demostrable.",
-        ),
-    ]
-    try:
-        for dimension, content in reflections:
-            session.add(
-                IdentityReflection(
-                    user_id=user_id,
-                    dimension=dimension,
-                    content=content,
-                    tags=None,
-                )
-            )
-        await session.flush()
-        report.add(table, len(reflections))
     except Exception as e:  # noqa: BLE001
         report.error(table, str(e))
 
@@ -1049,191 +927,6 @@ async def import_achievements(session, vault: Path, user_id: int, report: Import
     except Exception as e:  # noqa: BLE001
         report.error(table, str(e))
     return key_to_id
-
-
-async def import_star_stories(session, vault: Path, user_id: int, report: ImportReport,
-                               ach_ids: dict[str, int]) -> None:
-    """Fuente: 1.3.4 - Historias STAR Practicadas para Entrevistas.md (4)."""
-    table = "star_stories"
-    rows = [
-        dict(title="Bioterio INS: Pensamiento Sistémico", duration_seconds=90, achievement_id=ach_ids.get("bioterio"),
-             narrative="Trabajé un proyecto crítico en Colombia: laboratorio con requisito de bioseguridad. "
-             "Un intento anterior había fallado. Cuando me presentaron la ingeniería, identifiqué rápido el "
-             "problema: no era de equipamiento, era de arquitectura defectuosa. La solución no fue "
-             "reactiva, sino anticipatoria. Rediseñé en 2 días, implementé en 3.5 meses bajo presión "
-             "extrema. El sistema superó todas las pruebas a la primera, incluyendo pruebas de un nivel de "
-             "bioseguridad superior al esperado, y el certificador dijo que era el mejor sistema que había "
-             "probado en su carrera. Aprendizaje: el pensamiento sistémico es poder.",
-             key_points=["Arquitectura defectuosa vs. falta de recursos", "Sistemas vs. lineal",
-                         "Bajo presión extrema", "Certificación + veredicto experto"],
-             cross_pattern="Anticipación antes que reacción", role_application="Diseño de arquitecturas de "
-             "IA a prueba de fallos"),
-        dict(title="McQuay/Chiller: Rapidez Diagnóstica", duration_seconds=60, achievement_id=ach_ids.get("mcquay_a"),
-             narrative="Una empresa contratada no pudo resolver la integración de un chiller en un edificio "
-             "cerca de Perisur durante 1 año. McQuay me contactó pidiendo ayuda a través de Azteca "
-             "Controls. Visité el sitio y en 15 minutos identifiqué el problema: los parámetros de "
-             "comunicación estaban mal configurados. Cambié un parámetro y el sistema funcionó. Un problema "
-             "de un año, resuelto en una visita. Ese fue el proyecto donde conocí a Alfredo Cruz de McQuay, "
-             "relación que después me trajo un segundo caso similar en una planta Ford, y años más tarde "
-             "una oferta de trabajo en CYVSA.",
-             key_points=["Root cause vs. síntomas", "No asumir manual correcto", "15 min vs. 1 año", "Origen "
-                         "de la relación con Alfredo Cruz"],
-             cross_pattern="Root cause methodology", role_application="Diagnóstico rápido de sistemas "
-             "complejos"),
-        dict(title="DHL/Danfoss: Aprendizaje Acelerado", duration_seconds=75, achievement_id=ach_ids.get("dhl"),
-             narrative="En CYVSA me tocaron dos proyectos para DHL, después de que un proyecto anterior con "
-             "ellos había salido mal. El primero requería Danfoss, una plataforma completamente nueva para "
-             "mí, con un timeline planeado de 4 semanas. Estrategia: dominar la arquitectura conceptual en "
-             "2 días, diseñar la lógica en paralelo con la instalación, hacer testing offline mientras "
-             "instalaban. Cuando el equipo mecánico terminó, cargué el programa y el sistema quedó "
-             "operativo a la primera, sin iteraciones. Resultado: lo terminé en 1 semana en lugar de 4.",
-             key_points=["Dominio en 2 días", "Arquitectura vs. detalles", "Paralelización", "Testing "
-                         "offline", "75% de aceleración"],
-             cross_pattern="Arquitectura vs. detalles", role_application="Aprendizaje acelerado de "
-             "frameworks/plataformas de IA"),
-        dict(title="Arquitectura Multi-Agente de Conocimiento", duration_seconds=90, achievement_id=None,
-             narrative="Hace tres semanas me propuse resolver un problema personal: cómo gestionar mi "
-             "propia transición de carrera, mi desarrollo y mi conocimiento acumulado sin perder coherencia "
-             "entre múltiples frentes a la vez. Diseñé un sistema de nueve bóvedas de conocimiento "
-             "gestionadas por IA, cada una con un propósito específico, todas bajo la misma arquitectura de "
-             "capas (identidad, objetivos, metodologías, contenido, extensibilidad), con protocolos "
-             "explícitos de propagación de cambios. Aprendí a usar estas herramientas de IA desde cero, en "
-             "tres semanas. Resultado: un sistema funcional, replicable y ya en uso diario, que valida en "
-             "la práctica que mi pensamiento sistémico se transfiere directamente al diseño de "
-             "arquitecturas de IA.",
-             key_points=["Problema real, no hipotético", "Arquitectura de contexto por capas (Context "
-                         "Engineering)", "Protocolos de propagación = integridad sistémica", "Aprendizaje "
-                         "acelerado de herramienta nueva", "Evidencia verificable, no solo narrativa"],
-             cross_pattern="Pensamiento sistémico aplicado a IA en tiempo real", role_application="Evidencia "
-             "directa y verificable del rol objetivo"),
-    ]
-    try:
-        for r in rows:
-            session.add(
-                StarStory(
-                    user_id=user_id, title=r["title"], duration_seconds=r["duration_seconds"],
-                    narrative=r["narrative"], key_points=r["key_points"], achievement_id=r["achievement_id"],
-                    cross_pattern=r["cross_pattern"], role_application=r["role_application"],
-                    times_practiced=0, active_in_interviews=True,
-                )
-            )
-        await session.flush()
-        report.add(table, len(rows))
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
-
-
-async def import_career_reviews(session, vault: Path, user_id: int, report: ImportReport) -> None:
-    """Fuente: 1.4.3 - Bitácoras Transición.md, tabla "Decisiones Clave y
-    Contexto" (5 filas, review_type=transition_decision) + 1.4.2 - Análisis
-    Brechas Competitivas.md como 1 fila adicional review_type=gap_analysis
-    con el resumen consolidado (Matriz Consolidada + Plan de Cierre)."""
-    table = "career_reviews"
-    transition_rows = [
-        (date(2023, 1, 1), "Salida de CYVSA", "Fricción de valores, límite de crecimiento", "Retorno a "
-         "autonomía (Atom)"),
-        (date(2023, 1, 1), "Exploración de IA/Data Science", "ChatGPT + reconocimiento de patrón "
-         "profesional", "Decisión de transición"),
-        (date(2024, 1, 1), "Inscripción en TripleTen", "Necesidad de credencial formal + skills técnicas",
-         "Bootcamp activo"),
-        (date(2025, 1, 1), "Contratación de REDEFINE", "Necesidad de estrategia de posicionamiento",
-         "Sesiones en progreso"),
-        (date(2026, 1, 1), "Construcción de Bóveda de Obsidian", "Necesidad de documentación para "
-         "posicionamiento/RAG", "Arquitectura completada"),
-    ]
-    n = 0
-    try:
-        for review_date, decision, context, result in transition_rows:
-            session.add(
-                CareerReview(
-                    user_id=user_id, review_date=review_date, review_type="transition_decision",
-                    context=context, decision_or_finding=decision, result_or_learning=result,
-                    action_items=None, tracking_status="completed",
-                )
-            )
-            n += 1
-        session.add(
-            CareerReview(
-                user_id=user_id, review_date=date(2026, 7, 18), review_type="gap_analysis",
-                context="Validación de viabilidad de los 3 roles objetivo reales (Intelligent Automation "
-                "Architect, AI Solutions Architect, Agentic AI Architect) contra requisitos de mercado 2026.",
-                decision_or_finding="Prioridad #1 transversal: Cloud (AWS/GCP/Azure) -es la única brecha "
-                "que aparece como crítica en los 3 roles. Intelligent Automation Architect es viable ahora "
-                "(sin brecha crítica); AI Solutions Architect es viable con cierre de brechas (Cloud, RAG, "
-                "deep learning frameworks); Agentic AI Architect tiene la mayor brecha pero la evidencia "
-                "más fuerte (sistema de bóvedas).",
-                result_or_learning="El diferenciador que compensa las brechas no es un nivel de "
-                "certificación equivalente al del mercado, es la evidencia directa y reciente del sistema "
-                "de bóvedas.",
-                action_items=[
-                    "Priorizar cierre de brecha Cloud (certificación + proyecto hands-on)",
-                    "Traducir el sistema de bóvedas a un caso de portafolio explícito con vocabulario de "
-                    "mercado (MCP, orquestación multi-agente, Context Engineering)",
-                    "Evaluar 1 proyecto de RAG pipeline como evidencia adicional",
-                    "Revalidar esta investigación cada 3-6 meses",
-                ],
-                tracking_status="active",
-            )
-        )
-        n += 1
-        await session.flush()
-        report.add(table, n)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
-
-
-async def import_role_gap_analysis(session, vault: Path, user_id: int, report: ImportReport,
-                                    role_ids: dict[str, int]) -> None:
-    """Fuente: 1.4.2 - Análisis Brechas Competitivas.md (brechas por rol,
-    secciones 1-3) consolidado con 1.2.4 - Validación Competencias... (misma
-    investigación de mercado, sin duplicar brechas ya cubiertas por 1.4.2)."""
-    table = "role_gap_analysis"
-    rows = [
-        ("Intelligent Automation Architect / Process Automation Architect",
-         "RPA de software con nombre propio (UiPath, Power Automate)", "medium",
-         "Solo si la vacante lo pide explícitamente.", "Curso corto si aparece como requisito bloqueante en "
-         "una vacante real.", "viable", "not_started"),
-        ("Intelligent Automation Architect / Process Automation Architect",
-         "Stack de software moderno para integración (microservicios/APIs en código, no solo BMS/HVAC)",
-         "medium", "Automation + AI Solutions Architect.", "Proyecto de portafolio que traduzca un caso de "
-         "automatización industrial a arquitectura de software.", "viable", "not_started"),
-        ("AI Solutions Architect / AI Architect", "Cloud (AWS/GCP/Azure)", "critical",
-         "Los 3 roles objetivo la exigen.", "Certificación de 1 nube + proyecto hands-on real de "
-         "deployment.", "viable_with_caveats", "in_progress"),
-        ("AI Solutions Architect / AI Architect", "RAG pipeline / bases de datos vectoriales", "high",
-         "AI Solutions + Agentic AI Architect.", "Construir 1 pipeline RAG completo como proyecto de "
-         "portafolio.", "viable_with_caveats", "not_started"),
-        ("AI Solutions Architect / AI Architect", "TensorFlow/PyTorch (deep learning)", "high",
-         "Depende de qué tan específica sea la vacante.", "Evaluar caso por caso antes de invertir tiempo.",
-         "viable_with_caveats", "not_started"),
-        ("Agentic AI Architect", "Cloud (AWS/GCP/Azure)", "critical", "Los 3 roles objetivo la exigen.",
-         "Mismo plan que AI Solutions Architect.", "viable_with_caveats", "in_progress"),
-        ("Agentic AI Architect", "Frameworks de orquestación con nombre propio (LangGraph, CrewAI, MCP "
-         "formal)", "medium", "Agentic AI Architect.", "Ya se domina el patrón (sistema de bóvedas); falta "
-         "traducirlo a estas herramientas específicas.", "viable_with_caveats", "not_started"),
-        ("Agentic AI Architect", "Años acumulados específicos en IA agéntica", "high",
-         "Estructural, no cerrable rápido.", "Mitigado por evidencia reciente y directa (sistema de "
-         "bóvedas), no por acumular años.", "viable_with_caveats", "not_started"),
-    ]
-    n = 0
-    try:
-        for role_name, gap_name, severity, market_requirement, closing_plan, viability, closure_status in rows:
-            target_role_id = role_ids.get(role_name)
-            if target_role_id is None:
-                report.error(table, f"role no encontrado para gap '{gap_name}': {role_name}")
-                continue
-            session.add(
-                RoleGapAnalysis(
-                    user_id=user_id, target_role_id=target_role_id, gap_name=gap_name, severity=severity,
-                    market_requirement=market_requirement, closing_plan=closing_plan, viability=viability,
-                    closure_status=closure_status,
-                )
-            )
-            n += 1
-        await session.flush()
-        report.add(table, n)
-    except Exception as e:  # noqa: BLE001
-        report.error(table, str(e))
 
 
 # ===========================================================================
@@ -2154,7 +1847,7 @@ async def run_import(vault_dir: Path) -> ImportReport:
     )
     report.note(
         "Tablas sin instancias reales en la boveda (no se insertan filas): market_segments, search_plans, "
-        "applications, application_interactions, interviews, tags."
+        "applications, application_interactions, interviews."
     )
 
     async with AsyncSessionLocal() as session:
@@ -2162,17 +1855,12 @@ async def run_import(vault_dir: Path) -> ImportReport:
         print(f"Usuario resuelto: username=cjhirashi -> user_id={user_id}")
 
         # --- Dominio 1: Identidad ---
-        await import_differentiators(session, vault_dir, user_id, report)
         await import_identity(session, vault_dir, user_id, report)
-        await import_identity_reflections(session, vault_dir, user_id, report)
         competency_ids = await import_competencies(session, vault_dir, user_id, report)
         await import_certifications(session, vault_dir, user_id, report, competency_ids)
         role_ids = await import_target_roles(session, vault_dir, user_id, report)
         wh_ids = await import_work_history(session, vault_dir, user_id, report)
         ach_ids = await import_achievements(session, vault_dir, user_id, report, wh_ids)
-        await import_star_stories(session, vault_dir, user_id, report, ach_ids)
-        await import_career_reviews(session, vault_dir, user_id, report)
-        await import_role_gap_analysis(session, vault_dir, user_id, report, role_ids)
         project_ids = await import_projects(session, vault_dir, user_id, report)
 
         # --- Dominio 2: Búsqueda ---

@@ -1,51 +1,12 @@
 """
 Pydantic schemas - Career domain (v2), Dominio 1: Identidad Profesional.
 
-Covers: personal_profile, differentiators, identity, identity_reflections, competencies,
-certifications, target_roles, work_history, achievements, star_stories,
-career_reviews, role_gap_analysis, projects.
+Covers: identity, competencies, certifications, target_roles, work_history,
+achievements, projects.
 """
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Literal, Union
 from datetime import date, datetime
-
-
-# ============================================================================
-# Differentiator
-# ============================================================================
-
-class DifferentiatorBase(BaseModel):
-    pillar_name: str = Field(..., max_length=255)
-    pillar_description: Optional[str] = None
-    strengths: Optional[str] = None
-    evidence: Optional[str] = None
-    is_active: bool = True
-    notes: Optional[str] = None
-
-
-class DifferentiatorCreate(DifferentiatorBase):
-    pass
-    notes: Optional[str] = None
-
-
-class DifferentiatorUpdate(BaseModel):
-    pillar_name: Optional[str] = Field(None, max_length=255)
-    pillar_description: Optional[str] = None
-    strengths: Optional[str] = None
-    evidence: Optional[str] = None
-    is_active: Optional[bool] = None
-    notes: Optional[str] = None
-
-
-class DifferentiatorResponse(DifferentiatorBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
 
 
 # ============================================================================
@@ -83,88 +44,6 @@ class IdentityResponse(IdentityBase):
 
 
 # ============================================================================
-# PersonalProfile — ficha biográfica singleton (referencia del gestor)
-# ============================================================================
-
-class PersonalProfileBase(BaseModel):
-    full_name: str = Field(..., max_length=255)
-    preferred_name: Optional[str] = Field(None, max_length=255)
-    date_of_birth: Optional[date] = None
-    nationality: Optional[str] = Field(None, max_length=100)
-    city: Optional[str] = Field(None, max_length=255)
-    country: Optional[str] = Field(None, max_length=100)
-    phone: Optional[str] = Field(None, max_length=40)
-    email: Optional[str] = Field(None, max_length=255)
-    languages: Optional[str] = None
-    work_authorization: Optional[str] = None
-    notes: Optional[str] = None
-
-
-class PersonalProfileCreate(PersonalProfileBase):
-    pass
-
-
-class PersonalProfileUpdate(BaseModel):
-    full_name: Optional[str] = Field(None, max_length=255)
-    preferred_name: Optional[str] = Field(None, max_length=255)
-    date_of_birth: Optional[date] = None
-    nationality: Optional[str] = Field(None, max_length=100)
-    city: Optional[str] = Field(None, max_length=255)
-    country: Optional[str] = Field(None, max_length=100)
-    phone: Optional[str] = Field(None, max_length=40)
-    email: Optional[str] = Field(None, max_length=255)
-    languages: Optional[str] = None
-    work_authorization: Optional[str] = None
-    notes: Optional[str] = None
-
-
-class PersonalProfileResponse(PersonalProfileBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# IdentityReflection
-# ============================================================================
-
-DimensionLiteral = Literal["passion", "profession", "vocation", "mission"]
-
-
-class IdentityReflectionBase(BaseModel):
-    dimension: DimensionLiteral
-    content: Optional[str] = None
-    tags: Optional[str] = None
-    notes: Optional[str] = None
-
-
-class IdentityReflectionCreate(IdentityReflectionBase):
-    pass
-    notes: Optional[str] = None
-
-
-class IdentityReflectionUpdate(BaseModel):
-    content: Optional[str] = None
-    tags: Optional[str] = None
-    notes: Optional[str] = None
-
-
-class IdentityReflectionResponse(IdentityReflectionBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
 # Competency
 # ============================================================================
 
@@ -182,7 +61,6 @@ class CompetencyBase(BaseModel):
     depth_description: Optional[str] = None
     market_gaps: Optional[str] = None
     honesty_note: Optional[str] = None
-    aligned_differentiator_ids: Optional[List[str]] = None
     proficiency_score: Optional[int] = Field(None, ge=0, le=100)
     featured_on_home: bool = False
     notes: Optional[str] = None
@@ -204,7 +82,6 @@ class CompetencyUpdate(BaseModel):
     depth_description: Optional[str] = None
     market_gaps: Optional[str] = None
     honesty_note: Optional[str] = None
-    aligned_differentiator_ids: Optional[List[str]] = None
     proficiency_score: Optional[int] = Field(None, ge=0, le=100)
     featured_on_home: Optional[bool] = None
     notes: Optional[str] = None
@@ -426,147 +303,6 @@ class AchievementUpdate(BaseModel):
 
 
 class AchievementResponse(AchievementBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# StarStory
-# ============================================================================
-
-class StarStoryBase(BaseModel):
-    title: str = Field(..., max_length=255)
-    duration_seconds: Optional[int] = Field(None, ge=60, le=90)
-    narrative: Optional[str] = None
-    key_points: Optional[str] = None
-    achievement_id: Optional[str] = None
-    cross_pattern: Optional[str] = Field(None, max_length=255)
-    role_application: Optional[str] = None
-    times_practiced: int = 0
-    active_in_interviews: bool = True
-    notes: Optional[str] = None
-
-
-class StarStoryCreate(StarStoryBase):
-    pass
-    notes: Optional[str] = None
-
-
-class StarStoryUpdate(BaseModel):
-    title: Optional[str] = Field(None, max_length=255)
-    duration_seconds: Optional[int] = Field(None, ge=60, le=90)
-    narrative: Optional[str] = None
-    key_points: Optional[str] = None
-    achievement_id: Optional[str] = None
-    cross_pattern: Optional[str] = None
-    role_application: Optional[str] = None
-    times_practiced: Optional[int] = None
-    active_in_interviews: Optional[bool] = None
-    notes: Optional[str] = None
-
-
-class StarStoryResponse(StarStoryBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# CareerReview
-# ============================================================================
-
-ReviewTypeLiteral = Literal["gap_analysis", "transition_decision", "quarterly_review"]
-TrackingStatusLiteral = Literal["active", "completed", "paused"]
-
-
-class CareerReviewBase(BaseModel):
-    review_date: Optional[date] = None
-    review_type: Optional[ReviewTypeLiteral] = None
-    context: Optional[str] = None
-    decision_or_finding: Optional[str] = None
-    result_or_learning: Optional[str] = None
-    action_items: Optional[str] = None
-    tracking_status: TrackingStatusLiteral = "active"
-    notes: Optional[str] = None
-
-
-class CareerReviewCreate(CareerReviewBase):
-    pass
-    notes: Optional[str] = None
-
-
-class CareerReviewUpdate(BaseModel):
-    review_date: Optional[date] = None
-    review_type: Optional[ReviewTypeLiteral] = None
-    context: Optional[str] = None
-    decision_or_finding: Optional[str] = None
-    result_or_learning: Optional[str] = None
-    action_items: Optional[str] = None
-    tracking_status: Optional[TrackingStatusLiteral] = None
-    notes: Optional[str] = None
-
-
-class CareerReviewResponse(CareerReviewBase):
-    id: str
-    user_id: str
-    created_at: datetime
-    updated_at: datetime
-    notes: Optional[str] = None
-
-    class Config:
-        from_attributes = True
-
-
-# ============================================================================
-# RoleGapAnalysis
-# ============================================================================
-
-SeverityLiteral = Literal["critical", "high", "medium", "low"]
-ViabilityLiteral = Literal["viable", "viable_with_caveats", "not_viable"]
-ClosureStatusLiteral = Literal["not_started", "in_progress", "completed", "paused"]
-
-
-class RoleGapAnalysisBase(BaseModel):
-    target_role_id: str
-    gap_name: str = Field(..., max_length=255)
-    severity: Optional[SeverityLiteral] = None
-    market_requirement: Optional[str] = None
-    closing_plan: Optional[str] = None
-    viability: Optional[ViabilityLiteral] = None
-    closure_status: ClosureStatusLiteral = "not_started"
-    target_date: Optional[date] = None
-    notes: Optional[str] = None
-
-
-class RoleGapAnalysisCreate(RoleGapAnalysisBase):
-    pass
-    notes: Optional[str] = None
-
-
-class RoleGapAnalysisUpdate(BaseModel):
-    target_role_id: Optional[str] = None
-    gap_name: Optional[str] = Field(None, max_length=255)
-    severity: Optional[SeverityLiteral] = None
-    market_requirement: Optional[str] = None
-    closing_plan: Optional[str] = None
-    viability: Optional[ViabilityLiteral] = None
-    closure_status: Optional[ClosureStatusLiteral] = None
-    target_date: Optional[date] = None
-    notes: Optional[str] = None
-
-
-class RoleGapAnalysisResponse(RoleGapAnalysisBase):
     id: str
     user_id: str
     created_at: datetime

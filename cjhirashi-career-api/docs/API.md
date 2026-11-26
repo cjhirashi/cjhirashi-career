@@ -63,11 +63,11 @@ Patrón por cada resource key (37 recursos):
 | PUT | `/career/{resource}/{id}` |
 | DELETE | `/career/{resource}/{id}` |
 
-### Identidad (12 recursos)
+### Identidad (7 recursos)
 
 → [sections/career-identity/README.md](sections/career-identity/README.md)
 
-`differentiators`, `identity`, `identity-reflections`, `competencies`, `certifications`, `target-roles`, `work-history`, `achievements`, `star-stories`, `career-reviews`, `role-gap-analysis`, `projects`
+`identity`, `competencies`, `certifications`, `target-roles`, `work-history`, `achievements`, `projects`
 
 ### Búsqueda (14 recursos)
 
@@ -87,17 +87,7 @@ Patrón por cada resource key (37 recursos):
 |--------|------------|
 | GET | `/career/github-profile/repos` |
 
-### Soporte (1 recurso)
-
-→ [sections/career-support/README.md](sections/career-support/README.md)
-
-`tags`
-
-### Metodologías (1 recurso)
-
-→ [sections/career-methodologies/README.md](sections/career-methodologies/README.md)
-
-`operational-methodologies`
+> Retiradas el 2026-11-26 (orden de Carlos): `identity-reflections`, `differentiators`, `personal-profile`, `operational-methodologies`, `career-reviews`, `role-gap-analysis`, `star-stories` y `tags` (migración `e8f9a0b1c2d3`).
 
 ---
 

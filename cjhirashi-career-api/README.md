@@ -58,9 +58,7 @@ Cada dominio tiene su README detallado en [`docs/sections/`](docs/sections/READM
 | Carrera — Identidad | `/career/*` | [career-identity](docs/sections/career-identity/README.md) |
 | Carrera — Búsqueda | `/career/*` | [career-search](docs/sections/career-search/README.md) |
 | Carrera — Presencia digital | `/career/*` | [career-digital](docs/sections/career-digital/README.md) |
-| Carrera — Soporte | `/career/tags` | [career-support](docs/sections/career-support/README.md) |
 | Carrera — Métricas | `/career/metrics` | [career-metrics](docs/sections/career-metrics/README.md) |
-| Carrera — Metodologías | `/career/operational-methodologies` | [career-methodologies](docs/sections/career-methodologies/README.md) |
 | Agent Bedrock | `/bedrock` | bedrock (retirado, ADR-033) |
 | Tareas del agente | `/agent-tasks` | [bedrock-tasks](docs/sections/bedrock-tasks/README.md) |
 | Plantillas PDF | `/pdf-templates` | [pdf-templates](docs/sections/pdf-templates/README.md) |

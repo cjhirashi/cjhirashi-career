@@ -12,9 +12,7 @@ flowchart TB
     App --> Identity[career_identity]
     App --> Search[career_search]
     App --> Digital[career_digital]
-    App --> Support[career_support]
     App --> Metrics[career_metrics]
-    App --> Methods[career_methodologies]
     App --> Tasks[bedrock_tasks]
     App --> PDF[pdf_templates + styles]
     App --> Files[files /files]
@@ -22,7 +20,6 @@ flowchart TB
     Identity --> Factory[career_common.build_crud_router]
     Search --> Factory
     Digital --> Factory
-    Support --> Factory
     Methods --> Factory
     Tasks --> Factory
     Factory --> Repo[CareerRepository]
@@ -65,7 +62,7 @@ Usa `AuthService` + `UserRepository`. Tag OpenAPI: `Authentication`.
 
 ### `career_identity.py` — Identidad profesional
 
-Monta 12 CRUD bajo `/career`: differentiators, identity, identity-reflections, competencies, certifications, target-roles, work-history, achievements, star-stories, career-reviews, role-gap-analysis, projects.
+Monta 7 CRUD bajo `/career`: identity, competencies, certifications, target-roles, work-history, achievements, projects.
 
 ### `career_search.py` — Operativa de búsqueda
 
@@ -79,17 +76,9 @@ CRUD: publications, linkedin-profile, github-profile, portal-home, portal-about,
 
 Extra: `GET /career/github-profile/repos` — repos públicos en vivo (`github_service`).
 
-### `career_support.py` — Tags
-
-CRUD `/career/tags` (etiquetas transversales).
-
 ### `career_metrics.py` — `/career/metrics`
 
 Solo lectura: métricas semanales de búsqueda y overview agregado (funnel, counts). No escribe tablas.
-
-### `career_methodologies.py` — Metodologías
-
-CRUD `/career/operational-methodologies` (protocolos Markdown de cómo operar el dominio).
 
 --------|------|--------|
 | GET | `/providers` | Estado de adaptadores |

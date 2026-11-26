@@ -37,7 +37,6 @@ class Competency(Base):
     depth_description = Column(Text, nullable=True)
     market_gaps = Column(Text, nullable=True)
     honesty_note = Column(Text, nullable=True)
-    aligned_differentiator_ids = Column(JSONB, nullable=True)
     proficiency_score = Column(Integer, nullable=True)
     # Drives the Home page's "Stack técnico" block: the competencies marked
     # True appear there, grouped by category (see routes/public.py's get_home).

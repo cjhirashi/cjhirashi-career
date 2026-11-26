@@ -31,7 +31,7 @@ flowchart LR
 
 ### `career_identity.py`
 
-Create/Update/Response de los 12 recursos de identidad: differentiators, identity, identity_reflections, competencies, certifications, target_roles, work_history, achievements, star_stories, career_reviews, role_gap_analysis, projects.
+Create/Update/Response de los 7 recursos de identidad: identity, competencies, certifications, target_roles, work_history, achievements, projects.
 
 ### `competencies.py`
 
@@ -57,17 +57,9 @@ Respuestas de `/career/portal-metrics/*` (resumen histórico y métricas nuevas,
 
 Salida de los recursos `portal-*` (`PortalSiteOut` no incluye `public_key` ni `owner_token_hash`) y esquemas de metas, embudos y anotaciones.
 
-### `career_support.py`
-
-`TagCreate` / `TagUpdate` / `TagResponse`.
-
 ### `career_metrics.py`
 
 Solo response: `SearchMetricsWeekResponse`, `SearchOverviewResponse`, `FunnelStage` y breakdowns. No hay Create/Update.
-
-### `career_methodologies.py`
-
-CRUD de `OperationalMethodology` (`title`, `section`, `content` Markdown).
 
 ### `bedrock_task.py`
 
