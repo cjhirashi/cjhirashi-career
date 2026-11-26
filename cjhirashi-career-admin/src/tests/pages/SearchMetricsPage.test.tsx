@@ -28,7 +28,6 @@ const baseOverview: SearchOverview = {
   networking_by_category: [{ label: 'specialized_recruiter', count: 5 }],
   companies_by_tier: [{ label: '1', count: 22 }],
   companies_by_status: [{ label: 'TBD', count: 43 }],
-  fit_scoring_factors: [{ factor_name: 'Alignment with Role', weight_percentage: 25 }],
   active_search_plan: null,
   applications_by_status: [],
   interviews_by_result: [],

@@ -5,9 +5,9 @@ import { careerApi } from '@/api/career'
 import { getErrorMessage } from '@/utils/errors'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 
-/** Live view of a GitHub username's public repos (career/github-profile/repos)
+/** Live view of a GitHub username's public repos (career/github/repos)
  * - no stored data, fetched straight from GitHub's public API every time this
- * mounts. Only rendered when viewing the "github-profile" singleton record
+ * mounts. Only rendered when viewing the "portal-contact" singleton record
  * (see CareerResourceView.tsx). */
 export const GitHubReposPanel: React.FC = () => {
   const { data: repos, isLoading, isError, error } = useQuery({

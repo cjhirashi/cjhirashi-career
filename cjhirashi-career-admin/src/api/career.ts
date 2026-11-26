@@ -112,7 +112,7 @@ export const careerApi = {
   },
 
   githubRepos: async (): Promise<GitHubRepo[]> => {
-    const response = await axiosInstance.get<GitHubRepo[]>('/career/github-profile/repos')
+    const response = await axiosInstance.get<GitHubRepo[]>('/career/github/repos')
     return response.data
   },
 

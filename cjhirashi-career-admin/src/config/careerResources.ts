@@ -11,7 +11,6 @@
 import {
   Activity,
   Award,
-  BookOpen,
   Bookmark,
   Briefcase,
   Building2,
@@ -20,21 +19,17 @@ import {
   Compass,
   FileText,
   Folder,
-  Github,
   Globe,
   GraduationCap,
   Handshake,
   Home,
   Link2,
-  Linkedin,
   Mail,
   Map,
   MessageSquare,
   MessagesSquare,
   Newspaper,
   PieChart,
-  Quote,
-  Scale,
   Search,
   Send,
   Target,
@@ -210,44 +205,6 @@ const fitBadge = (value: unknown) => {
 // ---------------------------------------------------------------------------
 // Dominio 1: Identidad Profesional
 // ---------------------------------------------------------------------------
-
-export const identityConfig: ResourceConfig = {
-  key: 'identity',
-  label: 'Identidad',
-  labelSingular: 'Identidad',
-  genderFeminine: true,
-  mode: 'singleton',
-  description:
-    'Tu narrativa comunicable: tagline, bio y propuesta de valor. Se redacta al final, como resultado de Reflexiones IKIGAI, Diferenciadores y Roles Objetivo - nunca al revés. También es la base del elevator pitch hablado, que no se guarda en ningún campo.',
-  columns: [],
-  fields: [
-    { name: 'professional_tagline', label: 'Tagline profesional', type: 'text', fullWidth: true },
-    { name: 'bio_summary', label: 'Bio resumen', type: 'textarea', fullWidth: true },
-    {
-      name: 'unique_value_proposition',
-      label: 'Propuesta de valor única',
-      type: 'textarea',
-      fullWidth: true,
-    },
-    {
-      name: 'modality_priority',
-      label: 'Prioridad de modalidad',
-      type: 'multi-select',
-      options: [
-        { value: 'remote', label: 'Remoto' },
-        { value: 'hybrid', label: 'Híbrido' },
-        { value: 'onsite', label: 'Presencial' },
-      ],
-      helpText: 'Orden de preferencia, de más a menos deseada.',
-    },
-    {
-      name: 'availability_hours',
-      label: 'Disponibilidad horaria',
-      type: 'text',
-      placeholder: 'ej. Lun-Vie 9:00-18:00 CST',
-    },
-  ],
-}
 
 export const competenciesConfig: ResourceConfig = {
   key: 'competencies',
@@ -641,26 +598,6 @@ export const projectsConfig: ResourceConfig = {
 // Dominio 2: Operativa de Búsqueda
 // ---------------------------------------------------------------------------
 
-export const fitScoringFactorsConfig: ResourceConfig = {
-  key: 'fit-scoring-factors',
-  label: 'Factores de Fit',
-  labelSingular: 'Factor de fit',
-  genderFeminine: false,
-  description:
-    'El rubro con el que calculas manualmente el % de fit de cada vacante - los pesos de todos los factores activos deben sumar 100%. Mantenerlo estable evita evaluar el mismo tipo de vacante con criterios distintos en momentos distintos.',
-  columns: [
-    { key: 'factor_name', label: 'Factor' },
-    { key: 'weight_percentage', label: 'Peso %', format: 'number' },
-    { key: 'display_order', label: 'Orden', format: 'number' },
-  ],
-  fields: [
-    { name: 'factor_name', label: 'Nombre del factor', type: 'text', required: true },
-    { name: 'weight_percentage', label: 'Peso (%)', type: 'number' },
-    { name: 'display_order', label: 'Orden de despliegue', type: 'number' },
-    { name: 'scoring_guide', label: 'Guía de puntuación', type: 'textarea', fullWidth: true },
-  ],
-}
-
 export const marketSegmentsConfig: ResourceConfig = {
   key: 'market-segments',
   label: 'Segmentos de Mercado',
@@ -693,28 +630,6 @@ export const marketSegmentsConfig: ResourceConfig = {
     { name: 'interviews_achieved', label: 'Entrevistas logradas', type: 'number' },
     { name: 'is_active', label: 'Activo', type: 'boolean' },
     { name: 'strategy_text', label: 'Estrategia', type: 'textarea', fullWidth: true },
-  ],
-}
-
-export const roleNarrativesConfig: ResourceConfig = {
-  key: 'role-narratives',
-  label: 'Narrativas de Rol',
-  labelSingular: 'Narrativa',
-  genderFeminine: true,
-  description:
-    'La capa intermedia entre tu identidad general y los documentos de aplicación: traduce tu posicionamiento vigente a la narrativa específica de cada rol objetivo. De aquí se alimentan CVs, cartas de presentación y entrevistas.',
-  columns: [
-    { key: 'title', label: 'Título' },
-    { key: 'usage_context', label: 'Contexto de uso' },
-    { key: 'is_active', label: 'Activa', format: 'boolean' },
-  ],
-  fields: [
-    { name: 'title', label: 'Título', type: 'text', required: true },
-    { name: 'target_role_id', label: 'Rol objetivo', type: 'fk-select', fkResource: 'target-roles', fkLabelField: 'role_name' },
-    { name: 'usage_context', label: 'Contexto de uso', type: 'creatable-select' },
-    { name: 'is_active', label: 'Activa', type: 'boolean' },
-    { name: 'full_narrative', label: 'Narrativa completa', type: 'textarea', fullWidth: true },
-    { name: 'key_points', label: 'Puntos clave', type: 'textarea', fullWidth: true },
   ],
 }
 
@@ -1329,7 +1244,6 @@ export const interviewsConfig: ResourceConfig = {
     { name: 'application_id', label: 'Aplicación', type: 'fk-select', fkResource: 'applications', fkLabelField: 'company', required: true },
     { name: 'interview_type', label: 'Tipo de entrevista', type: 'creatable-select' },
     { name: 'scheduled_at', label: 'Fecha/hora programada', type: 'datetime' },
-    { name: 'narrative_used_id', label: 'Narrativa usada', type: 'fk-select', fkResource: 'role-narratives', fkLabelField: 'title' },
     {
       name: 'overall_impression',
       label: 'Impresión general',
@@ -1514,83 +1428,6 @@ export const publicationsConfig: ResourceConfig = {
   ],
 }
 
-// LinkedIn *profile* content (headline/about/experience/education/...), a career
-// resource. There is no LinkedIn posting tool anymore: only the portfolio blog publishes.
-export const linkedinProfileConfig: ResourceConfig = {
-  key: 'linkedin-profile',
-  label: 'Perfil de LinkedIn',
-  labelSingular: 'Perfil de LinkedIn',
-  genderFeminine: false,
-  mode: 'singleton',
-  description:
-    'Traducción de tu identidad al formato de LinkedIn (headline ~120 caracteres, About 200-300 palabras). Nunca se redacta de forma independiente: el cambio siempre empieza en Identidad y se traduce aquí después.',
-  columns: [],
-  fields: [
-    { name: 'headline', label: 'Headline', type: 'text', fullWidth: true },
-    { name: 'profile_url', label: 'URL del perfil', type: 'text' },
-    { name: 'location', label: 'Ubicación', type: 'text' },
-    { name: 'about', label: 'About', type: 'textarea', fullWidth: true },
-    {
-      name: 'experience',
-      label: 'Experiencia',
-      type: 'json',
-      fullWidth: true,
-      jsonList: {
-        kind: 'records',
-        itemNoun: 'experiencia',
-        addLabel: 'Añadir experiencia',
-        itemFields: [
-          { name: 'title', label: 'Puesto', placeholder: 'Ej. Gerente de Automatización' },
-          { name: 'company', label: 'Empresa', placeholder: 'Ej. CYVSA' },
-          { name: 'location', label: 'Ubicación', placeholder: 'Ej. Ciudad de México' },
-          { name: 'start_date', label: 'Inicio', type: 'date' },
-          { name: 'end_date', label: 'Fin', type: 'date' },
-          { name: 'description', label: 'Descripción', type: 'textarea', wide: true },
-        ],
-      },
-    },
-    {
-      name: 'education',
-      label: 'Educación',
-      type: 'json',
-      fullWidth: true,
-      jsonList: {
-        kind: 'records',
-        itemNoun: 'estudio',
-        addLabel: 'Añadir estudio',
-        itemFields: [
-          { name: 'degree', label: 'Título', placeholder: 'Ej. Ingeniería Industrial' },
-          { name: 'institution', label: 'Institución', placeholder: 'Ej. UNAM' },
-          { name: 'field_of_study', label: 'Área de estudio', placeholder: 'Ej. Automatización' },
-          { name: 'start_date', label: 'Inicio', type: 'date' },
-          { name: 'end_date', label: 'Fin', type: 'date' },
-        ],
-      },
-    },
-    { name: 'featured_skills', label: 'Skills destacadas', type: 'textarea', fullWidth: true },
-    { name: 'featured_certifications', label: 'Certificaciones destacadas', type: 'textarea', fullWidth: true },
-    { name: 'languages', label: 'Idiomas', type: 'textarea', fullWidth: true },
-  ],
-}
-
-export const githubProfileConfig: ResourceConfig = {
-  key: 'github-profile',
-  label: 'Perfil de GitHub',
-  labelSingular: 'Perfil de GitHub',
-  genderFeminine: false,
-  mode: 'singleton',
-  description:
-    'Traducción ultra-comprimida (headline ~160 caracteres) del mismo diferenciador que LinkedIn, más un README de perfil en Markdown con más detalle técnico. Debe decir lo mismo que LinkedIn sobre qué te hace valioso.',
-  columns: [],
-  fields: [
-    { name: 'headline', label: 'Título', type: 'text', fullWidth: true },
-    { name: 'username', label: 'Username de GitHub', type: 'text', helpText: 'Necesario para mostrar tus repos en vivo.' },
-    { name: 'profile_url', label: 'URL del perfil', type: 'text' },
-    { name: 'bio', label: 'Bio', type: 'textarea', fullWidth: true },
-    { name: 'readme_markdown', label: 'README principal (Markdown)', type: 'textarea', fullWidth: true },
-  ],
-}
-
 export const portalHomeConfig: ResourceConfig = {
   key: 'portal-home',
   label: 'Portal · Home',
@@ -1640,6 +1477,9 @@ export const portalAboutConfig: ResourceConfig = {
   fields: [
     { name: 'photo_url', label: 'URL de la foto', type: 'text', fullWidth: true },
     { name: 'name', label: 'Nombre', type: 'text', fullWidth: true },
+    { name: 'professional_tagline', label: 'Eslogan profesional (Sobre mí)', type: 'text', fullWidth: true },
+    { name: 'bio_summary', label: 'Resumen biográfico (Sobre mí)', type: 'textarea', fullWidth: true },
+    { name: 'unique_value_proposition', label: 'Propuesta de valor única (Sobre mí)', type: 'textarea', fullWidth: true },
     { name: 'headline', label: 'Headline', type: 'text', fullWidth: true },
     { name: 'bio_text', label: 'Biografía (texto público)', type: 'textarea', fullWidth: true },
     {
@@ -1667,7 +1507,7 @@ export const portalContactConfig: ResourceConfig = {
   labelSingular: 'Contacto del portal',
   genderFeminine: false,
   mode: 'singleton',
-  description: 'Página de Contacto y los links del footer (LinkedIn/GitHub se leen de sus propios perfiles).',
+  description: 'Página de Contacto y los links del footer, con los enlaces de LinkedIn y GitHub.',
   columns: [],
   fields: [
     { name: 'contact_email', label: 'Email de contacto', type: 'text' },
@@ -1675,6 +1515,9 @@ export const portalContactConfig: ResourceConfig = {
     { name: 'location', label: 'Ubicación', type: 'text' },
     { name: 'availability_status', label: 'Disponibilidad', type: 'text', placeholder: 'Abierto a oportunidades...' },
     { name: 'preferred_contact_method', label: 'Método de contacto preferido', type: 'text' },
+    { name: 'linkedin_url', label: 'URL de LinkedIn', type: 'text' },
+    { name: 'github_url', label: 'URL de GitHub', type: 'text' },
+    { name: 'github_username', label: 'Usuario de GitHub', type: 'text', placeholder: 'Se usa para listar tus repos públicos' },
     {
       name: 'footer_links',
       label: 'Links del footer',
@@ -1706,7 +1549,7 @@ export const portalContactConfig: ResourceConfig = {
 // Sidebar to render a collapsible "Carrera" section grouped exactly as
 // validated with the user - do not reshuffle keys between groups.
 
-export type CareerDomainKey = 'identity' | 'search' | 'digital' | 'networking'
+export type CareerDomainKey = 'portfolio' | 'identity' | 'search' | 'digital' | 'networking'
 
 export interface CareerDomainGroup {
   key: CareerDomainKey
@@ -1717,27 +1560,34 @@ export interface CareerDomainGroup {
 
 export const CAREER_DOMAINS: CareerDomainGroup[] = [
   {
+    // Todo lo que alimenta el portal público cjhirashi.com (orden de Carlos,
+    // 2026-11-26). `certifications` queda en Identidad Profesional por analítica.
+    key: 'portfolio',
+    label: 'Contenido del portafolio público',
+    icon: Globe,
+    resourceKeys: [
+      'publications',
+      'projects',
+      'work-history',
+      'achievements',
+      'competencies',
+      'portal-home',
+      'portal-about',
+      'portal-contact',
+    ],
+  },
+  {
     key: 'identity',
     label: 'Identidad Profesional',
     icon: Compass,
-    resourceKeys: [
-      'identity',
-      'competencies',
-      'certifications',
-      'target-roles',
-      'work-history',
-      'achievements',
-      'projects',
-    ],
+    resourceKeys: ['certifications', 'target-roles'],
   },
   {
     key: 'search',
     label: 'Operativa de Búsqueda',
     icon: Search,
     resourceKeys: [
-      'fit-scoring-factors',
       'market-segments',
-      'role-narratives',
       'search-plans',
       'networking-contacts',
       'target-companies',
@@ -1754,8 +1604,7 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
     key: 'digital',
     label: 'Presencia Digital',
     icon: Globe,
-    // Publicaciones (portfolio blog) deliberately goes last in this group.
-    resourceKeys: ['linkedin-profile', 'github-profile', 'portal-home', 'portal-about', 'portal-contact', 'contact-messages', 'publications'],
+    resourceKeys: ['contact-messages'],
   },
   {
     key: 'networking',
@@ -1769,16 +1618,13 @@ export const CAREER_DOMAINS: CareerDomainGroup[] = [
 
 /** Icon for a career resource in the sidebar. Fallback is a generic circle. */
 export const CAREER_RESOURCE_ICONS: Record<string, LucideIcon> = {
-  identity: Quote,
   competencies: Award,
   certifications: GraduationCap,
   'target-roles': Target,
   'work-history': Briefcase,
   achievements: Trophy,
   projects: Folder,
-  'fit-scoring-factors': Scale,
   'market-segments': PieChart,
-  'role-narratives': BookOpen,
   'search-plans': Map,
   'networking-contacts': Users,
   'target-companies': Building2,
@@ -1792,8 +1638,6 @@ export const CAREER_RESOURCE_ICONS: Record<string, LucideIcon> = {
   'contact-interactions': MessageSquare,
   'contact-messages': Mail,
   'networking-activities': Activity,
-  'linkedin-profile': Linkedin,
-  'github-profile': Github,
   'portal-home': Home,
   'portal-about': UserCircle,
   'portal-contact': Mail,
@@ -1810,16 +1654,13 @@ export function isTableResource(config: ResourceConfig | undefined): boolean {
 }
 
 export const CAREER_RESOURCES: Record<string, ResourceConfig> = {
-  identity: identityConfig,
   competencies: competenciesConfig,
   certifications: certificationsConfig,
   'target-roles': targetRolesConfig,
   'work-history': workHistoryConfig,
   achievements: achievementsConfig,
   projects: projectsConfig,
-  'fit-scoring-factors': fitScoringFactorsConfig,
   'market-segments': marketSegmentsConfig,
-  'role-narratives': roleNarrativesConfig,
   'search-plans': searchPlansConfig,
   'networking-contacts': networkingContactsConfig,
   'target-companies': targetCompaniesConfig,
@@ -1833,8 +1674,6 @@ export const CAREER_RESOURCES: Record<string, ResourceConfig> = {
   'contact-interactions': contactInteractionsConfig,
   'contact-messages': contactMessagesConfig,
   'networking-activities': networkingActivitiesConfig,
-  'linkedin-profile': linkedinProfileConfig,
-  'github-profile': githubProfileConfig,
   'portal-home': portalHomeConfig,
   'portal-about': portalAboutConfig,
   'portal-contact': portalContactConfig,

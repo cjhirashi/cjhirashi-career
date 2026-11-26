@@ -26,18 +26,6 @@ export interface Differentiator {
   updated_at: ISODateTime
 }
 
-export interface Identity {
-  id: string
-  user_id: string
-  professional_tagline?: string | null
-  bio_summary?: string | null
-  unique_value_proposition?: string | null
-  modality_priority?: string[] | null
-  availability_hours?: string | null
-  created_at: ISODateTime
-  updated_at: ISODateTime
-}
-
 export type CompetencyType = 'technical' | 'transferable' | 'business'
 
 export interface Competency {
@@ -195,19 +183,6 @@ export interface MarketSegment {
   priority?: number | null
   is_active: boolean
   created_at: ISODateTime
-}
-
-export interface RoleNarrative {
-  id: string
-  user_id: string
-  target_role_id?: string | null
-  title: string
-  usage_context?: string | null
-  full_narrative?: string | null
-  key_points?: string | null
-  is_active: boolean
-  created_at: ISODateTime
-  updated_at: ISODateTime
 }
 
 export type PlanStatus = 'not_started' | 'in_progress' | 'paused' | 'completed' | 'cancelled'
@@ -423,7 +398,6 @@ export interface Interview {
   answers_given?: string | null
   feedback_received?: string | null
   overall_impression?: OverallImpression | null
-  narrative_used_id?: string | null
   interview_result?: InterviewResult | null
   created_at: ISODateTime
 }
@@ -484,34 +458,6 @@ export interface Publication {
   reading_minutes?: number | null
   featured_on_home: boolean
   related_project_id?: string | null
-  created_at: ISODateTime
-  updated_at: ISODateTime
-}
-
-export interface LinkedInProfileRecord {
-  id: string
-  user_id: string
-  headline?: string | null
-  about?: string | null
-  profile_url?: string | null
-  location?: string | null
-  experience?: unknown[] | null
-  education?: unknown[] | null
-  featured_skills?: string | null
-  featured_certifications?: string | null
-  languages?: string | null
-  created_at: ISODateTime
-  updated_at: ISODateTime
-}
-
-export interface GitHubProfileRecord {
-  id: string
-  user_id: string
-  headline?: string | null
-  bio?: string | null
-  readme_markdown?: string | null
-  profile_url?: string | null
-  username?: string | null
   created_at: ISODateTime
   updated_at: ISODateTime
 }
@@ -609,7 +555,6 @@ export interface SearchOverview {
   networking_by_category: { label: string; count: number }[]
   companies_by_tier: { label: string; count: number }[]
   companies_by_status: { label: string; count: number }[]
-  fit_scoring_factors: { factor_name: string; weight_percentage: number | null }[]
   active_search_plan: {
     period_start: ISODate | null
     period_end: ISODate | null

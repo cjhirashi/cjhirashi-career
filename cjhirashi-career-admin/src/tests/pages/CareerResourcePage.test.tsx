@@ -60,11 +60,11 @@ describe('CareerResourcePage', () => {
     expect(link).toHaveAttribute('href', '/dashboard')
   })
 
-  it('renders the singleton form (no table) for the identity resource', async () => {
+  it('renders the singleton form (no table) for the portal-about resource', async () => {
     mockedCareerApi.list.mockResolvedValue([] as never)
-    renderAt('/career/identity')
+    renderAt('/career/portal-about')
     await waitFor(() =>
-      expect(mockedCareerApi.list).toHaveBeenCalledWith('identity', {
+      expect(mockedCareerApi.list).toHaveBeenCalledWith('portal-about', {
         skip: 0,
         limit: 1,
         sortBy: undefined,

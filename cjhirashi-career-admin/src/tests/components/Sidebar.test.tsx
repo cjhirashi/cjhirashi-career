@@ -193,9 +193,10 @@ describe('Sidebar', () => {
   })
 
   describe('career domain sections', () => {
-    it('should render all 4 domains directly - no outer "Carrera" wrapper to expand first', () => {
+    it('should render all 5 domains directly - no outer "Carrera" wrapper to expand first', () => {
       renderSidebar(true, mockOnToggle)
       expect(screen.queryByText('Carrera')).not.toBeInTheDocument()
+      expect(screen.getByText('Contenido del portafolio público')).toBeInTheDocument()
       expect(screen.getByText('Identidad Profesional')).toBeInTheDocument()
       expect(screen.getByText('Operativa de Búsqueda')).toBeInTheDocument()
       expect(screen.getByText('Presencia Digital')).toBeInTheDocument()
@@ -219,13 +220,13 @@ describe('Sidebar', () => {
 
     it('shows a record-count badge after the name of table subsections, not singletons', async () => {
       renderSidebar(true, mockOnToggle)
-      fireEvent.click(screen.getByText('Identidad Profesional'))
+      fireEvent.click(screen.getByText('Contenido del portafolio público'))
 
       const historyLink = await screen.findByRole('link', { name: /Historial Laboral/ })
       await waitFor(() => expect(historyLink).toHaveAccessibleName('Historial Laboral, 4 registros'))
       expect(historyLink.querySelector('svg')).toBeInTheDocument()
 
-      const profileLink = screen.getByRole('link', { name: 'Identidad' })
+      const profileLink = screen.getByRole('link', { name: 'Portal · Sobre Mí' })
       expect(profileLink.querySelector('svg')).toBeInTheDocument()
       expect(profileLink).not.toHaveAccessibleName(/registros/)
     })
@@ -235,9 +236,23 @@ describe('Sidebar', () => {
       fireEvent.click(screen.getByText('Operativa de Búsqueda'))
       expect(screen.getByText('Vacantes')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByText('Presencia Digital'))
+      fireEvent.click(screen.getByText('Contenido del portafolio público'))
       expect(screen.queryByText('Vacantes')).not.toBeInTheDocument()
       expect(screen.getByText('Publicaciones')).toBeInTheDocument()
+    })
+
+    it('the public-portfolio section lists exactly its 8 entries and certifications stays in Identidad Profesional', () => {
+      renderSidebar(true, mockOnToggle)
+      fireEvent.click(screen.getByText('Contenido del portafolio público'))
+      const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+      for (const key of ['publications', 'projects', 'work-history', 'achievements', 'competencies', 'portal-home', 'portal-about', 'portal-contact']) {
+        expect(hrefs).toContain(`/career/${key}`)
+      }
+      expect(hrefs).not.toContain('/career/certifications')
+
+      fireEvent.click(screen.getByText('Identidad Profesional'))
+      const after = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+      expect(after).toContain('/career/certifications')
     })
 
     it('should expand the sidebar itself when a domain icon is clicked while collapsed', () => {

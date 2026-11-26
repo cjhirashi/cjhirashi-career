@@ -126,19 +126,8 @@ export const SearchMetricsPage: React.FC = () => {
             </SectionCard>
           </div>
 
-          {/* Rubro de fit + plan activo */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <SectionCard title="Rubro de Factores de Fit" subtitle="Peso de cada factor en el cálculo" icon={Scale}>
-              {data.fit_scoring_factors.length === 0 ? (
-                <EmptyState message="Aún no hay factores de fit registrados." />
-              ) : (
-                <BreakdownPie
-                  data={data.fit_scoring_factors.map((f) => ({ label: f.factor_name, count: f.weight_percentage ?? 0 }))}
-                  emptyMessage="Aún no hay factores de fit registrados."
-                />
-              )}
-            </SectionCard>
-
+          {/* Plan activo */}
+          <div className="grid grid-cols-1 gap-6">
             <SectionCard title="Plan de Búsqueda Activo" icon={ClipboardList}>
               {!data.active_search_plan ? (
                 <EmptyState message="No hay ningún plan de búsqueda en progreso." />

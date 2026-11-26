@@ -563,7 +563,7 @@ const RecordView: React.FC<{
 
       {showMeta && <RecordMetadata item={item} />}
 
-      {resourceKey === 'github-profile' && <GitHubReposPanel />}
+      {resourceKey === 'portal-contact' && <GitHubReposPanel />}
     </div>
   )
 }

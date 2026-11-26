@@ -333,8 +333,8 @@ describe('CareerResourceView (list / view / edit-in-place)', () => {
     expect(screen.queryByRole('form')).not.toBeInTheDocument()
   })
 
-  describe('singleton resource (identity)', () => {
-    const identityConfig = CAREER_RESOURCES.identity
+  describe('singleton resource (portal-about)', () => {
+    const identityConfig = CAREER_RESOURCES['portal-about']
     const identityRecord = {
       id: 1,
       user_id: 1,
@@ -387,7 +387,7 @@ describe('CareerResourceView (list / view / edit-in-place)', () => {
       fireEvent.click(screen.getByRole('button', { name: /eliminar/i }))
 
       expect(confirmSpy).toHaveBeenCalled()
-      await waitFor(() => expect(mockedCareerApi.remove).toHaveBeenCalledWith('identity', 1))
+      await waitFor(() => expect(mockedCareerApi.remove).toHaveBeenCalledWith('portal-about', 1))
       confirmSpy.mockRestore()
     })
   })
@@ -545,5 +545,27 @@ describe('Menú del Admin · mensajes de contacto (SPEC-0011)', () => {
     const { CAREER_DOMAINS } = await import('@/config/careerResources')
     const digital = CAREER_DOMAINS.find((domain) => domain.key === 'digital')
     expect(digital?.resourceKeys).toContain('contact-messages')
+  })
+})
+
+describe('Menú del Admin · Contenido del portafolio público', () => {
+  it('agrupa en una sola sección las 8 entradas que alimentan el portal', async () => {
+    const { CAREER_DOMAINS } = await import('@/config/careerResources')
+    const portfolio = CAREER_DOMAINS.find((domain) => domain.key === 'portfolio')
+    expect(portfolio?.label).toBe('Contenido del portafolio público')
+    expect(portfolio?.resourceKeys).toEqual([
+      'publications',
+      'projects',
+      'work-history',
+      'achievements',
+      'competencies',
+      'portal-home',
+      'portal-about',
+      'portal-contact',
+    ])
+    const identity = CAREER_DOMAINS.find((domain) => domain.key === 'identity')
+    expect(identity?.resourceKeys).toContain('certifications')
+    const others = CAREER_DOMAINS.filter((domain) => domain.key !== 'portfolio').flatMap((d) => d.resourceKeys)
+    for (const key of portfolio?.resourceKeys ?? []) expect(others).not.toContain(key)
   })
 })
