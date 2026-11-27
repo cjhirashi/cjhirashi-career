@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   // light backgrounds, light text for dark ones), so swap the whole file
   // instead of trying to theme it via CSS.
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme)
-  const logoSrc = resolvedTheme === 'dark' ? '/logo-dark.svg?v=20261110' : '/logo-light.svg?v=20261110'
+  const logoSrc = resolvedTheme === 'dark' ? '/logo-dark.svg?v=20261127' : '/logo-light.svg?v=20261127'
 
   return (
     <header className="sticky top-0 z-20 glass-panel backdrop-blur-[16px] border-b border-border">
@@ -46,7 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Left side - logo, sized relative to the navbar's own height like
             the portal header's logo, rather than a fixed pixel size. */}
         <div className="flex-1 min-w-0 h-full flex items-center">
-          <img src={logoSrc} alt="cjhirashi" className="h-[80%] w-auto" />
+          <img src={logoSrc} alt="cjhirashi" className="h-[80%] w-auto max-w-full object-contain object-left" />
         </div>
 
         {/* Right side - Theme toggle + user menu + panel toggle */}

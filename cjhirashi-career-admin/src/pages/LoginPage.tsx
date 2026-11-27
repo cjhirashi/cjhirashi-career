@@ -7,7 +7,9 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
   const { login, isLoading, error, clearError } = useAuth()
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme)
-  const logoSrc = resolvedTheme === 'dark' ? '/logo-dark.svg?v=20261110' : '/logo-light.svg?v=20261110'
+  // Login usa el lockup vertical (Carlos, 2026-11-27); la cabecera usa el horizontal.
+  const logoSrc =
+    resolvedTheme === 'dark' ? '/logo-vertical-dark.svg?v=20261127' : '/logo-vertical-light.svg?v=20261127'
   const [formData, setFormData] = useState({ username: '', password: '' })
   const [formErrors, setFormErrors] = useState<{ username?: string; password?: string }>({})
 
@@ -48,7 +50,7 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <img src={logoSrc} alt="cjhirashi" className="h-14 w-auto mx-auto mb-4" />
+          <img src={logoSrc} alt="cjhirashi" className="h-28 w-auto mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Admin Panel</h1>
           <p className="text-slate-600 dark:text-slate-400 mt-2">Career Management Portal</p>
         </div>
