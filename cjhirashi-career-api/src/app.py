@@ -2,7 +2,7 @@
 Punto de entrada de la aplicación FastAPI.
 
 Responsabilidades:
-- Lifecycle (startup/shutdown): BD, MinIO, tareas de agentes
+- Lifecycle (startup/shutdown): BD, MinIO, planificador de publicaciones programadas
 - Middleware CORS y manejadores globales de errores
 - Registro de todos los routers (auth, career, public, …)
 - Endpoints de sistema: /health, /
@@ -33,6 +33,7 @@ from routes import events
 from routes import portal_metrics
 from routes import portal_analytics
 from services import storage_service
+from services.publication_scheduler import run_scheduler
 from services.error_reporting import areport_error
 
 # ============================================================================
@@ -80,10 +81,18 @@ async def lifespan(app: FastAPI):
             e,
         )
 
+    # Publica solo los posts programados cuando llega su fecha y hora.
+    scheduler_task = asyncio.create_task(run_scheduler(), name="publication-scheduler")
+
     yield
 
     # Shutdown
     logger.info("Shutting down API server...")
+    scheduler_task.cancel()
+    try:
+        await scheduler_task
+    except asyncio.CancelledError:
+        pass
     await close_db()
 
 

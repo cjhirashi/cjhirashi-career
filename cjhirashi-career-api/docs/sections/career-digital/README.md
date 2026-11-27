@@ -38,6 +38,8 @@ flowchart TB
 | Resource key | Path | Modelo | Descripción |
 |--------------|------|--------|-------------|
 | `publications` | `/career/publications` | `Publication` | Artículos, posts de blog |
+
+**Publicación programada:** un post con `status=scheduled` y `published_at` (fecha y hora) se publica solo: `services/publication_scheduler.py` revisa cada 30 s y lo pasa a `published` cuando llega la hora (retraso máximo ~30 s). Un `scheduled` sin `published_at` no se publica.
 | `portal-home` | `/career/portal-home` | `PortalHome` | Contenido hero del portal |
 | `portal-about` | `/career/portal-about` | `PortalAbout` | Texto About del portal |
 | `portal-contact` | `/career/portal-contact` | `PortalContact` | Datos de contacto público |

@@ -102,3 +102,4 @@ Vacío. Los consumidores importan módulos concretos (`from services import stor
 | `error_reporting.py` | Camino de **escritura** del registro de fallas (ADR-018): huella, deduplicación y decorador `capture_errors` |
 | `error_report_service.py` | Camino de **lectura y gestión** del registro de fallas: lista, resumen, resolver y purgar |
 | `vacancy_stage.py` | Vacantes: etapa del proceso y estado calculado (spec 007) |
+| `publication_scheduler.py` | Publicación automática: bucle de fondo (arranca en el `lifespan` de `app.py`) que cada 30 s pasa a `published` los posts `scheduled` cuya `published_at` ya llegó; al arrancar recupera los vencidos durante un reinicio |
