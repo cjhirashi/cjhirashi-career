@@ -54,7 +54,7 @@ export const Header = () => {
               setMobileMenuOpen(false)
             }}
           >
-            <img src={logoSrc} alt="cjhirashi" className="h-[80%] w-auto" />
+            <img src={logoSrc} alt="cjhirashi" className="h-[52%] sm:h-[60%] w-auto" />
           </Link>
 
           {/* Desktop Navigation */}
