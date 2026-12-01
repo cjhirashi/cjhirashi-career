@@ -30,7 +30,7 @@ describe('BlogCard Component', () => {
     const post = mockBlogPosts[0]
     render(<BlogCard post={post} />)
 
-    expect(screen.getByText('10 Aug 2024')).toBeInTheDocument()
+    expect(screen.getByText('10 ago 2024')).toBeInTheDocument()
   })
 
   it('renders reading time when available', () => {
