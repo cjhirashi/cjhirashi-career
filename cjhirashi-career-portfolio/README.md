@@ -10,8 +10,8 @@ SPA pública de solo lectura (`cjhirashi.com`, puerto host 8003) con el portafol
 |---|---|---|
 | `/` | HomePage | Presentación, stats, stack técnico, proyectos y publicaciones destacados (`GET /public/home`) |
 | `/about` | AboutPage | Sobre mí (`GET /public/about`) |
-| `/projects`, `/projects/:slug` | ProjectsPage, ProjectDetailPage | Listado con filtros y detalle de cada proyecto, con Markdown, diagramas Archify incrustados y capturas |
-| `/blog`, `/blog/:slug` | BlogPage, BlogPostPage | Publicaciones del blog |
+| `/projects`, `/projects/:slug` | ProjectsPage, ProjectDetailPage | Listado con filtros y detalle de cada proyecto, con Markdown, diagramas Archify incrustados y capturas; índice de encabezados en barra derecha (`TocLayout`) |
+| `/blog`, `/blog/:slug` | BlogPage, BlogPostPage | Publicaciones del blog, con el mismo índice de encabezados en barra derecha (desplegable «En esta página» bajo `lg`) |
 | `/contact` | ContactPage | Formulario de contacto: `POST /public/contact-message` (el mensaje llega al Admin) |
 | `/privacy` | PrivacyPage | Aviso de privacidad y borrado de los datos de analítica del visitante (`POST /events/forget`) |
 | `*` | NotFoundPage | 404 |

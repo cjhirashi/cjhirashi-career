@@ -15,7 +15,7 @@ export const Layout = ({ children }: LayoutProps) => {
   useTrackWebVitals()
 
   return (
-    <div className="flex flex-col min-h-screen bg-bg text-text overflow-x-hidden">
+    <div className="flex flex-col min-h-screen bg-bg text-text overflow-x-clip">
       <Header />
       <main className="flex-grow">{children}</main>
       <Footer />

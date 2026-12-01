@@ -4,6 +4,7 @@ import { LoadingSpinner } from '@/components/Common/LoadingSpinner'
 import { ErrorMessage } from '@/components/Common/ErrorMessage'
 import { MetricChips } from '@/components/Common/MetricChips'
 import { Markdown } from '@/components/Common/Markdown'
+import { TocLayout, TocMobile } from '@/components/Common/TocLayout'
 import { useTrackClick, useTrackProjectOpen } from '@/hooks/useTracking'
 
 const formatVerifiedDate = (isoDate: string) =>
@@ -25,7 +26,7 @@ export const ProjectDetailPage = () => {
 
   return (
     <div className="min-h-screen py-16 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
+      <TocLayout>
         <Link to="/projects" className="text-primary text-sm font-medium mb-6 inline-block">
           ← Volver a Proyectos
         </Link>
@@ -73,6 +74,8 @@ export const ProjectDetailPage = () => {
             ))}
         </div>
 
+        <TocMobile />
+
         {project.presentacion && <Markdown>{project.presentacion}</Markdown>}
         {project.tecnico && <Markdown>{project.tecnico}</Markdown>}
         {project.estado && <Markdown>{project.estado}</Markdown>}
@@ -94,7 +97,7 @@ export const ProjectDetailPage = () => {
             </div>
           </div>
         )}
-      </div>
+      </TocLayout>
     </div>
   )
 }

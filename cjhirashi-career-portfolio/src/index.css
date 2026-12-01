@@ -782,3 +782,81 @@ html[data-theme='dark'] .hero-animated {
   text-align: left;
 }
 }
+
+/* ---- Índice de encabezados (proyectos y artículos) ---- */
+.markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 5.5rem; /* cabecera fija de 4rem + aire */
+}
+.toc-aside {
+  position: sticky; /* el offsetParent del enlace vigente es esta barra */
+  top: 6rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 1px solid var(--border-color, var(--border));
+  overscroll-behavior: contain;
+}
+.toc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.toc-link {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  transition: color 0.15s, background-color 0.15s;
+}
+.toc-link:hover {
+  color: var(--primary-color);
+}
+.toc-link[aria-current='location'] {
+  color: var(--primary-color);
+  background-color: var(--primary-light);
+  font-weight: 600;
+}
+.toc-mobile {
+  border: 1px solid var(--border-color, var(--border));
+  border-radius: 0.75rem;
+  background-color: var(--bg-glass);
+}
+.toc-mobile > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+.toc-mobile > summary::-webkit-details-marker {
+  display: none;
+}
+.toc-mobile > nav {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0 0.5rem 0.75rem;
+}
+.toc-mobile .toc-link {
+  padding: 0.55rem 0.5rem; /* área de toque ≥ 40 px */
+}
