@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ListTree } from 'lucide-react'
+import { ListTree, X } from 'lucide-react'
 
 /** Selector de los encabezados del contenido publicado (no cuenta el título de la página). */
 const HEADING_SELECTOR = '.markdown-content :is(h1, h2, h3, h4, h5, h6)'
@@ -130,36 +130,69 @@ const TocList = ({
   )
 }
 
-interface TocContextValue {
+/**
+ * Índice flotante para pantallas menores a `lg` (igual que la barra derecha de los documentos de Synapse en
+ * móvil): cerrado de inicio, con un botón siempre visible bajo la cabecera que abre una ventana anclada a la
+ * derecha. Se cierra al elegir un encabezado, con Escape o al tocar fuera.
+ */
+const TocFloating = ({
+  items,
+  active,
+  onGo,
+}: {
   items: TocItem[]
   active: number
-  go: (item: TocItem, index: number) => void
-}
-const TocContext = createContext<TocContextValue | null>(null)
+  onGo: (item: TocItem, index: number) => void
+}) => {
+  const [open, setOpen] = useState(false)
 
-/**
- * Índice desplegable «En esta página» para pantallas menores a `lg`. Se coloca dentro de `TocLayout`,
- * justo antes del contenido; con menos de dos encabezados no dibuja nada.
- */
-export const TocMobile = () => {
-  const ctx = useContext(TocContext)
-  if (!ctx || ctx.items.length < 2) return null
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
-    <details data-toc-mobile className="toc-mobile lg:hidden mb-8">
-      <summary>
-        <ListTree size={16} aria-hidden="true" />
-        <span>En esta página</span>
-      </summary>
-      <nav aria-label="Índice de encabezados">
-        <TocList items={ctx.items} active={ctx.active} onGo={ctx.go} />
-      </nav>
-    </details>
+    <div className="lg:hidden">
+      <button
+        type="button"
+        className="toc-fab"
+        aria-expanded={open}
+        aria-controls="toc-floating-panel"
+        aria-label={open ? 'Cerrar el índice' : 'Abrir el índice'}
+        onClick={() => setOpen(value => !value)}
+      >
+        {open ? <X size={18} aria-hidden="true" /> : <ListTree size={18} aria-hidden="true" />}
+        <span>Índice</span>
+      </button>
+      {open && (
+        <>
+          <div className="toc-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
+          <nav id="toc-floating-panel" className="toc-floating" aria-label="Índice de encabezados">
+            <p className="toc-title mono">
+              <ListTree size={14} aria-hidden="true" /> En esta página
+            </p>
+            <TocList
+              items={items}
+              active={active}
+              onGo={(item, index) => {
+                setOpen(false)
+                onGo(item, index)
+              }}
+            />
+          </nav>
+        </>
+      )}
+    </div>
   )
 }
 
 /**
  * Página de lectura con índice de encabezados del contenido (proyectos y artículos): barra derecha fija
- * desde `lg`; en pantallas menores, `TocMobile` (donde la página lo ponga). Con menos de dos encabezados
+ * desde `lg`; en pantallas menores, ventana flotante con botón siempre visible (`TocFloating`). Con menos de dos encabezados
  * no se muestra ninguno.
  */
 export const TocLayout = ({ children }: { children: ReactNode }) => {
@@ -175,11 +208,8 @@ export const TocLayout = ({ children }: { children: ReactNode }) => {
       item.el.scrollIntoView?.({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
       window.history.replaceState(null, '', `#${item.id}`)
       setActive(index)
-      root?.querySelectorAll<HTMLDetailsElement>('details[data-toc-mobile]').forEach(d => {
-        d.open = false
-      })
     },
-    [root, setActive],
+    [setActive],
   )
 
   // Índices largos: la barra se desplaza sola para mantener a la vista el encabezado vigente.
@@ -192,10 +222,9 @@ export const TocLayout = ({ children }: { children: ReactNode }) => {
       nav.scrollTop = top - nav.clientHeight / 2
     }
   }, [active, items])
-  const value = useMemo(() => ({ items, active, go }), [items, active, go])
 
   return (
-    <TocContext.Provider value={value}>
+    <>
       <div className={showToc ? 'mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,48rem)_15rem] lg:justify-center lg:gap-12' : 'mx-auto max-w-3xl'}>
         <div ref={setRoot} className="min-w-0">
           {children}
@@ -211,6 +240,7 @@ export const TocLayout = ({ children }: { children: ReactNode }) => {
           </aside>
         )}
       </div>
-    </TocContext.Provider>
+      {showToc && <TocFloating items={items} active={active} onGo={go} />}
+    </>
   )
 }

@@ -5,7 +5,7 @@ import { useBlogPostBySlug } from '@/hooks/useBlog';
 import { LoadingSpinner } from '@/components/Common/LoadingSpinner';
 import { ErrorMessage } from '@/components/Common/ErrorMessage';
 import { Markdown } from '@/components/Common/Markdown';
-import { TocLayout, TocMobile } from '@/components/Common/TocLayout';
+import { TocLayout } from '@/components/Common/TocLayout';
 
 export const BlogPostPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -53,10 +53,7 @@ export const BlogPostPage = () => {
           )}
 
           {post.body_content ? (
-            <>
-              <TocMobile />
-              <Markdown>{post.body_content}</Markdown>
-            </>
+            <Markdown>{post.body_content}</Markdown>
           ) : (
             post.excerpt && <p className="text-text-secondary text-lg">{post.excerpt}</p>
           )}

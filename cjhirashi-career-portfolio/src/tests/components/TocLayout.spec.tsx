@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { TocLayout, TocMobile } from '@/components/Common/TocLayout'
+import { TocLayout } from '@/components/Common/TocLayout'
 
 // Sin el renderizador completo de Markdown (carga mermaid): basta su contenedor con encabezados.
 const Markdown = ({ children }: { children: string }) => (
@@ -55,15 +55,31 @@ describe('TocLayout', () => {
     expect(screen.queryByRole('complementary', { hidden: true })).toBeNull()
   })
 
-  it('offers the same index as a collapsible block where the page places it', async () => {
-    const { container } = render(
+  it('mobile index is a floating panel: closed by default, opened by an always-present button', async () => {
+    const user = userEvent.setup()
+    render(
       <TocLayout>
-        <TocMobile />
         <Markdown>{doc}</Markdown>
       </TocLayout>,
     )
-    const details = await screen.findByText('En esta página', { selector: 'summary span' })
-    expect(details).toBeInTheDocument()
-    expect(container.querySelectorAll('details[data-toc-mobile] a')).toHaveLength(4)
+    const button = await screen.findByRole('button', { name: 'Abrir el índice' })
+    expect(document.getElementById('toc-floating-panel')).toBeNull()
+    await user.click(button)
+    const panel = document.getElementById('toc-floating-panel')!
+    expect(panel.querySelectorAll('a')).toHaveLength(4)
+    await user.click(panel.querySelectorAll('a')[2])
+    expect(document.getElementById('toc-floating-panel')).toBeNull()
+  })
+
+  it('closes the floating panel with Escape', async () => {
+    const user = userEvent.setup()
+    render(
+      <TocLayout>
+        <Markdown>{doc}</Markdown>
+      </TocLayout>,
+    )
+    await user.click(await screen.findByRole('button', { name: 'Abrir el índice' }))
+    await user.keyboard('{Escape}')
+    expect(document.getElementById('toc-floating-panel')).toBeNull()
   })
 })

@@ -4,7 +4,7 @@ import { LoadingSpinner } from '@/components/Common/LoadingSpinner'
 import { ErrorMessage } from '@/components/Common/ErrorMessage'
 import { MetricChips } from '@/components/Common/MetricChips'
 import { Markdown } from '@/components/Common/Markdown'
-import { TocLayout, TocMobile } from '@/components/Common/TocLayout'
+import { TocLayout } from '@/components/Common/TocLayout'
 import { useTrackClick, useTrackProjectOpen } from '@/hooks/useTracking'
 
 const formatVerifiedDate = (isoDate: string) =>
@@ -73,8 +73,6 @@ export const ProjectDetailPage = () => {
               </a>
             ))}
         </div>
-
-        <TocMobile />
 
         {project.presentacion && <Markdown>{project.presentacion}</Markdown>}
         {project.tecnico && <Markdown>{project.tecnico}</Markdown>}
