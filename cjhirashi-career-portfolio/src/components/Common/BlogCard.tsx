@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { BlogPost } from '@/types'
 import { useTrackClick } from '@/hooks/useTracking'
 import { format, parseISO } from 'date-fns'
+import { es } from 'date-fns/locale'
 
 interface BlogCardProps {
   post: BlogPost
@@ -10,7 +11,7 @@ interface BlogCardProps {
 export const BlogCard = ({ post }: BlogCardProps) => {
   const { trackClick } = useTrackClick()
 
-  const publishDate = post.published_at ? format(parseISO(post.published_at), 'd MMM yyyy') : ''
+  const publishDate = post.published_at ? format(parseISO(post.published_at), 'd MMM yyyy', { locale: es }) : ''
 
   return (
     <Link

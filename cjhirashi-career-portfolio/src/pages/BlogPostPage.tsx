@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale'
 import { useBlogPostBySlug } from '@/hooks/useBlog';
 import { LoadingSpinner } from '@/components/Common/LoadingSpinner';
 import { ErrorMessage } from '@/components/Common/ErrorMessage';
@@ -14,7 +15,7 @@ export const BlogPostPage = () => {
   if (error || !post) return <ErrorMessage message="No se encontró este artículo" />;
 
   const publishDate = post.published_at
-    ? format(parseISO(post.published_at), "d 'de' MMMM, yyyy")
+    ? format(parseISO(post.published_at), "d 'de' MMMM, yyyy", { locale: es })
     : '';
 
   return (

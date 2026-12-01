@@ -6,11 +6,12 @@ import { Markdown } from '@/components/Common/Markdown'
 import { LoadingSpinner } from '@/components/Common/LoadingSpinner'
 import { ErrorMessage } from '@/components/Common/ErrorMessage'
 import { format, parseISO } from 'date-fns'
+import { es } from 'date-fns/locale'
 
 const formatMonthYear = (value: string | null) => {
   if (!value) return 'Presente'
   try {
-    return format(parseISO(value), 'MMM yyyy')
+    return format(parseISO(value), 'MMM yyyy', { locale: es })
   } catch {
     return value
   }
