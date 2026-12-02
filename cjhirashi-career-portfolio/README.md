@@ -35,6 +35,10 @@ src/
 └── tests/        # pruebas por capa
 ```
 
+## Portadas
+
+Toda portada (proyectos y posts, en tarjetas y en el detalle, en móvil, tableta y escritorio) se muestra en proporción **7:5 horizontal** con `aspect-[7/5]` y `object-contain`: la imagen se redimensiona, nunca se recorta. Las portadas se suben en 7:5 (p. ej. 1260×900); una imagen de otra proporción se ve completa con bandas del fondo.
+
 ## Analítica
 
 El rastreador (`utils/tracker.ts`, `hooks/useTracking.ts`) envía eventos a `POST /events/track`: visitas, tiempo activo, scroll, enlaces salientes, Web Vitals y UTM, con un identificador de visitante seudónimo. Respeta DNT y GPC, no mide en la página de privacidad tras pedir el borrado y se desactiva con `VITE_TRACKING_ENABLED=false`. La API sesioniza, filtra bots y agrega; el tablero está en el Admin (`/metrics`). Flujo: [`docs/06-RUNTIME-VIEW.md`](../docs/06-RUNTIME-VIEW.md).

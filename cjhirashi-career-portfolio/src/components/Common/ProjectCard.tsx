@@ -16,11 +16,11 @@ export const ProjectCard = ({ project }: ProjectCardProps) => {
       onClick={() => trackClick(`project-${project.id}`)}
     >
       {project.image_url && (
-        <div className="relative w-full h-44 bg-gradient-to-br from-cyan-100 to-slate-100 dark:from-slate-800 dark:to-slate-900 overflow-hidden">
+        <div className="relative w-full aspect-[7/5] bg-gradient-to-br from-cyan-100 to-slate-100 dark:from-slate-800 dark:to-slate-900 overflow-hidden">
           <img
             src={project.image_url}
             alt={project.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-contain"
             loading="lazy"
           />
         </div>
