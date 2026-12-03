@@ -270,6 +270,20 @@ textarea:focus-visible {
   border-color: var(--border-glass-hover);
 }
 
+/* Fondo de las portadas (proyectos y posts): las imágenes son SVG transparentes en 7:5 y el degradado cian lo pone el contenedor,
+   uno por tema. Mismo degradado que tenía el fondo propio de las portadas (#0B1020 → #0F2F36 en oscuro). */
+.cover-bg {
+  background-image:
+    radial-gradient(circle at 88% 6%, rgba(8, 145, 178, 0.28), transparent 60%),
+    linear-gradient(135deg, #cffafe 0%, #e0f2fe 100%);
+}
+
+[data-theme='dark'] .cover-bg {
+  background-image:
+    radial-gradient(circle at 88% 6%, rgba(34, 211, 238, 0.22), transparent 60%),
+    linear-gradient(135deg, #0b1020 0%, #0f2f36 100%);
+}
+
 /* Form input/textarea - shared surface for ContactPage's form fields. */
 .input-field {
   width: 100%;

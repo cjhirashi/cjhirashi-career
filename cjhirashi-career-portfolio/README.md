@@ -38,6 +38,7 @@ src/
 ## Portadas
 
 Toda portada (proyectos y posts, en tarjetas y en el detalle, en móvil, tableta y escritorio) se muestra en proporción **7:5 horizontal** con `aspect-[7/5]` y `object-contain`: la imagen se redimensiona, nunca se recorta. Las portadas se suben en 7:5 (p. ej. 1260×900); una imagen de otra proporción se ve completa con bandas del fondo.
+Las portadas propias son SVG con fondo transparente: el degradado cian (uno por tema, clase `.cover-bg` en `src/index.css`) lo pone el contenedor.
 
 ## Analítica
 

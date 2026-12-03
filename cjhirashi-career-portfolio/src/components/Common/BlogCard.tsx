@@ -20,7 +20,7 @@ export const BlogCard = ({ post }: BlogCardProps) => {
       onClick={() => trackClick(`blog-${post.slug ?? post.id}`)}
     >
       {post.image_url && (
-        <div className="relative w-full aspect-[7/5] bg-gradient-to-br from-cyan-100 to-slate-100 dark:from-slate-800 dark:to-slate-900 overflow-hidden">
+        <div className="relative w-full aspect-[7/5] cover-bg overflow-hidden">
           <img
             src={post.image_url}
             alt={post.title}

@@ -35,7 +35,7 @@ export const ProjectDetailPage = () => {
           <img
             src={project.image_url}
             alt={project.title}
-            className="w-full aspect-[7/5] object-contain rounded-2xl mb-8 bg-gradient-to-br from-cyan-100 to-slate-100 dark:from-slate-800 dark:to-slate-900"
+            className="w-full aspect-[7/5] object-contain rounded-2xl mb-8 cover-bg"
           />
         )}
 
