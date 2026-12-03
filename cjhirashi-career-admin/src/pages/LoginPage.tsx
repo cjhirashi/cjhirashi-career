@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { useThemeStore } from '@/stores/themeStore'
+import { SiteCredit } from '@/components/SiteCredit'
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
@@ -117,6 +118,7 @@ export const LoginPage: React.FC = () => {
           </form>
         </div>
       </div>
+      <SiteCredit className="fixed inset-x-0 bottom-0" />
     </div>
   )
 }

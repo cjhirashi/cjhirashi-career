@@ -29,6 +29,15 @@ describe('Footer Component', () => {
     expect(screen.getByText(new RegExp(`© ${year} Carlos A. Jiménez Hirashi`))).toBeInTheDocument()
   })
 
+  it('credits @cjhirashi with a link to the project card in the portfolio', async () => {
+    await renderReady()
+
+    expect(screen.getByRole('link', { name: '@cjhirashi' })).toHaveAttribute(
+      'href',
+      'https://cjhirashi.com/projects/sistema-de-gestion-de-carrera-con-ia',
+    )
+  })
+
   it('renders social links from real contact data', async () => {
     await renderReady()
 

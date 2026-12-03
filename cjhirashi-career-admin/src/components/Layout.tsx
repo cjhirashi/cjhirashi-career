@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Sidebar } from './Sidebar'
 import { Navbar } from './Navbar'
+import { SiteCredit } from './SiteCredit'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -80,6 +81,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </main>
       </div>
+
+      <SiteCredit className="flex-shrink-0 border-t border-border" />
     </div>
   )
 }
