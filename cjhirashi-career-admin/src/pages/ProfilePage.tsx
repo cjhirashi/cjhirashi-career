@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
+import { AboutModal } from '@/components/AboutModal'
+import { APP_NAME } from '@/components/SiteCredit'
 
 export const ProfilePage: React.FC = () => {
   const { user, updateProfile, isLoading, error, clearError } = useAuth()
   const [fullName, setFullName] = useState(user?.full_name ?? '')
   const [photoUrl, setPhotoUrl] = useState(user?.photo_url ?? '')
   const [success, setSuccess] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -91,6 +94,19 @@ export const ProfilePage: React.FC = () => {
           </form>
         </div>
       </div>
+
+      {/* Datos de propiedad de la aplicación en una ventana (el pie móvil solo lleva el crédito). */}
+      <div className="card max-w-md mt-6">
+        <div className="card-body">
+          <h2 className="text-lg font-semibold text-text mb-1">Acerca de</h2>
+          <p className="text-sm text-text-secondary mb-4">Titular, derechos y crédito de la aplicación.</p>
+          <button type="button" onClick={() => setAboutOpen(true)} aria-haspopup="dialog" className="btn-secondary w-full">
+            Acerca de {APP_NAME}
+          </button>
+        </div>
+      </div>
+
+      {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
     </div>
   )
 }
