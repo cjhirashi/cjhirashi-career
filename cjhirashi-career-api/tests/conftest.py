@@ -7,6 +7,18 @@ import os
 import sys
 from pathlib import Path
 
+# Las pruebas nunca usan los valores del `.env`: variables ficticias que apuntan a
+# nada, para que la suite corra en un clon limpio y no pueda tocar datos reales.
+os.environ.update(
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or "postgresql+asyncpg://test:test@127.0.0.1:1/test",
+    SECRET_KEY="test-secret-key-minimum-32-characters-long",
+    MINIO_ENDPOINT="127.0.0.1:1",
+    MINIO_ROOT_USER="test",
+    MINIO_ROOT_PASSWORD="test-password",
+    MINIO_BUCKET="test",
+    MINIO_PUBLIC_URL="http://files.test",
+)
+
 # Agregar el directorio src al path para importaciones
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 

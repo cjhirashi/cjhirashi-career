@@ -63,6 +63,48 @@ Ejecutor: Haiku implementa por bloque; AIRA revisa cada bloque (Converge) y ejec
 - [x] I2 Página de métricas según RF-060 a 063, con verificación visual contra capturas reales a 1280 y 390 px.
 - [x] J1 Despliegue del admin y verificación. **[REQUIERE OK]**
 
+## Cobertura por requisito
+
+Levantada el 2026-12-29 con las pruebas ejecutadas ese día en verde (API contra Postgres desechable; portafolio y admin con Vitest). No marca la spec como `verified`.
+
+| RF | Evidencia | Estado |
+|---|---|---|
+| RF-001 | api test_portal_events_route, _events_schema_v2, _ingest | Pass |
+| RF-002 | api test_portal_ingest | Pass |
+| RF-003 | api test_portal_ingest (5 ingestas simultáneas) | Pass |
+| RF-004 | api test_portal_geo, _ingest (texto enmendado: ver spec §5) | Pass |
+| RF-005 | api test_portal_events_route, _ingest | Pass |
+| RF-006 | api test_portal_device, _ingest | Pass |
+| RF-007 | api test_portal_bots, _ingest | Pass |
+| RF-008 | api test_portal_ingest | Pass |
+| RF-009 | api test_portal_channels, _ingest | Pass |
+| RF-010 | api test_portal_ingest | Pass |
+| RF-011 | api test_portal_events_route | Pass |
+| RF-012 | api test_portal_events_route | Pass |
+| RF-013 | api test_portal_events_route | Pass |
+| RF-020 | api test_portal_metrics_engine | Pass |
+| RF-021 | sin prueba automática: `export_portal_events.sh`, crontab del día 1; corrida automática del 2026-12-01 comprobada (1,940 eventos de 2026-11) | hecho |
+| RF-022 | api test_portal_metrics_engine | Pass |
+| RF-030 | api test_portal_analytics_routes | Pass |
+| RF-031 | api test_portal_analytics_routes | Pass |
+| RF-032 | api test_portal_metrics_routes | Pass |
+| RF-033 | api test_portal_metrics_engine, _metrics_routes | Pass |
+| RF-034 | api test_portal_metrics_engine, _metrics_routes | Pass |
+| RF-035 | api test_portal_metrics_routes (`test_realtime_dictionary_and_rebuild`) | Pass |
+| RF-036 | api test_portal_daily_concurrency, _metrics_engine | Pass |
+| RF-037 | api test_portal_metrics_routes | Pass |
+| RF-040 | api test_portal_analytics_migration, _analytics_models, _migration_backfill | Pass |
+| RF-041 | procedimiento, sin prueba: respaldo y ensayo en copia antes de migrar (Evidencia F3) | hecho |
+| RF-050 | portfolio `tracker.spec.ts` | Pass |
+| RF-051 | portfolio `engagement.spec.ts`, `useTrackingPortal.spec.tsx` | Pass |
+| RF-052 | portfolio `tracker.spec.ts`, `useTrackingPortal.spec.tsx` | Pass |
+| RF-053 | portfolio `PrivacyPage.spec.tsx`, `tracking.spec.ts` | Pass |
+| RF-054 | portfolio `tracker.spec.ts`, `useTrackingPortal.spec.tsx` | Pass |
+| RF-060 | admin `MetricsPage.test.tsx` | Pass |
+| RF-061 | admin `MetricsPage.test.tsx`, `format.test.ts` | Pass |
+| RF-062 | admin `MetricsPage.test.tsx` | Pass |
+| RF-063 | admin `MetricsPage.test.tsx`, `portalAnalytics.test.ts` | Pass |
+
 ## Evidencia (AIRA, 2026-11-04)
 - Bloque A: pytest `test_portal_analytics_models.py`, `test_portal_analytics_migration.py`, `test_portal_events.py` en verde (29). La prueba de migración es estructural; la ejecución real se verificó sobre una copia restaurada de producción (pg_dump a Postgres desechable): `upgrade` siembra sitio, 11 reglas y 5 metas, reconstruye 60 visitantes y 65 visitas desde los 110 eventos (110 con `visit_id`, 73 vistas de página, `created_at` y suma de `duration_ms` intactos), `downgrade` devuelve `portal_events` a sus 16 columnas y 110 filas, y un segundo `upgrade` repite el resultado.
 - Correcciones de AIRA a la entrega de Haiku: dueño del sitio tomado de `PUBLIC_PORTAL_USER_ID` (Haiku usaba el primer usuario), JSONB con `CAST` (Haiku usaba `sa.json.dumps`, inexistente), sin `conn.commit()` dentro de Alembic, reglas de canal completas (faltaban referrers sociales y de búsqueda), reconstrucción A4 (no entregada).

@@ -24,7 +24,16 @@ venv_test/bin/python -m pytest -q                       # suite completa con cob
 venv_test/bin/python -m pytest tests/unit/test_auth.py -k login -q
 ```
 
-Los `venv*` pueden no existir en un clon limpio: `python -m venv venv_test && venv_test/bin/pip install -r requirements.txt pytest pytest-asyncio httpx aiosqlite`. El CI (`.github/workflows/ci.yml`) corre `tests/unit` con Python 3.11 y SQLite en memoria.
+Los `venv*` pueden no existir en un clon limpio. Se crean con **Python 3.11** (el de la imagen) y las versiones fijadas; con otra versión o sin fijarlas, las pruebas dejan de representar a producción:
+
+```bash
+uv venv -p 3.11 venv_test
+VIRTUAL_ENV=$PWD/venv_test uv pip install -r requirements.txt aiosqlite==0.20.0
+```
+
+El CI (`.github/workflows/ci.yml`) corre `tests/unit` con Python 3.11.
+
+No hace falta `.env` ni exportar variables: `tests/conftest.py` impone valores ficticios (base y MinIO que no existen) para que la suite no pueda tocar datos reales.
 
 ### Base de datos de pruebas
 

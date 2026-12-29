@@ -102,7 +102,7 @@ class TestDatabaseSession:
                 password_hash=AuthService.hash_password("password123")
             )
             session1.add(user)
-            await session1.flush()
+            await session1.commit()
             user_id = user.id
 
         # Verificar que existe en sesión 2
@@ -138,7 +138,7 @@ class TestDatabaseTransactions:
                 password_hash=AuthService.hash_password("password123")
             )
             session.add(user)
-            await session.flush()
+            await session.commit()
             user_id = user.id
 
         # Usuario debe persistir después de cerrar sesión

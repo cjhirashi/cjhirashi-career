@@ -65,6 +65,7 @@ class ApiClient {
         const originalRequest = error.config
         const isAuthEndpoint =
           originalRequest?.url?.includes('/auth/login') ||
+          originalRequest?.url?.includes('/auth/refresh') ||
           originalRequest?.url?.includes('/auth/register')
 
         if (error.response?.status === 401 && originalRequest && !isAuthEndpoint) {

@@ -8,6 +8,17 @@ subtipo: history
 > Append-only, orden cronológico inverso (lo más reciente arriba). Una entrada
 > Session-End por sesión, con el formato fijo de `method.md §10`.
 
+## [2026-12-29] Suite del API en verde y compuerta abierta
+- **Fase alcanzada:** prompt directo de corrección (sin spec nueva): restaura contratos ya documentados.
+- **Fallas reales del producto:** `POST /auth/refresh` hacía `int(sub)` con IDs `usr-N` y respondía siempre 401; sin token la API respondía 403 (el contrato de `docs/API.md` es 401); el Admin reintentaba `/auth/refresh` sin fin ante un 401.
+- **Pruebas desactualizadas o frágiles:** firma de `get_current_user`, mensajes de login, `flush` sin `commit`, `TestClient` síncrono sobre sesión asíncrona, `test_config` dependía de las variables del proceso.
+- **Entorno:** `venv_test` estaba en Python 3.14 sin `markdown`; se recrea con 3.11 y versiones fijadas. `conftest.py` impone variables ficticias.
+- **Spec 010:** faltaba la tabla de cobertura; añadida. RF-004 anotado como enmendado.
+- **Gate:** verde con `--full`. API 556 passed, 19 skipped (`test_auth_integration.py`, rutas `/api/v1` obsoletas), cobertura 80.6 %.
+- **Docs actualizadas:** `cjhirashi-career-api/docs/TESTING.md`, spec 010.
+- **Pendiente:** `ci.yml` no es YAML válido (línea 22), el CI no ha corrido; el admin y el portafolio no tienen `package-lock.json`, así que `npm ci` del CI fallaría.
+- **Modelos usados:** AIRA (claude-sonnet-5-6), un implementador; sin subagentes.
+
 ## [2026-11-19] 013 Trazabilidad por agente de las escrituras con API key — implementada y desplegada
 - **Qué pasó:** Carlos ordenó (2026-11-19 00:48 CDMX, vía `main`) que cada escritura hecha con una API key deje el `agent_id` de la key. Las 7 keys de OpenClaw ya estaban en producción y el servidor las trataba como el dueño sin rastro.
 - **Fase alcanzada:** implemented (carril SDD; la orden directa aprueba Gate 1/2). Commit `9a10eebb` (sin push).

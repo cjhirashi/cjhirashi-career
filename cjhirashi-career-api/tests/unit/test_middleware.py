@@ -3,7 +3,7 @@ Unit tests para middleware de autenticación JWT.
 Tests: validación de tokens, user isolation, error handling.
 """
 import pytest
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Request, status
 from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi.security import HTTPAuthorizationCredentials
@@ -11,6 +11,10 @@ from fastapi.security import HTTPAuthorizationCredentials
 from middleware.auth import get_current_user, get_optional_current_user
 from models.user import User
 from services.auth_service import AuthService
+
+
+def make_request(path: str = "/auth/me") -> Request:
+    return Request({"type": "http", "method": "GET", "path": path, "headers": []})
 
 
 class TestGetCurrentUser:
@@ -32,7 +36,7 @@ class TestGetCurrentUser:
         await db_session.flush()
 
         # Llamar a get_current_user
-        user = await get_current_user(credentials, db_session)
+        user = await get_current_user(make_request(), credentials, db_session)
 
         assert user is not None
         assert user.id == test_user.id
@@ -51,7 +55,7 @@ class TestGetCurrentUser:
 
         # Debe lanzar HTTPException con status 401
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert "expired" in str(exc_info.value.detail).lower()
@@ -65,7 +69,7 @@ class TestGetCurrentUser:
         )
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
 
@@ -78,15 +82,14 @@ class TestGetCurrentUser:
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert "usuario" in str(exc_info.value.detail).lower()
 
     @pytest.mark.asyncio
     async def test_user_id_malformed_raises_401(self, db_session):
-        """Verificar que user ID malformado lanza 401."""
-        # Crear token con user_id no numérico
+        """Los IDs son texto (usr-N): un sub que no existe se trata como usuario no encontrado."""
         token, _ = AuthService.create_access_token(
             data={"sub": "not-a-number"}
         )
@@ -94,10 +97,10 @@ class TestGetCurrentUser:
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
-        assert "malformado" in str(exc_info.value.detail).lower()
+        assert "no encontrado" in str(exc_info.value.detail).lower()
 
     @pytest.mark.asyncio
     async def test_nonexistent_user_raises_401(self, db_session):
@@ -110,7 +113,7 @@ class TestGetCurrentUser:
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert "no encontrado" in str(exc_info.value.detail).lower()
@@ -137,7 +140,7 @@ class TestGetCurrentUser:
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
         with pytest.raises(HTTPException) as exc_info:
-            await get_current_user(credentials, db_session)
+            await get_current_user(make_request(), credentials, db_session)
 
         assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
         assert "inactivo" in str(exc_info.value.detail).lower()
@@ -169,7 +172,7 @@ class TestGetCurrentUser:
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
         # get_current_user debería retornar user1
-        current_user = await get_current_user(credentials, db_session)
+        current_user = await get_current_user(make_request(), credentials, db_session)
 
         assert current_user.id == user1.id
         assert current_user.id != user2.id
@@ -186,8 +189,18 @@ class TestGetCurrentUser:
         # Scheme debe ser "Bearer"
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
-        user = await get_current_user(credentials, db_session)
+        user = await get_current_user(make_request(), credentials, db_session)
         assert user.id == test_user.id
+
+
+    @pytest.mark.asyncio
+    async def test_missing_credentials_raises_401(self, db_session):
+        """Sin token es 401 con WWW-Authenticate, no el 403 por defecto de FastAPI."""
+        with pytest.raises(HTTPException) as exc_info:
+            await get_current_user(make_request(), None, db_session)
+
+        assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
+        assert exc_info.value.headers == {"WWW-Authenticate": "Bearer"}
 
 
 class TestGetOptionalCurrentUser:
@@ -196,7 +209,7 @@ class TestGetOptionalCurrentUser:
     @pytest.mark.asyncio
     async def test_no_credentials_returns_none(self, db_session):
         """Verificar que sin credenciales retorna None."""
-        user = await get_optional_current_user(credentials=None, db=db_session)
+        user = await get_optional_current_user(make_request(), credentials=None, db=db_session)
 
         assert user is None
 
@@ -212,7 +225,7 @@ class TestGetOptionalCurrentUser:
 
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
-        user = await get_optional_current_user(credentials=credentials, db=db_session)
+        user = await get_optional_current_user(make_request(), credentials=credentials, db=db_session)
 
         assert user is not None
         assert user.id == test_user.id
@@ -225,7 +238,7 @@ class TestGetOptionalCurrentUser:
             credentials="invalid.token"
         )
 
-        user = await get_optional_current_user(credentials=credentials, db=db_session)
+        user = await get_optional_current_user(make_request(), credentials=credentials, db=db_session)
 
         assert user is None
 
@@ -239,6 +252,6 @@ class TestGetOptionalCurrentUser:
 
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
-        user = await get_optional_current_user(credentials=credentials, db=db_session)
+        user = await get_optional_current_user(make_request(), credentials=credentials, db=db_session)
 
         assert user is None

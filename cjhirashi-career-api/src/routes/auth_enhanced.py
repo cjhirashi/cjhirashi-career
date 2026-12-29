@@ -170,7 +170,9 @@ async def refresh_token(
     """
     try:
         payload = AuthService.decode_refresh_token(request.refresh_token)
-        user_id = int(payload.get("sub"))
+        user_id = payload.get("sub")  # ID prefijado (usr-N), no un entero
+        if not user_id:
+            raise ValueError("Missing subject")
     except ValueError as e:
         logger.warning(f"Token refresh failed: {e}")
         raise HTTPException(

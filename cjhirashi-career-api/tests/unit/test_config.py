@@ -12,54 +12,41 @@ from pydantic import Field, ValidationError
 class TestSettingsConfiguration:
     """Tests para la clase Settings y su configuración."""
 
-    def test_required_fields_present(self):
+    @pytest.fixture
+    def no_env(self, monkeypatch):
+        """Settings sin variables del proceso: solo cuenta lo que se pasa a mano."""
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+        monkeypatch.delenv("SECRET_KEY", raising=False)
+
+    def test_required_fields_present(self, no_env):
         """Verificar que campos requeridos están presentes."""
-        # DATABASE_URL y SECRET_KEY son requeridos
-        # Crear una clase sin .env para hacer que falle
+        from config import Settings
 
-        class TestSettings(BaseSettings):
-            DATABASE_URL: str = Field(..., description="PostgreSQL connection string")
-            SECRET_KEY: str = Field(..., min_length=32, description="JWT secret key")
-            class Config:
-                env_file = None
-
-        # Intentar crear sin los campos requeridos debe fallar
         with pytest.raises(ValidationError) as exc_info:
-            TestSettings()
+            Settings(_env_file=None)
 
-        errors = exc_info.value.errors()
-        error_fields = [error["loc"][0] for error in errors]
+        error_fields = [error["loc"][0] for error in exc_info.value.errors()]
 
         assert "DATABASE_URL" in error_fields
         assert "SECRET_KEY" in error_fields
 
-    def test_database_url_required(self):
+    def test_database_url_required(self, no_env):
         """Verificar que DATABASE_URL es requerido."""
-        class TestSettings(BaseSettings):
-            DATABASE_URL: str = Field(..., description="PostgreSQL connection string")
-            SECRET_KEY: str = Field(..., min_length=32, description="JWT secret key")
-            class Config:
-                env_file = None
+        from config import Settings
 
         with pytest.raises(ValidationError) as exc_info:
-            TestSettings(SECRET_KEY="key" * 10)  # 30 chars, but min is 32
+            Settings(_env_file=None, SECRET_KEY="a" * 32)
 
-        errors = exc_info.value.errors()
-        assert any(error["loc"][0] == "DATABASE_URL" for error in errors)
+        assert any(error["loc"][0] == "DATABASE_URL" for error in exc_info.value.errors())
 
-    def test_secret_key_required(self):
+    def test_secret_key_required(self, no_env):
         """Verificar que SECRET_KEY es requerido."""
-        class TestSettings(BaseSettings):
-            DATABASE_URL: str = Field(..., description="PostgreSQL connection string")
-            SECRET_KEY: str = Field(..., min_length=32, description="JWT secret key")
-            class Config:
-                env_file = None
+        from config import Settings
 
         with pytest.raises(ValidationError) as exc_info:
-            TestSettings(DATABASE_URL="postgresql://localhost/db")
+            Settings(_env_file=None, DATABASE_URL="postgresql://localhost/db")
 
-        errors = exc_info.value.errors()
-        assert any(error["loc"][0] == "SECRET_KEY" for error in errors)
+        assert any(error["loc"][0] == "SECRET_KEY" for error in exc_info.value.errors())
 
     def test_secret_key_minimum_length(self):
         """Verificar que SECRET_KEY debe tener mínimo 32 caracteres."""

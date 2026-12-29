@@ -75,6 +75,7 @@ Referencias estudiadas (2026-11-04): esquemas de Umami y Plausible, modelo de Ma
 - **RF-002** Cuando llega un evento con `visitorId`, el sistema debe resolver o crear el visitante y asignar el evento a la visita vigente del visitante si su último evento es de hace menos de 30 min, o abrir una visita nueva.
 - **RF-003** Cuando llegan dos eventos simultáneos del mismo visitante, el sistema no debe crear dos visitas.
 - **RF-004** El sistema debe derivar de las cabeceras de Cloudflare (`cf-ipcountry`, `cf-ipcity`, `cf-region`, `cf-iplatitude`, `cf-iplongitude`, `cf-timezone`) la ubicación; si faltan, debe usar el servicio externo actual como respaldo mientras la configuración `GEO_SOURCE` sea `auto`.
+  - *Enmienda 2026-11-04 (autorizada por Carlos, aplicada en `c6d301e9`):* se retiraron el servicio externo y `GEO_SOURCE`; la ubicación sale solo de las cabeceras `cf-*` y, si faltan, queda vacía.
 - **RF-005** El sistema no debe persistir la IP del visitante en ninguna tabla ni registro.
 - **RF-006** El sistema debe derivar navegador, sistema, tipo de dispositivo e idioma del `User-Agent` y `Accept-Language`, y guardar el `User-Agent` crudo solo en el evento.
 - **RF-007** El sistema debe calcular `bot_score` (0–100) y razones; con puntuación ≥ 70, marcar `is_bot` en la visita y el visitante sin descartar el evento.

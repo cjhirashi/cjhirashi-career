@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 # Security scheme — extrae Bearer token del header Authorization
 # ============================================================================
-security = HTTPBearer()
+# auto_error=False: FastAPI respondería 403 sin token; el contrato es 401 (docs/API.md).
+security = HTTPBearer(auto_error=False)
 
 
 # ============================================================================
@@ -70,7 +71,7 @@ async def _user_from_agent_key(request: Request, raw: str, db: AsyncSession) -> 
 
 async def get_current_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: AsyncSession = Depends(get_db)
 ) -> User:
     """
@@ -84,8 +85,15 @@ async def get_current_user(
         Usuario autenticado
 
     Raises:
-        HTTPException: Si el token es inválido o el usuario no existe
+        HTTPException: 401 si falta el token, es inválido o el usuario no existe
     """
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     token = credentials.credentials
 
     if has_api_key_prefix(token):
@@ -149,7 +157,7 @@ async def get_current_user(
 
 async def get_optional_current_user(
     request: Request,
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(HTTPBearer(auto_error=False)),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: AsyncSession = Depends(get_db)
 ) -> Optional[User]:
     """

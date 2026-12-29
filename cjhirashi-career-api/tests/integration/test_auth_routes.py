@@ -3,7 +3,7 @@ Integration tests para rutas de autenticación.
 Tests de endpoints: POST /auth/login, /auth/refresh, /auth/logout, /auth/register
 """
 import pytest
-from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from app import app
 from models import User
@@ -13,14 +13,14 @@ from database import get_db
 
 # Fixture para cliente de prueba
 @pytest.fixture
-def client(db_session: AsyncSession):
-    """Crear un cliente TestClient que use la BD de prueba."""
+async def client(db_session: AsyncSession):
+    """Cliente HTTP en el mismo loop que la sesión de prueba (asyncpg no cruza loops)."""
     async def override_get_db():
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
-    client = TestClient(app)
-    yield client
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        yield client
     app.dependency_overrides.clear()
 
 
@@ -30,7 +30,7 @@ class TestRegisterEndpoint:
     @pytest.mark.asyncio
     async def test_register_success(self, client):
         """Verificar que se puede registrar un nuevo usuario."""
-        response = client.post(
+        response = await client.post(
             "/auth/register",
             json={
                 "username": "newuser",
@@ -54,7 +54,7 @@ class TestRegisterEndpoint:
         db_session.add(test_user)
         await db_session.flush()
 
-        response = client.post(
+        response = await client.post(
             "/auth/register",
             json={
                 "username": "testuser",
@@ -72,7 +72,7 @@ class TestRegisterEndpoint:
         db_session.add(test_user)
         await db_session.flush()
 
-        response = client.post(
+        response = await client.post(
             "/auth/register",
             json={
                 "username": "otheruser",
@@ -87,7 +87,7 @@ class TestRegisterEndpoint:
     @pytest.mark.asyncio
     async def test_register_invalid_email(self, client):
         """Verificar que no se puede registrar con email inválido."""
-        response = client.post(
+        response = await client.post(
             "/auth/register",
             json={
                 "username": "newuser",
@@ -101,7 +101,7 @@ class TestRegisterEndpoint:
     @pytest.mark.asyncio
     async def test_register_weak_password(self, client):
         """Verificar que contraseña débil es rechazada."""
-        response = client.post(
+        response = await client.post(
             "/auth/register",
             json={
                 "username": "newuser",
@@ -122,7 +122,7 @@ class TestLoginEndpoint:
         db_session.add(test_user)
         await db_session.flush()
 
-        response = client.post(
+        response = await client.post(
             "/auth/login",
             json={
                 "username": "testuser",
@@ -142,7 +142,7 @@ class TestLoginEndpoint:
     @pytest.mark.asyncio
     async def test_login_invalid_username(self, client):
         """Verificar que login falla con username inválido."""
-        response = client.post(
+        response = await client.post(
             "/auth/login",
             json={
                 "username": "nonexistent",
@@ -151,7 +151,7 @@ class TestLoginEndpoint:
         )
 
         assert response.status_code == 401
-        assert "credenciales" in response.json()["detail"].lower()
+        assert response.json()["detail"] == "Invalid credentials"
 
     @pytest.mark.asyncio
     async def test_login_invalid_password(self, client, test_user: User, db_session):
@@ -159,7 +159,7 @@ class TestLoginEndpoint:
         db_session.add(test_user)
         await db_session.flush()
 
-        response = client.post(
+        response = await client.post(
             "/auth/login",
             json={
                 "username": "testuser",
@@ -168,7 +168,7 @@ class TestLoginEndpoint:
         )
 
         assert response.status_code == 401
-        assert "credenciales" in response.json()["detail"].lower()
+        assert response.json()["detail"] == "Invalid credentials"
 
     @pytest.mark.asyncio
     async def test_login_inactive_user(self, client, db_session):
@@ -182,7 +182,7 @@ class TestLoginEndpoint:
         db_session.add(user)
         await db_session.flush()
 
-        response = client.post(
+        response = await client.post(
             "/auth/login",
             json={
                 "username": "inactiveuser",
@@ -200,7 +200,7 @@ class TestLoginEndpoint:
         await db_session.flush()
 
         # Primer login
-        response = client.post(
+        response = await client.post(
             "/auth/login",
             json={
                 "username": "testuser",
@@ -224,7 +224,7 @@ class TestRefreshEndpoint:
         await db_session.flush()
 
         # Login para obtener refresh token
-        login_response = client.post(
+        login_response = await client.post(
             "/auth/login",
             json={
                 "username": "testuser",
@@ -234,7 +234,7 @@ class TestRefreshEndpoint:
         refresh_token = login_response.json()["refresh_token"]
 
         # Usar refresh token
-        response = client.post(
+        response = await client.post(
             "/auth/refresh",
             json={"refresh_token": refresh_token}
         )
@@ -248,7 +248,7 @@ class TestRefreshEndpoint:
     @pytest.mark.asyncio
     async def test_refresh_token_invalid(self, client):
         """Verificar que refresh con token inválido falla."""
-        response = client.post(
+        response = await client.post(
             "/auth/refresh",
             json={"refresh_token": "invalid.token.here"}
         )
@@ -263,7 +263,7 @@ class TestRefreshEndpoint:
         await db_session.flush()
 
         # Login para obtener access token
-        login_response = client.post(
+        login_response = await client.post(
             "/auth/login",
             json={
                 "username": "testuser",
@@ -273,7 +273,7 @@ class TestRefreshEndpoint:
         access_token = login_response.json()["access_token"]
 
         # Intentar usar access token para refresh
-        response = client.post(
+        response = await client.post(
             "/auth/refresh",
             json={"refresh_token": access_token}
         )
@@ -293,7 +293,7 @@ class TestRefreshEndpoint:
         await db_session.flush()
 
         # Login
-        login_response = client.post(
+        login_response = await client.post(
             "/auth/login",
             json={
                 "username": "inactiveuser",
@@ -307,7 +307,7 @@ class TestRefreshEndpoint:
         await db_session.flush()
 
         # Intentar refresh
-        response = client.post(
+        response = await client.post(
             "/auth/refresh",
             json={"refresh_token": refresh_token}
         )
@@ -321,7 +321,7 @@ class TestLogoutEndpoint:
     @pytest.mark.asyncio
     async def test_logout_success(self, client):
         """Verificar que logout retorna mensaje de éxito."""
-        response = client.post("/auth/logout")
+        response = await client.post("/auth/logout")
 
         assert response.status_code == 200
         data = response.json()
@@ -335,7 +335,7 @@ class TestChangePasswordEndpoint:
     async def test_change_password_not_authenticated(self, client):
         """Verificar que cambiar contraseña requiere autenticación."""
         # Sin auth header
-        response = client.post(
+        response = await client.post(
             "/auth/change-password",
             json={
                 "current_password": "OldPassword123!",
@@ -343,6 +343,5 @@ class TestChangePasswordEndpoint:
             }
         )
 
-        # Debería retornar 401 porque requiere auth
-        # Por ahora puede ser 401 si no hay auth dependency implementada
-        assert response.status_code in [401, 422]
+        assert response.status_code == 401
+        assert response.headers["WWW-Authenticate"] == "Bearer"
