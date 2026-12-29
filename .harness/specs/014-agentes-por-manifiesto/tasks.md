@@ -13,7 +13,7 @@ plan: ./plan.md
 - [x] A1 Adaptador, subida por JSON y generador del manifiesto.
 - [x] A2 Pruebas `tests/unit/test_career_agent.py` y punta a punta con el cliente de Elbora.
 - [x] B1 Docs (Art. 11): ADR-037, arc42, READMEs, conteos.
-- [ ] B2 Despliegue de `api` y `portfolio` con comprobación pública.
+- [x] B2 Despliegue de `api` y `portfolio` con comprobación pública (manifiesto JSON, sitio 200, identidad 200/401).
 
 ## Cobertura
 
