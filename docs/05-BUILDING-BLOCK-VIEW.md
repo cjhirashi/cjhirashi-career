@@ -58,12 +58,13 @@ SPA React sin estado de negocio: `/`, `/about`, `/projects`, `/projects/:slug`, 
 
 ## Nivel 2 — API REST
 
-Capas: `routes/` → `services/` → `repositories/` → `models/` (la lógica de negocio vive en `services/`). 377 operaciones HTTP en 244 rutas.
+Capas: `routes/` → `services/` → `repositories/` → `models/` (la lógica de negocio vive en `services/`). 294 operaciones HTTP en 198 rutas.
 
 | Dominio | Módulos de ruta | Servicios principales |
 |---|---|---|
 | Autenticación y usuarios | `auth_enhanced` | `auth_service` (JWT, bcrypt) |
 | Carrera (CRUD genérico `/career/{recurso}`) | `career_identity`, `career_search`, `career_digital`, `career_support`, `career_methodologies`, `career_common` | `career_repository` (base común), `vacancy_stage`, `methodology_scope`, `section_catalog` |
+| Agentes por manifiesto | `career_agent` (`/career/agent/*`, spec 014, ADR-037) | `career_common` (mismas escrituras que el CRUD), `files.store_upload` |
 | Métricas | `career_metrics` | Agregaciones de la búsqueda de empleo |
 | Tareas y avisos | `bedrock_tasks` (`/agent-tasks`), `notifications` | `github_service` |
 | Archivos y PDF | `files`, `pdf_templates`, `pdf_template_styles` | `storage_service`, `pdf_service`, `pdf_template_render` |

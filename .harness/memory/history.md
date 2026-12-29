@@ -397,3 +397,10 @@ subtipo: history
   - **No** se importó el `feature_list.json` anterior: su backlog es sobre trabajo
     posterior al commit base (8227848) o revertido.
 - **Próximo paso:** el humano define la primera feature; correr el gate antes de tocar código.
+
+## [2026-12-28] Spec 014 — control total de Career desde agentes por manifiesto
+
+- **Qué:** `/.well-known/agentes.json` (17 herramientas), adaptador `/career/agent/*`, subida de archivos por JSON. Sin migración.
+- **Hallazgos:** un post solo aparece en el blog con `platform=portfolio_web`; hay fichas de 133 000 caracteres, por eso la lectura por tramos y la edición parcial.
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** ADR-037, docs/05, READMEs de api y portfolio, AGENTS.md (conteos).

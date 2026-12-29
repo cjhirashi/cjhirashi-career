@@ -1,0 +1,961 @@
+{
+ "version": 1,
+ "clave": "career",
+ "nombre": "Career",
+ "descripcion": "Gestión de carrera: búsqueda de empleo, perfil, portafolio público, blog y su analítica.",
+ "identidad": "/api/career/agent/identity",
+ "instrucciones": "Operas la gestión de carrera y el portafolio público de la persona con las herramientas `career_*`. Tu clave ya te identifica. Puedes leer, crear, editar y borrar todo.\n\nCómo trabajar:\n1. Busca con `career_listar` antes de crear, para no duplicar. Nunca inventes un id.\n2. `career_actualizar` recibe en `data` solo lo que cambia; una lista u objeto se reemplaza entero. Campos inexistentes se rechazan; tipos y valores exactos en `career_campos`.\n3. Textos largos (fichas de proyecto, posts): en `career_ver`, si ves `_long_fields`, lee cada uno con `field` + `offset` hasta que `next_offset` sea nulo. Para cambiar una parte usa `career_editar_texto`; no reescribas el campo entero.\n4. Borrar pide aprobación; hazlo solo si lo piden.\n5. Fechas AAAA-MM-DD; fecha y hora ISO 8601 con zona.\n\nPublicar (lo público cambia al instante, hazlo solo cuando lo pidan):\n- projects: visible salvo `status` archived. Para un borrador créalo con `status` archived; publicar = active o in_development. Destacar: `is_featured`.\n- publications (blog): solo salen en el sitio con `platform` portfolio_web (otra plataforma es registro de redes). `status` draft (oculto), scheduled (con `published_at` futuro, sale solo) o published (con `published_at`). En inicio: `featured_on_home`.\n- portal-home, portal-about, portal-contact: un solo registro; edítalo, no crees otro.\n- En inicio: competencies `featured_on_home`, achievements `home`; en el portafolio: achievements `visible_on_portal`.\n- Imágenes: sube con `career_subir_archivo` y pon el `download_url` en `image_url`, `photo_url` o `hero_photo_url`.\n\nCampos principales (* obligatorio al crear):\n- vacancies: company*, exact_role*, vacancy_url, source, posted_date, location, work_modality, seniority_level, salary_min, salary_max, required_skills[], fit_percentage, evaluation (apply, do_not_apply, pending_review), process_stage (not_applied, applied, screening, hr_interview, technical_interview, technical_test, final_interview, offer, hiring_process, hired, rejected, withdrawn, no_response), priority, offer_summary, analysis_notes, target_company_id, search_platform_id, cv_version_id, contact_id.\n- applications: vacancy_id*, applied_at, current_status, final_result, cv_version_id, cover_letter_version_id, recruiter_contact_id. application-interactions: application_id*, interaction_at, channel, content_sent, response_received, status.\n- interviews: application_id*, interview_type, scheduled_at, interviewers, questions_asked, answers_given, feedback_received, overall_impression, interview_result.\n- cv-versions y cover-letter-versions (solo registro, sin el texto): title*, target_role_id, status.\n- target-companies: company_name*, tier, priority, status, industry_sector, tech_stack[], company_website, notes. target-roles: role_name*, priority_order, salary_min, salary_max, key_requirements, is_active.\n- networking-contacts: name*, role_title, company_or_specialty, linkedin_url, email, contact_status, notes. contact-interactions: contact_id*, interaction_at, channel, content_sent, response_received. networking-activities: activity_type*, category, concrete_action, times_completed.\n- search-plans: period_start, period_end, plan_status, completion_percentage. search-platforms: name*, profile_url, username, profile_headline, is_active. market-segments: market_type, channel_name, strategy_text, priority.\n- work-history: company*, role_title*, start_date, end_date, description, narrative, achievement_ids[], learnings.\n- achievements: title*, work_history_id, challenge, solution, context{}, impact_metrics{}, executive_storytelling, demonstrated_competency_ids[].\n- competencies: name*, type* (technical, transferable, business), category, level, years_of_experience. certifications: name*, institution, year, status, description, document_url.\n- projects: title*, slug, category, year, card_summary, presentacion, tecnico, estado (markdown), estado_verificado_el, metric1_label y metric1_value (hasta 4), competency_ids[], releases[{version,nombre,alcance}], github_url, demo_url, image_url.\n- publications: title*, slug, excerpt, body_content, content_type, tags, platform, publication_url, reading_minutes, related_project_id.\n- portal-home: hero_title, hero_subtitle, hero_intro, cta1_label, cta1_url, stat1_label, stat1_value (cta hasta 2, stat hasta 4). portal-about: name, professional_tagline, bio_summary, unique_value_proposition, timeline_milestones[{start_date,end_date,company,title,description}]. portal-contact: contact_email, whatsapp, location, availability_status, footer_links[{label,url}], linkedin_url, github_url, github_username.\n- portal-goals: name*, type* (event, page, outbound, min_active, min_pages), match* ({event_type} | {path_prefix} | {url_contains} | {ms} | {pages}), site_id* (de portal-sites). portal-funnels: name*, site_id*, steps*[{label,type,match}] (2 o más). portal-annotations: day*, title*, kind* (blog_post, application, deploy, other), site_id*.\n- contact-messages (no se crean): `status` new, read, archived.",
+ "herramientas": [
+  {
+   "nombre": "career_listar",
+   "descripcion": "Lista registros: total e items (textos cortados). Si next_skip no es nulo, pide el resto con skip.",
+   "metodo": "GET",
+   "ruta": "/api/career/agent/records",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "search": {
+      "type": "string",
+      "description": "Texto libre en los campos de texto."
+     },
+     "filters": {
+      "type": "string",
+      "description": "Texto JSON {campo: valor o [valores]}, p. ej. {\"status\":[\"draft\"]}."
+     },
+     "sort_by": {
+      "type": "string",
+      "description": "Campo para ordenar."
+     },
+     "sort_dir": {
+      "type": "string",
+      "enum": [
+       "asc",
+       "desc"
+      ]
+     },
+     "skip": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "20 por omisión."
+     },
+     "fields": {
+      "type": "string",
+      "description": "Campos a devolver, separados por coma."
+     }
+    },
+    "required": [
+     "resource"
+    ]
+   },
+   "consulta": [
+    "resource",
+    "search",
+    "filters",
+    "fields",
+    "sort_by",
+    "sort_dir",
+    "skip",
+    "limit"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_ver",
+   "descripcion": "Lee un registro por id. Un texto muy largo se lee por tramos con field + offset.",
+   "metodo": "GET",
+   "ruta": "/api/career/agent/record",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "id": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "string",
+      "description": "Campos a devolver, separados por coma."
+     },
+     "field": {
+      "type": "string",
+      "description": "Campo de texto a leer por tramos."
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Carácter inicial del tramo."
+     }
+    },
+    "required": [
+     "resource",
+     "id"
+    ]
+   },
+   "consulta": [
+    "resource",
+    "id",
+    "fields",
+    "field",
+    "offset"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_campos",
+   "descripcion": "Campos, tipos, valores permitidos y cuáles se editan en un recurso.",
+   "metodo": "GET",
+   "ruta": "/api/career/agent/fields",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     }
+    },
+    "required": [
+     "resource"
+    ]
+   },
+   "consulta": [
+    "resource"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_valores",
+   "descripcion": "Valores distintos que ya existen en un campo de texto (categorías, plataformas…).",
+   "metodo": "GET",
+   "ruta": "/api/career/{resource}/distinct/{field}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "field": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "resource",
+     "field"
+    ]
+   },
+   "consulta": [],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_crear",
+   "descripcion": "Crea un registro. En portafolio, proyectos y blog puede quedar publicado al instante.",
+   "metodo": "POST",
+   "ruta": "/api/career/agent/write",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations"
+      ]
+     },
+     "data": {
+      "type": "object",
+      "description": "Campos del registro nuevo."
+     }
+    },
+    "required": [
+     "resource",
+     "data"
+    ]
+   },
+   "consulta": [
+    "resource"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_actualizar",
+   "descripcion": "Edita, publica, despublica u ordena un registro. Envía solo los campos que cambian.",
+   "metodo": "PUT",
+   "ruta": "/api/career/agent/write",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "id": {
+      "type": "string"
+     },
+     "data": {
+      "type": "object",
+      "description": "Solo los campos que cambian."
+     }
+    },
+    "required": [
+     "resource",
+     "id",
+     "data"
+    ]
+   },
+   "consulta": [
+    "resource",
+    "id"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_editar_texto",
+   "descripcion": "Cambia una parte de un texto largo sin reenviarlo: find + replace, o append.",
+   "metodo": "PATCH",
+   "ruta": "/api/career/agent/text",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "id": {
+      "type": "string"
+     },
+     "field": {
+      "type": "string",
+      "description": "Campo de texto."
+     },
+     "find": {
+      "type": "string",
+      "description": "Fragmento exacto, debe salir una sola vez."
+     },
+     "replace": {
+      "type": "string",
+      "description": "Texto nuevo."
+     },
+     "append": {
+      "type": "string",
+      "description": "Texto a añadir al final."
+     }
+    },
+    "required": [
+     "resource",
+     "id",
+     "field"
+    ]
+   },
+   "consulta": [
+    "resource",
+    "id"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_borrar",
+   "descripcion": "Borra un registro. No se puede deshacer.",
+   "metodo": "DELETE",
+   "ruta": "/api/career/agent/write",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "vacancies",
+       "applications",
+       "application-interactions",
+       "interviews",
+       "cv-versions",
+       "cover-letter-versions",
+       "target-companies",
+       "target-roles",
+       "networking-contacts",
+       "contact-interactions",
+       "networking-activities",
+       "search-plans",
+       "search-platforms",
+       "market-segments",
+       "work-history",
+       "achievements",
+       "competencies",
+       "certifications",
+       "projects",
+       "publications",
+       "portal-home",
+       "portal-about",
+       "portal-contact",
+       "portal-goals",
+       "portal-funnels",
+       "portal-annotations",
+       "contact-messages"
+      ]
+     },
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "resource",
+     "id"
+    ]
+   },
+   "consulta": [
+    "resource",
+    "id"
+   ],
+   "cabeceras": {},
+   "aprobacion": true
+  },
+  {
+   "nombre": "career_subir_archivo",
+   "descripcion": "Sube un archivo (texto o base64) y devuelve su download_url. Público por omisión.",
+   "metodo": "POST",
+   "ruta": "/api/career/agent/files",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "filename": {
+      "type": "string",
+      "description": "Con extensión."
+     },
+     "content": {
+      "type": "string",
+      "description": "Para texto, SVG, HTML o markdown."
+     },
+     "content_base64": {
+      "type": "string",
+      "description": "Para binarios."
+     },
+     "content_type": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string",
+      "description": "Carpeta."
+     },
+     "description": {
+      "type": "string"
+     },
+     "is_public": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "filename"
+    ]
+   },
+   "consulta": [],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_analitica_listar",
+   "descripcion": "Lista sitios, visitantes, visitas, eventos o totales diarios del portafolio.",
+   "metodo": "GET",
+   "ruta": "/api/career/{resource}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "portal-sites",
+       "portal-visitors",
+       "portal-visits",
+       "portal-events",
+       "portal-daily"
+      ]
+     },
+     "filters": {
+      "type": "string",
+      "description": "Texto JSON {campo: valor o [valores]}, p. ej. {\"status\":[\"draft\"]}."
+     },
+     "sort_by": {
+      "type": "string",
+      "description": "Campo para ordenar."
+     },
+     "sort_dir": {
+      "type": "string",
+      "enum": [
+       "asc",
+       "desc"
+      ]
+     },
+     "skip": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Usa 20 o menos: las filas son grandes."
+     },
+     "since": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "until": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "site_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "resource"
+    ]
+   },
+   "consulta": [
+    "skip",
+    "limit",
+    "sort_by",
+    "sort_dir",
+    "since",
+    "until",
+    "site_id",
+    "filters"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_analitica_contar",
+   "descripcion": "Cuenta sitios, visitantes, visitas, eventos o días medidos.",
+   "metodo": "GET",
+   "ruta": "/api/career/{resource}/count",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "portal-sites",
+       "portal-visitors",
+       "portal-visits",
+       "portal-events",
+       "portal-daily"
+      ]
+     },
+     "since": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "until": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "site_id": {
+      "type": "string"
+     },
+     "filters": {
+      "type": "string",
+      "description": "Texto JSON {campo: valor o [valores]}."
+     }
+    },
+    "required": [
+     "resource"
+    ]
+   },
+   "consulta": [
+    "since",
+    "until",
+    "site_id",
+    "filters"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_analitica_ver",
+   "descripcion": "Lee un sitio, visitante, visita, evento o día medido por id.",
+   "metodo": "GET",
+   "ruta": "/api/career/{resource}/{id}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "resource": {
+      "type": "string",
+      "enum": [
+       "portal-sites",
+       "portal-visitors",
+       "portal-visits",
+       "portal-events",
+       "portal-daily"
+      ]
+     },
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "resource",
+     "id"
+    ]
+   },
+   "consulta": [],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_metricas",
+   "descripcion": "Métricas del portafolio público según la vista pedida.",
+   "metodo": "GET",
+   "ruta": "/api/career/portal-metrics/{view}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "view": {
+      "type": "string",
+      "enum": [
+       "overview",
+       "kpis",
+       "trend",
+       "breakdown",
+       "channels",
+       "sources",
+       "campaigns",
+       "geo",
+       "devices",
+       "pages",
+       "paths",
+       "retention",
+       "realtime",
+       "goals",
+       "dictionary"
+      ]
+     },
+     "site_id": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "until": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "days": {
+      "type": "integer",
+      "description": "Días de la ventana (30 por omisión)."
+     },
+     "filters": {
+      "type": "string",
+      "description": "Texto JSON, p. ej. {\"channel\":\"Organic Social\"}. Claves: vista dictionary."
+     },
+     "exclude_bots": {
+      "type": "boolean"
+     },
+     "exclude_owner": {
+      "type": "boolean"
+     },
+     "compare": {
+      "type": "string",
+      "enum": [
+       "none",
+       "previous",
+       "year",
+       "weekday"
+      ]
+     },
+     "granularity": {
+      "type": "string",
+      "enum": [
+       "day",
+       "week",
+       "month"
+      ]
+     },
+     "dimension": {
+      "type": "string",
+      "description": "Para breakdown: channel, source, country, device_type, browser, os, utm_campaign, entry_page…"
+     },
+     "level": {
+      "type": "string",
+      "description": "Para geo."
+     },
+     "by": {
+      "type": "string",
+      "description": "Para devices."
+     },
+     "weeks": {
+      "type": "integer",
+      "description": "Para retention."
+     },
+     "minutes": {
+      "type": "integer",
+      "description": "Para realtime."
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "view"
+    ]
+   },
+   "consulta": [
+    "site_id",
+    "since",
+    "until",
+    "days",
+    "filters",
+    "exclude_bots",
+    "exclude_owner",
+    "compare",
+    "granularity",
+    "dimension",
+    "level",
+    "by",
+    "weeks",
+    "minutes",
+    "limit"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_embudo",
+   "descripcion": "Resultado de un embudo (id de portal-funnels) en un periodo.",
+   "metodo": "GET",
+   "ruta": "/api/career/portal-metrics/funnel/{funnel_id}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "funnel_id": {
+      "type": "string"
+     },
+     "site_id": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "until": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "days": {
+      "type": "integer",
+      "description": "Días de la ventana (30 por omisión)."
+     },
+     "filters": {
+      "type": "string",
+      "description": "Texto JSON, p. ej. {\"channel\":\"Organic Social\"}. Claves: vista dictionary."
+     },
+     "exclude_bots": {
+      "type": "boolean"
+     },
+     "exclude_owner": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "funnel_id"
+    ]
+   },
+   "consulta": [
+    "site_id",
+    "since",
+    "until",
+    "days",
+    "filters",
+    "exclude_bots",
+    "exclude_owner"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_recalcular_metricas",
+   "descripcion": "Recalcula las métricas derivadas de un periodo desde los eventos.",
+   "metodo": "POST",
+   "ruta": "/api/career/portal-metrics/rebuild",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "site_id": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "until": {
+      "type": "string",
+      "description": "AAAA-MM-DD"
+     },
+     "days": {
+      "type": "integer",
+      "description": "Días de la ventana (30 por omisión)."
+     },
+     "include_visits": {
+      "type": "boolean"
+     }
+    },
+    "required": []
+   },
+   "consulta": [
+    "site_id",
+    "since",
+    "until",
+    "days",
+    "include_visits"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_resumen",
+   "descripcion": "Resumen de la búsqueda de empleo: panorama (search-overview) o por semana (weekly).",
+   "metodo": "GET",
+   "ruta": "/api/career/metrics/{view}",
+   "parametros": {
+    "type": "object",
+    "properties": {
+     "view": {
+      "type": "string",
+      "enum": [
+       "search-overview",
+       "weekly"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Semanas en weekly."
+     }
+    },
+    "required": [
+     "view"
+    ]
+   },
+   "consulta": [
+    "limit"
+   ],
+   "cabeceras": {},
+   "aprobacion": false
+  },
+  {
+   "nombre": "career_repos_github",
+   "descripcion": "Repositorios públicos del GitHub configurado en portal-contact.",
+   "metodo": "GET",
+   "ruta": "/api/career/github/repos",
+   "parametros": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "consulta": [],
+   "cabeceras": {},
+   "aprobacion": false
+  }
+ ]
+}

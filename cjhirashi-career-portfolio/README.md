@@ -62,6 +62,10 @@ npx vitest run               # pruebas (cobertura mínima 80 %)
 npm run type-check && npm run lint
 ```
 
+## Manifiesto para agentes
+
+`public/.well-known/agentes.json` se sirve en la raíz del dominio. Es generado: no se edita a mano (`cjhirashi-career-api/scripts/generate_agent_manifest.py`).
+
 ## Despliegue
 
 Desde la raíz del repo: `docker compose up -d --build portfolio` (Node 20, `serve -s dist -l 8000`; host 8003). Comprobación: `GET http://localhost:8003/`.

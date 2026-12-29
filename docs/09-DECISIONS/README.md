@@ -133,6 +133,7 @@ Copiar el siguiente contenido como `ADR-XXX-título-descriptivo.md` dentro de es
 | 034 | [Se retira el descubrimiento de vacantes](./034-retiro-del-descubrimiento-de-vacantes.md) | ✅ Aceptado |
 | 035 | [API keys de larga vida para agentes externos](./035-api-keys-agentes-externos.md) | ✅ Aceptado (consecuencia de auditoría revisada por 036) |
 | 036 | [Trazabilidad por agente de las escrituras hechas con API key](./036-trazabilidad-escrituras-por-agente.md) | ✅ Aceptado |
+| 037 | [Agentes por manifiesto con control total](./037-agentes-por-manifiesto-control-total.md) | ✅ Aceptado |
 
 **Revisiones cruzadas vigentes**: ADR-009 deprecado por ADR-012; ADR-014 revisado parcialmente por ADR-023 (MCP retirado) y por ADR-029 (harness fuera de la API); ADR-008 y ADR-025 revisados parcialmente por ADR-029; ADR-026 parcialmente superado por ADR-027 para los agentes L2.
 

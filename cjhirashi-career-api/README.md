@@ -1,6 +1,6 @@
 # API REST — cjhirashi-career
 
-API central del ecosistema cjhirashi-career. Orquesta autenticación JWT, CRUD de carrera profesional (≈48 recursos bajo `/career`), Agent Bedrock (harness local), PDF, archivos (MinIO), analítica del portafolio, integraciones (GitHub) y endpoints públicos para el Portal. 377 operaciones HTTP, 60 modelos y 58 migraciones Alembic. El harness de agentes y Qdrant se retirarán de la API con la spec 009 (ADR-029; en curso, aún no aplicado).
+API central del ecosistema cjhirashi-career. Orquesta autenticación JWT, CRUD de carrera profesional (≈48 recursos bajo `/career`), Agent Bedrock (harness local), PDF, archivos (MinIO), analítica del portafolio, integraciones (GitHub) y endpoints públicos para el Portal. 294 operaciones HTTP, 60 modelos y 58 migraciones Alembic. El harness de agentes y Qdrant se retirarán de la API con la spec 009 (ADR-029; en curso, aún no aplicado).
 
 **URL base (Docker interno):** `http://cjhirashi-career-api:8000`  
 **URL base (local):** `http://localhost:8000`  
@@ -111,6 +111,20 @@ DELETE /career/{resource}/{id}      → eliminar
 Los IDs usan prefijos por tabla (`ach-17`, `vac-5`, `usr-1`). Todos los endpoints requieren JWT y filtran por `user_id` del token.
 
 Detalle: [docs/sections/infrastructure/README.md](docs/sections/infrastructure/README.md)
+
+## Agentes por manifiesto
+
+Los agentes conectados por dominio (Elbora) descubren sus herramientas en `https://cjhirashi.com/.well-known/agentes.json` y usan su API key. Cubren todo `/career/*` y la subida de archivos (spec 014, ADR-037).
+
+| Ruta | Uso |
+|---|---|
+| `GET /career/agent/identity` | Comprueba la credencial |
+| `GET /career/agent/fields` · `/records` · `/record` | Campos, listado paginado por tamaño (`next_skip`) y registro con textos largos por tramos |
+| `POST` · `PUT` · `DELETE /career/agent/write` | Alta, edición y baja de cualquier recurso (campos en `data`) |
+| `PATCH /career/agent/text` | Cambia un fragmento (`find`/`replace`) o añade (`append`) |
+| `POST /career/agent/files` | Sube un archivo enviado como JSON |
+
+Tras añadir o quitar rutas o recursos: `python scripts/generate_agent_manifest.py` (la prueba `test_career_agent.py` falla si el manifiesto no coincide).
 
 ---
 

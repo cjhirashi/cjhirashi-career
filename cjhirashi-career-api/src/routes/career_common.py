@@ -11,6 +11,7 @@ query string.
 # ============================================================================
 # Imports
 # ============================================================================
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Type, Callable, Any
 import json
 
@@ -33,6 +34,87 @@ from repositories.career_repository import CareerRepository
 # operate any of the ~30 career-domain resources generically, the same way
 # CareerResourceView.tsx's CAREER_RESOURCES does on the frontend.
 RESOURCE_REGISTRY: Dict[str, Type[Base]] = {}
+
+@dataclass(frozen=True)
+class ResourceSpec:
+    """Todo lo que hace falta para operar un recurso fuera de su propio router."""
+
+    repository: CareerRepository
+    create_schema: Optional[Type[BaseModel]]
+    update_schema: Type[BaseModel]
+    response_schema: Type[BaseModel]
+    entity_name: str
+    after_write: Optional[Callable[[Any], None]] = None
+
+
+RESOURCE_SPECS: Dict[str, ResourceSpec] = {}
+
+
+def _duplicate(spec: ResourceSpec) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=f"{spec.entity_name} already exists (duplicate unique value)",
+    )
+
+
+def _not_found(spec: ResourceSpec) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"{spec.entity_name} not found")
+
+
+async def create_record(spec: ResourceSpec, db: AsyncSession, user_id: str, data: dict):
+    try:
+        obj = await spec.repository.create_for_user(db, user_id, data)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except IntegrityError as exc:
+        await db.rollback()
+        raise _duplicate(spec) from exc
+    if spec.after_write:
+        spec.after_write(obj)
+    return obj
+
+
+async def update_record(spec: ResourceSpec, db: AsyncSession, user_id: str, item_id: str, data: dict):
+    try:
+        obj = await spec.repository.update_for_user(db, user_id, item_id, data)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except IntegrityError as exc:
+        await db.rollback()
+        raise _duplicate(spec) from exc
+    if obj is None:
+        raise _not_found(spec)
+    if spec.after_write:
+        spec.after_write(obj)
+    return obj
+
+
+async def delete_record(spec: ResourceSpec, db: AsyncSession, user_id: str, item_id: str) -> None:
+    obj = await spec.repository.get_for_user(db, user_id, item_id)
+    parent_id = getattr(obj, "parent_id", None) if obj is not None else None
+    if not await spec.repository.delete_for_user(db, user_id, item_id):
+        raise _not_found(spec)
+    if spec.after_write:
+        spec.after_write(type("Deleted", (), {"id": item_id, "parent_id": parent_id})())
+
+
+def parse_filters(raw: Optional[str]) -> Optional[dict]:
+    if not raw or not raw.strip():
+        return None
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="filters must be a JSON object",
+        ) from exc
+    if not isinstance(parsed, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="filters must be a JSON object",
+        )
+    return parsed
+
 
 def register_resource(resource_key: str, model: Type[Base]) -> None:
     """Register a career resource in `RESOURCE_REGISTRY`.
@@ -66,6 +148,10 @@ def build_crud_router(
     resource_key = prefix.lstrip("/")
     repository: CareerRepository = CareerRepository(model, resource_key=resource_key)
     register_resource(resource_key, model)
+    spec = ResourceSpec(
+        repository, create_schema, update_schema, response_schema, entity_name, after_write
+    )
+    RESOURCE_SPECS[resource_key] = spec
 
     class CountResponse(BaseModel):
         count: int
@@ -73,23 +159,6 @@ def build_crud_router(
     class DistinctValuesResponse(BaseModel):
         field: str
         values: List[str]
-
-    def _parse_filters(raw: Optional[str]) -> Optional[dict]:
-        if not raw or not raw.strip():
-            return None
-        try:
-            parsed = json.loads(raw)
-        except json.JSONDecodeError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="filters must be a JSON object",
-            ) from exc
-        if not isinstance(parsed, dict):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="filters must be a JSON object",
-            )
-        return parsed
 
     # ============================================================================
     # Endpoints CRUD estándar (list / count / get / create / update / delete)
@@ -114,7 +183,7 @@ def build_crud_router(
             sort_by=sort_by,
             sort_dir=sort_dir,
             search=search,
-            filters=_parse_filters(filters),
+            filters=parse_filters(filters),
         )
 
     # Declared before "/{item_id}" - a path-param route would otherwise catch
@@ -127,7 +196,7 @@ def build_crud_router(
         db: AsyncSession = Depends(get_db),
     ):
         count = await repository.count_for_user(
-            db, current_user.id, search=search, filters=_parse_filters(filters)
+            db, current_user.id, search=search, filters=parse_filters(filters)
         )
         return CountResponse(count=count)
 
@@ -177,19 +246,7 @@ def build_crud_router(
             current_user: User = Depends(get_current_user),
             db: AsyncSession = Depends(get_db),
         ):
-            try:
-                obj = await repository.create_for_user(db, current_user.id, payload.model_dump())
-            except ValueError as exc:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-            except IntegrityError as exc:
-                await db.rollback()
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=f"{entity_name} already exists (duplicate unique value)",
-                ) from exc
-            if after_write:
-                after_write(obj)
-            return obj
+            return await create_record(spec, db, current_user.id, payload.model_dump())
 
     @router.put(
         "/{item_id}", response_model=response_schema, summary=f"Update a {entity_name}"
@@ -201,23 +258,7 @@ def build_crud_router(
         db: AsyncSession = Depends(get_db),
     ):
         data = payload.model_dump(exclude_unset=True)
-        try:
-            obj = await repository.update_for_user(db, current_user.id, item_id, data)
-        except ValueError as exc:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-        except IntegrityError as exc:
-            await db.rollback()
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"{entity_name} already exists (duplicate unique value)",
-            ) from exc
-        if obj is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail=f"{entity_name} not found"
-            )
-        if after_write:
-            after_write(obj)
-        return obj
+        return await update_record(spec, db, current_user.id, item_id, data)
 
     @router.delete(
         "/{item_id}",
@@ -229,14 +270,6 @@ def build_crud_router(
         current_user: User = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
     ):
-        obj = await repository.get_for_user(db, current_user.id, item_id)
-        parent_id = getattr(obj, "parent_id", None) if obj is not None else None
-        deleted = await repository.delete_for_user(db, current_user.id, item_id)
-        if not deleted:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail=f"{entity_name} not found"
-            )
-        if after_write:
-            after_write(type("Deleted", (), {"id": item_id, "parent_id": parent_id})())
+        await delete_record(spec, db, current_user.id, item_id)
 
     return router

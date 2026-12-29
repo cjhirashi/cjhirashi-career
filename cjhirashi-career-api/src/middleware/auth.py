@@ -56,6 +56,7 @@ async def _user_from_agent_key(request: Request, raw: str, db: AsyncSession) -> 
         )
     _enforce_agent_scope(request)
     key, owner = found
+    request.state.agent_label = key.agent_id or key.label
     start_agent_write_audit(
         db,
         owner_id=owner.id,

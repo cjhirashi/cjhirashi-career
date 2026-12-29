@@ -106,35 +106,37 @@ def _infer_file_type(content_type: str) -> FileType:
 
 
 # ============================================================================
-# Endpoints: subida y listado de archivos
+# Subida (compartida con /career/agent/files)
 # ============================================================================
-@router.post("", response_model=FileUploadResponse, status_code=status.HTTP_201_CREATED)
-async def upload_file(
-    file: UploadFile = File(...),
-    description: str = Form(None),
-    category: str = Form(None),
-    is_public: bool = Form(True),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    contents = await file.read()
+async def store_upload(
+    db: AsyncSession,
+    current_user: User,
+    contents: bytes,
+    *,
+    filename: str,
+    content_type: Optional[str],
+    description: Optional[str],
+    category: Optional[str],
+    is_public: bool,
+) -> FileUpload:
+    """Valida tamaño, optimiza imágenes, guarda en el bucket y registra la fila."""
     if len(contents) > settings.MAX_UPLOAD_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=f"El archivo supera el límite de {settings.MAX_UPLOAD_SIZE // (1024 * 1024)} MB",
         )
 
-    content_type = file.content_type or "application/octet-stream"
-    stored_filename_for_key = file.filename
+    content_type = content_type or "application/octet-stream"
+    stored_filename_for_key = filename
 
     if content_type.startswith("image/"):
         try:
-            contents, content_type, stored_filename_for_key = _optimize_image(contents, file.filename)
+            contents, content_type, stored_filename_for_key = _optimize_image(contents, filename)
         except (UnidentifiedImageError, OSError) as exc:
             # Pillow can't decode some things sent as "image/*" (SVG is the
             # common case) - store the original bytes rather than fail the
             # upload over a format we're not able to optimize.
-            logger.warning("Could not optimize '%s' as an image (%s), storing it unmodified", file.filename, exc)
+            logger.warning("Could not optimize '%s' as an image (%s), storing it unmodified", filename, exc)
 
     stored_filename = storage_service.upload_file(
         data=io.BytesIO(contents),
@@ -151,7 +153,7 @@ async def upload_file(
 
     row = FileUpload(
         user_id=current_user.id,
-        original_filename=file.filename,
+        original_filename=filename,
         stored_filename=stored_filename,
         file_path=stored_filename,
         file_type=_infer_file_type(content_type),
@@ -167,6 +169,30 @@ async def upload_file(
     await db.refresh(row)
     await db.commit()
     return row
+
+
+# ============================================================================
+# Endpoints: subida y listado de archivos
+# ============================================================================
+@router.post("", response_model=FileUploadResponse, status_code=status.HTTP_201_CREATED)
+async def upload_file(
+    file: UploadFile = File(...),
+    description: str = Form(None),
+    category: str = Form(None),
+    is_public: bool = Form(True),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await store_upload(
+        db,
+        current_user,
+        await file.read(),
+        filename=file.filename,
+        content_type=file.content_type,
+        description=description,
+        category=category,
+        is_public=is_public,
+    )
 
 
 @router.get("", response_model=List[FileUploadResponse])
