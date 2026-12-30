@@ -2,7 +2,7 @@
 SearchPlan Model - Weekly/periodic job-search plans and targets.
 Career domain (v2) - Búsqueda.
 """
-from sqlalchemy import Column, Integer, String, Text, Date, DateTime, ForeignKey, CheckConstraint
+from sqlalchemy import Boolean, Column, Integer, String, Text, Date, DateTime, ForeignKey, CheckConstraint, Index, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from database import Base
@@ -18,6 +18,12 @@ class SearchPlan(Base):
     __table_args__ = (
         CheckConstraint(
             "plan_status IN ('not_started', 'in_progress', 'paused', 'completed', 'cancelled')"
+        ),
+        # Un solo plan activo por usuario (spec 015, RF-001).
+        Index(
+            "uq_search_plans_one_active", "user_id", unique=True,
+            postgresql_where=text("plan_status = 'in_progress'"),
+            sqlite_where=text("plan_status = 'in_progress'"),
         ),
     )
 
@@ -40,6 +46,13 @@ class SearchPlan(Base):
 
     notes = Column(Text, nullable=True)
 
+    # --- Plan con avance calculado (spec 015) ---
+    name = Column(String(255), nullable=True)
+    weekly_capacity_hours = Column(Integer, nullable=True)
+    min_fit = Column(Integer, nullable=False, default=60, server_default="60")
+    require_contact = Column(Boolean, nullable=False, default=True, server_default="true")
+    strategy = Column(Text, nullable=True)
+    replaces_plan_id = Column(String(20), ForeignKey("search_plans.id", ondelete="SET NULL"), nullable=True)
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

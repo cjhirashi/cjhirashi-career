@@ -22,7 +22,9 @@ from middleware.auth import get_current_user
 from models.user import User
 from routes.files import store_upload
 # Estos imports registran cada recurso en RESOURCE_SPECS.
-from routes import admin_contact_messages, career_digital, career_identity, career_search, portal_analytics  # noqa: F401
+from routes import (  # noqa: F401
+    admin_contact_messages, career_digital, career_identity, career_plan, career_search, portal_analytics,
+)
 from routes.career_common import (
     RESOURCE_SPECS,
     ResourceSpec,
@@ -48,6 +50,12 @@ RESOURCES = (
     "search-plans",
     "search-platforms",
     "market-segments",
+    "plan-goals",
+    "plan-blocks",
+    "plan-block-logs",
+    "plan-companies",
+    "plan-weeks",
+    "follow-ups",
     "work-history",
     "achievements",
     "competencies",

@@ -93,6 +93,9 @@ class Vacancy(Base):
         String(20), ForeignKey("networking_contacts.id", ondelete="SET NULL"), nullable=True
     )
 
+    # Por qué se descartó una vacante revisada (spec 015).
+    discard_reason = Column(Text, nullable=True)
+
     # Textos descriptivos de la vacante (spec 008): sin default, NULL = sin dato.
     company_overview = Column(Text, nullable=True)
     candidate_profile = Column(Text, nullable=True)

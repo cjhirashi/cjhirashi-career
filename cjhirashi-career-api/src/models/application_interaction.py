@@ -30,6 +30,9 @@ class ApplicationInteraction(Base):
 
     notes = Column(Text, nullable=True)
 
+    direction = Column(String(3), nullable=True)
+    kind = Column(String(20), nullable=True, index=True)
+
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

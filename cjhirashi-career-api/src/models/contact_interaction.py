@@ -32,6 +32,13 @@ class ContactInteraction(Base):
 
     notes = Column(Text, nullable=True)
 
+    # --- Mensajes con estado (spec 015): solo cuenta lo enviado ---
+    direction = Column(String(3), nullable=True)
+    state = Column(String(20), nullable=True, index=True)
+    kind = Column(String(20), nullable=True)
+    sent_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    application_id = Column(String(20), ForeignKey("applications.id", ondelete="SET NULL"), nullable=True)
+
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

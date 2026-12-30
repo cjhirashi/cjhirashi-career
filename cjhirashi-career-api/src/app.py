@@ -20,7 +20,7 @@ import sys
 from config import settings
 from database import init_db, close_db
 from routes import auth_enhanced
-from routes import career_identity, career_search, career_digital, career_metrics
+from routes import career_identity, career_plan, career_search, career_digital, career_metrics
 from routes import career_agent
 from routes import bedrock_tasks
 from routes import admin_contact_messages
@@ -267,6 +267,7 @@ async def root():
 app.include_router(auth_enhanced.router)
 app.include_router(career_identity.router)
 app.include_router(career_search.router)
+app.include_router(career_plan.router)
 app.include_router(career_digital.router)
 app.include_router(career_metrics.router)
 app.include_router(career_agent.router)

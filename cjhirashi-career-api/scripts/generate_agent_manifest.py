@@ -39,14 +39,23 @@ Publicar (lo público cambia al instante, hazlo solo cuando lo pidan):
 - En inicio: competencies `featured_on_home`, achievements `home`; en el portafolio: achievements `visible_on_portal`.
 - Imágenes: sube con `career_subir_archivo` y pon el `download_url` en `image_url`, `photo_url` o `hero_photo_url`.
 
+Plan de búsqueda (el avance se calcula; nunca lo escribas ni pongas cifras a mano):
+- Las cifras de la semana o del plan salen de `career_plan_semana` y `career_plan_resumen` (plan_id o "active"); cada meta trae meta, real e ids.
+- Registra toda vacante revisada, también la descartada (evaluation do_not_apply + discard_reason).
+- Postular = crear en applications (channel: cold, relational, recruiter, inbound); la etapa se cambia ahí (`stage`) y la vacante la refleja. Con compatibilidad baja o sin contacto se guarda con `warnings`: díselo a la persona.
+- Mensajes a contactos (contact-interactions): se crean `state` draft; approved cuando la persona apruebe; sent solo cuando de verdad se envió. La respuesta recibida es otro registro con direction in. Comentarios en redes: kind comment (no cuentan).
+- Respuestas a una postulación (application-interactions): kind submission, auto_ack (acuse automático, no cuenta como respuesta), human_reply o rejection.
+- plan-goals: plan_id*, metric* (vacancies_reviewed, applications, contacts_identified, messages_sent, new_conversations, recruiters_approached, companies_researched, interviews, hours), target*, scope (week, period), from_week (lunes); para cambiar una meta crea otra con from_week.
+- plan-blocks: plan_id*, weekday* (0 lunes), start_time*, end_time*, activity*. plan-block-logs («Hecho»): block_id*, date, minutes. plan-companies: plan_id*, target_company_id*. plan-weeks: plan_id*, week_start*, review, adjustments. follow-ups: due_on*, action*, application_id o contact_id, done_at.
+
 Campos principales (* obligatorio al crear):
-- vacancies: company*, exact_role*, vacancy_url, source, posted_date, location, work_modality, seniority_level, salary_min, salary_max, required_skills[], fit_percentage, evaluation (apply, do_not_apply, pending_review), process_stage (not_applied, applied, screening, hr_interview, technical_interview, technical_test, final_interview, offer, hiring_process, hired, rejected, withdrawn, no_response), priority, offer_summary, analysis_notes, target_company_id, search_platform_id, cv_version_id, contact_id.
-- applications: vacancy_id*, applied_at, current_status, final_result, cv_version_id, cover_letter_version_id, recruiter_contact_id. application-interactions: application_id*, interaction_at, channel, content_sent, response_received, status.
-- interviews: application_id*, interview_type, scheduled_at, interviewers, questions_asked, answers_given, feedback_received, overall_impression, interview_result.
+- vacancies: company*, exact_role*, vacancy_url, source, posted_date, location, work_modality, seniority_level, salary_min, salary_max, required_skills[], fit_percentage, evaluation (apply, do_not_apply, pending_review), process_stage (not_applied, applied, screening, hr_interview, technical_interview, technical_test, final_interview, offer, hiring_process, hired, rejected, withdrawn, no_response), priority, offer_summary, analysis_notes, found_date, discard_reason, target_company_id, search_platform_id, cv_version_id, contact_id.
+- applications: vacancy_id*, applied_at, stage, channel, market_segment_id, current_status, final_result, cv_version_id, cover_letter_version_id, recruiter_contact_id. application-interactions: application_id*, interaction_at, channel, content_sent, response_received, status, direction, kind.
+- interviews: application_id*, interview_type, scheduled_at, interviewers, questions_asked, answers_given, feedback_received, overall_impression, interview_result, state (scheduled, done, cancelled, rescheduled).
 - cv-versions y cover-letter-versions (solo registro, sin el texto): title*, target_role_id, status.
 - target-companies: company_name*, tier, priority, status, industry_sector, tech_stack[], company_website, notes. target-roles: role_name*, priority_order, salary_min, salary_max, key_requirements, is_active.
-- networking-contacts: name*, role_title, company_or_specialty, linkedin_url, email, contact_status, notes. contact-interactions: contact_id*, interaction_at, channel, content_sent, response_received. networking-activities: activity_type*, category, concrete_action, times_completed.
-- search-plans: period_start, period_end, plan_status, completion_percentage. search-platforms: name*, profile_url, username, profile_headline, is_active. market-segments: market_type, channel_name, strategy_text, priority.
+- networking-contacts: name*, role_title, company_or_specialty, linkedin_url, email, role_category, contact_status, target_company_id, identified_on, notes. contact-interactions: contact_id*, state, direction, kind, sent_at, application_id, interaction_at, channel, content_sent. networking-activities: activity_type*, category, concrete_action, times_completed.
+- search-plans: name, period_start, period_end, plan_status, min_fit, weekly_capacity_hours, strategy, replaces_plan_id (un solo plan in_progress; completion_percentage se calcula). search-platforms: name*, profile_url, username, profile_headline, is_active. market-segments: market_type, channel_name, strategy_text, priority.
 - work-history: company*, role_title*, start_date, end_date, description, narrative, achievement_ids[], learnings.
 - achievements: title*, work_history_id, challenge, solution, context{}, impact_metrics{}, executive_storytelling, demonstrated_competency_ids[].
 - competencies: name*, type* (technical, transferable, business), category, level, years_of_experience. certifications: name*, institution, year, status, description, document_url.
@@ -180,6 +189,17 @@ def build() -> dict:
               "GET", "metrics/{view}",
               {"view": _choice(("search-overview", "weekly")), "limit": _integer("Semanas en weekly.")},
               ["view"], ["limit"]),
+        _tool("plan_semana", "Avance de una semana del plan de búsqueda: meta, real e ids, agenda, horas, seguimientos, borradores y avisos.",
+              "GET", "search-plans/{plan_id}/week",
+              {"plan_id": _text('Id del plan o "active".'), "start": _text("AAAA-MM-DD de cualquier día de la semana; hoy si se omite.")},
+              ["plan_id"], ["start"]),
+        _tool("plan_resumen", "Plan de búsqueda completo: cumplimiento, semana contra semana, totales y conversión por canal.",
+              "GET", "search-plans/{plan_id}/summary", {"plan_id": _text('Id del plan o "active".')}, ["plan_id"]),
+        _tool("plan_cerrar_semana", "Cierra una semana con su revisión y guarda la foto de las cifras. No se reabre.",
+              "POST", "search-plans/{plan_id}/weeks/{start}/close",
+              {"plan_id": _text('Id del plan o "active".'), "start": _text("Lunes AAAA-MM-DD."),
+               "review": _text("Qué pasó."), "adjustments": _text("Qué se cambia.")},
+              ["plan_id", "start"]),
         _tool("repos_github", "Repositorios públicos del GitHub configurado en portal-contact.", "GET", "github/repos"),
     ]
     return {

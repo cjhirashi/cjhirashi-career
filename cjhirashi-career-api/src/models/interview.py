@@ -45,6 +45,8 @@ class Interview(Base):
 
     notes = Column(Text, nullable=True)
 
+    state = Column(String(20), nullable=True)
+
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

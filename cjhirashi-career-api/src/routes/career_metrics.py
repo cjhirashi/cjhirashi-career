@@ -17,6 +17,7 @@ from sqlalchemy import case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
+from services import plan_progress
 from middleware.auth import get_current_user
 from models.application import Application
 from models.application_interaction import ApplicationInteraction
@@ -225,12 +226,16 @@ async def get_search_overview(
             .limit(1)
         )
     ).scalar_one_or_none()
+    plan_value = 0
+    if active_plan_row:
+        calculated = await plan_progress.plan_completion(db, user_id, active_plan_row)
+        plan_value = calculated if calculated is not None else active_plan_row.completion_percentage or 0
     active_search_plan = (
         SearchPlanMetric(
             period_start=active_plan_row.period_start,
             period_end=active_plan_row.period_end,
             plan_status=active_plan_row.plan_status,
-            completion_percentage=active_plan_row.completion_percentage or 0,
+            completion_percentage=plan_value,
             target_cvs_sent=active_plan_row.target_cvs_sent or 0,
             target_interviews=active_plan_row.target_interviews or 0,
             target_offers=active_plan_row.target_offers or 0,

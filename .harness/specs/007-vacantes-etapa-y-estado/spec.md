@@ -349,3 +349,8 @@ error `#b91c1c` 5.54 / 5.23. (`#b45309` NO basta: 4.52 / 4.26.)
 **Veredicto global: NO APTO para cerrar (condicionado).** Un bloqueante (B-1, RF-018,
 medido). Todo lo demás cumple o es recomendación. Al corregir B-1, volver a ejecutar la
 medición y adjuntar la salida nueva. Tareas: ninguna marcada `[x]`.
+
+## Cambio posterior (spec 015, 2026-12-30)
+
+Una vacante solo sale de `not_applied` si tiene postulación: crearla o moverla sin ella responde 422
+(spec 015, RF-007). El catálogo de etapas y el estado calculado no cambian.

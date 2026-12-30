@@ -56,7 +56,8 @@ flowchart TB
 | Módulo | Contenido |
 |--------|-----------|
 | `market_segment.py` | Canales mercado visible/oculto |
-| `search_plan.py` | Planes semanales de búsqueda |
+| `search_plan.py` | Planes de búsqueda (uno activo por usuario) |
+| `search_plan_parts.py` | Metas, agenda, horas, empresas del plan, semanas y seguimientos (spec 015) |
 | `networking_contact.py` | Red profesional |
 | `contact_interaction.py` | Log de comunicación con un contacto |
 | `networking_activity.py` | Actividades give/share/talk |

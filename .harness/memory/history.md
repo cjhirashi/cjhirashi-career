@@ -424,3 +424,11 @@ subtipo: history
 - **Hallazgos:** un post solo aparece en el blog con `platform=portfolio_web`; hay fichas de 133 000 caracteres, por eso la lectura por tramos y la edición parcial.
 - **Modelos:** claude-sonnet-5-6.
 - **Docs actualizadas:** ADR-037, docs/05, READMEs de api y portfolio, AGENTS.md (conteos).
+
+## [2026-12-30] Spec 015 — plan de búsqueda con avance calculado (fases 1 y 2, sin desplegar)
+
+- **Qué:** tablas `plan_*` y `follow_ups`, columnas nuevas, migración `a1c5e7f9b2d4` (aditiva), cálculo semanal, API, 3 herramientas de agente (20), guion `reconcile_search_plan.py`.
+- **Ensayo (copia desechable):** 53 tablas con huella idéntica salvo `plan_status` de `spl-4`; migración repetible, también tras `init_db`.
+- **Falta:** pantallas (fase 3); en producción, respaldo, migración, guion con `--apply`, despliegue y «Actualizar» la integración en Elbora (fase 4).
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** ADR-038, READMEs de `src` y `models`.

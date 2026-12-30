@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from database import Base
+from services.search_rules import rules_for
 from services.vacancy_stage import prepare_vacancy_write, stages_for_statuses
 
 # ============================================================================
@@ -169,7 +170,9 @@ class CareerRepository(Generic[ModelType]):
 
         stmt = stmt.offset(skip).limit(limit)
         result = await db.execute(stmt)
-        return result.scalars().all()
+        rows = result.scalars().all()
+        await rules_for(self.resource_key).decorate(db, user_id, rows)
+        return rows
 
     async def count_for_user(
         self,
@@ -228,7 +231,10 @@ class CareerRepository(Generic[ModelType]):
             self.model.id == item_id, self.model.user_id == user_id
         )
         result = await db.execute(stmt)
-        return result.scalar_one_or_none()
+        obj = result.scalar_one_or_none()
+        if obj is not None:
+            await rules_for(self.resource_key).decorate(db, user_id, [obj])
+        return obj
 
     # ------------------------------------------------------------------------
     # Mutaciones — creación, actualización y eliminación
@@ -256,6 +262,8 @@ class CareerRepository(Generic[ModelType]):
             # Mismas reglas para REST (spec 007): valida la etapa,
             # descarta campos de sólo lectura y fija process_stage_updated_at.
             data = prepare_vacancy_write(data)
+        rules = rules_for(self.resource_key)
+        data = await rules.validate(db, user_id, data, None)
         if self.resource_key == "agent-tasks":
             await self._validate_task_parent(db, user_id, data.get("parent_id"))
         if self.resource_key == "projects" and "competency_ids" in data:
@@ -266,6 +274,7 @@ class CareerRepository(Generic[ModelType]):
         db.add(obj)
         await db.flush()
         await self._apply_virtual_fields(db, user_id, obj, virtual)
+        await rules.after_write(db, user_id, obj, {})
         await db.commit()
         loaded = await self._reload_after_write(db, user_id, obj.id, virtual)
         return loaded or obj
@@ -282,6 +291,9 @@ class CareerRepository(Generic[ModelType]):
         virtual = self._pop_virtual_fields(data)
         if self.resource_key == "vacancies":
             data = prepare_vacancy_write(data, current_stage=obj.process_stage)
+        rules = rules_for(self.resource_key)
+        data = await rules.validate(db, user_id, data, obj)
+        before = {key: getattr(obj, key, None) for key in data}
         if self.resource_key == "agent-tasks" and "parent_id" in data:
             await self._validate_task_parent(db, user_id, data.get("parent_id"), item_id)
         if self.resource_key == "projects" and "competency_ids" in data:
@@ -292,6 +304,7 @@ class CareerRepository(Generic[ModelType]):
             setattr(obj, key, value)
         await db.flush()
         await self._apply_virtual_fields(db, user_id, obj, virtual)
+        await rules.after_write(db, user_id, obj, before)
         await db.commit()
         loaded = await self._reload_after_write(db, user_id, item_id, virtual)
         return loaded or obj
@@ -302,6 +315,8 @@ class CareerRepository(Generic[ModelType]):
         if obj is None:
             return False
         await db.delete(obj)
+        await db.flush()
+        await rules_for(self.resource_key).after_delete(db, user_id, obj)
         await db.commit()
         return True
 

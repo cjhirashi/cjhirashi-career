@@ -24,6 +24,7 @@ from database import Base, get_db
 from middleware.auth import get_current_user
 from models.user import User
 from repositories.career_repository import CareerRepository
+from services.search_rules import RuleViolation
 
 # ============================================================================
 # Registro de recursos (RESOURCE_REGISTRY)
@@ -64,6 +65,8 @@ def _not_found(spec: ResourceSpec) -> HTTPException:
 async def create_record(spec: ResourceSpec, db: AsyncSession, user_id: str, data: dict):
     try:
         obj = await spec.repository.create_for_user(db, user_id, data)
+    except RuleViolation as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except IntegrityError as exc:
@@ -77,6 +80,8 @@ async def create_record(spec: ResourceSpec, db: AsyncSession, user_id: str, data
 async def update_record(spec: ResourceSpec, db: AsyncSession, user_id: str, item_id: str, data: dict):
     try:
         obj = await spec.repository.update_for_user(db, user_id, item_id, data)
+    except RuleViolation as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except IntegrityError as exc:

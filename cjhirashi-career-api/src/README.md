@@ -71,4 +71,16 @@ Re-exporta `get_current_user` y construye `get_user_repository(db)` para routers
 | `middleware/` | [middleware/README.md](middleware/README.md) | JWT Bearer |
 | `utils/` | [utils/README.md](utils/README.md) | Constantes de dominio |
 
+## Plan de búsqueda (spec 015)
+
+El avance se calcula, no se guarda. `services/plan_progress.py` (cálculo), `services/search_rules.py` (reglas de escritura por recurso), `routes/career_plan.py`:
+
+| Ruta | Devuelve |
+|------|----------|
+| `GET /career/search-plans/{id\|active}/week?start=` | meta, real e ids; agenda, horas, seguimientos, borradores, avisos |
+| `GET /career/search-plans/{id\|active}/summary` | semana contra semana, totales y canales |
+| `POST /career/search-plans/{id\|active}/weeks/{lunes}/close` | cierra la semana con su foto |
+
+CRUD: `plan-goals`, `plan-blocks`, `plan-block-logs`, `plan-companies`, `plan-weeks`, `follow-ups`. Carga de un plan aprobado y conciliación: `scripts/reconcile_search_plan.py --plan <id> --data <plan.json> --replaces <id>` (simulacro; `--apply` escribe). El JSON del plan es personal y vive fuera del repositorio.
+
 Tests: [../tests/README.md](../tests/README.md) · Migraciones: [../alembic/README.md](../alembic/README.md)

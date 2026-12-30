@@ -54,6 +54,8 @@ def _reached_by(method: str, path: str, tools: dict):
         return "metricas" if parts[1] in tools["metricas"]["view"]["enum"] else None
     if parts[0] == "metrics":
         return "resumen" if parts[1] in tools["resumen"]["view"]["enum"] else None
+    if parts[0] == "search-plans" and len(parts) > 2 and parts[2] in ("week", "summary", "weeks"):
+        return {"week": "plan_semana", "summary": "plan_resumen", "weeks": "plan_cerrar_semana"}[parts[2]]
     if path == "/career/github/repos":
         return "repos_github"
     generic = path.replace(f"/career/{parts[0]}", "/career/{r}", 1)

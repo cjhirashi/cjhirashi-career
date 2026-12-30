@@ -11,6 +11,10 @@ from pydantic_core import PydanticCustomError
 from typing import Annotated, Optional, List, Dict, Any, Literal
 from datetime import date, datetime
 
+from services.search_catalog import (
+    ApplicationChannel, ApplicationMessageKind, ApplicationOrigin, Direction, InterviewState, MessageKind,
+    MessageState,
+)
 from services.vacancy_stage import ProcessStage, VacancyStatus, vacancy_status_for
 
 
@@ -76,8 +80,16 @@ class SearchPlanBase(BaseModel):
     target_interviews: Optional[int] = None
     target_offers: Optional[int] = None
     plan_status: PlanStatusLiteral = "not_started"
-    completion_percentage: Optional[int] = Field(default=0, ge=0, le=100)
+    completion_percentage: Optional[int] = Field(
+        default=0, ge=0, le=100, description="Calculado; escribirlo no tiene efecto"
+    )
     lessons_learned: Optional[str] = None
+    name: Optional[str] = Field(None, max_length=255)
+    weekly_capacity_hours: Optional[int] = Field(None, ge=0, le=168)
+    min_fit: Optional[int] = Field(None, ge=0, le=100)
+    require_contact: Optional[bool] = None
+    strategy: Optional[str] = None
+    replaces_plan_id: Optional[str] = None
 
 
 class SearchPlanCreate(SearchPlanBase):
@@ -96,6 +108,12 @@ class SearchPlanUpdate(BaseModel):
     plan_status: Optional[PlanStatusLiteral] = None
     completion_percentage: Optional[int] = Field(None, ge=0, le=100)
     lessons_learned: Optional[str] = None
+    name: Optional[str] = Field(None, max_length=255)
+    weekly_capacity_hours: Optional[int] = Field(None, ge=0, le=168)
+    min_fit: Optional[int] = Field(None, ge=0, le=100)
+    require_contact: Optional[bool] = None
+    strategy: Optional[str] = None
+    replaces_plan_id: Optional[str] = None
 
 
 class SearchPlanResponse(SearchPlanBase):
@@ -129,6 +147,8 @@ class NetworkingContactBase(BaseModel):
     contact_status: ContactStatusLiteral = "pending"
     how_originated: Optional[str] = None
     notes: Optional[str] = None
+    target_company_id: Optional[str] = None
+    identified_on: Optional[date] = Field(None, description="Hoy (CDMX) si se omite al crear")
 
 
 class NetworkingContactCreate(NetworkingContactBase):
@@ -145,9 +165,12 @@ class NetworkingContactUpdate(BaseModel):
     contact_status: Optional[ContactStatusLiteral] = None
     how_originated: Optional[str] = None
     notes: Optional[str] = None
+    target_company_id: Optional[str] = None
+    identified_on: Optional[date] = None
 
 
 class NetworkingContactResponse(NetworkingContactBase):
+    conversation_state: Optional[Literal["none", "drafted", "sent", "replied"]] = None
     id: str
     user_id: str
     created_at: datetime
@@ -322,6 +345,7 @@ class VacancyBase(BaseModel):
     candidate_profile: VacancyLongText = None
     offer_summary: VacancyLongText = None
     work_culture: VacancyLongText = None
+    discard_reason: Optional[str] = None
 
 
 class VacancyCreate(VacancyBase):
@@ -360,6 +384,7 @@ class VacancyUpdate(BaseModel):
     candidate_profile: VacancyLongText = None
     offer_summary: VacancyLongText = None
     work_culture: VacancyLongText = None
+    discard_reason: Optional[str] = None
 
     @model_validator(mode="after")
     def _process_stage_not_null(self):
@@ -470,6 +495,12 @@ class ApplicationBase(BaseModel):
     current_status: CurrentStatusLiteral = "applied"
     recruiter_contact_id: Optional[str] = None
     final_result: Optional[FinalResultLiteral] = None
+    channel: Optional[ApplicationChannel] = None
+    market_segment_id: Optional[str] = None
+    stage: Optional[ProcessStageLiteral] = None
+    fit_at_apply: Optional[int] = Field(None, ge=0, le=100)
+    contact_at_apply: Optional[str] = None
+    origin: Optional[ApplicationOrigin] = None
 
 
 class ApplicationCreate(ApplicationBase):
@@ -484,9 +515,15 @@ class ApplicationUpdate(BaseModel):
     current_status: Optional[CurrentStatusLiteral] = None
     recruiter_contact_id: Optional[str] = None
     final_result: Optional[FinalResultLiteral] = None
+    channel: Optional[ApplicationChannel] = None
+    market_segment_id: Optional[str] = None
+    stage: Optional[ProcessStageLiteral] = None
+    fit_at_apply: Optional[int] = Field(None, ge=0, le=100)
+    contact_at_apply: Optional[str] = None
 
 
 class ApplicationResponse(ApplicationBase):
+    warnings: List[str] = Field(default_factory=list, description="Avisos; no bloquean")
     id: str
     user_id: str
     created_at: datetime
@@ -507,6 +544,8 @@ class ApplicationInteractionBase(BaseModel):
     content_sent: Optional[str] = None
     response_received: Optional[str] = None
     status: Optional[str] = Field(None, max_length=50)
+    direction: Optional[Direction] = None
+    kind: Optional[ApplicationMessageKind] = None
 
 
 class ApplicationInteractionCreate(ApplicationInteractionBase):
@@ -519,6 +558,8 @@ class ApplicationInteractionUpdate(BaseModel):
     content_sent: Optional[str] = None
     response_received: Optional[str] = None
     status: Optional[str] = None
+    direction: Optional[Direction] = None
+    kind: Optional[ApplicationMessageKind] = None
 
 
 class ApplicationInteractionResponse(ApplicationInteractionBase):
@@ -549,6 +590,7 @@ class InterviewBase(BaseModel):
     feedback_received: Optional[str] = None
     overall_impression: Optional[OverallImpressionLiteral] = None
     interview_result: Optional[InterviewResultLiteral] = None
+    state: Optional[InterviewState] = None
 
 
 class InterviewCreate(InterviewBase):
@@ -564,6 +606,7 @@ class InterviewUpdate(BaseModel):
     feedback_received: Optional[str] = None
     overall_impression: Optional[OverallImpressionLiteral] = None
     interview_result: Optional[InterviewResultLiteral] = None
+    state: Optional[InterviewState] = None
 
 
 class InterviewResponse(InterviewBase):
@@ -589,6 +632,11 @@ class ContactInteractionBase(BaseModel):
     response_received: Optional[str] = None
     status: Optional[str] = Field(None, max_length=50)
     generated_opportunity: bool = False
+    direction: Optional[Direction] = None
+    state: Optional[MessageState] = Field(None, description="Solo «sent» cuenta")
+    kind: Optional[MessageKind] = None
+    sent_at: Optional[datetime] = None
+    application_id: Optional[str] = None
 
 
 class ContactInteractionCreate(ContactInteractionBase):
@@ -603,6 +651,11 @@ class ContactInteractionUpdate(BaseModel):
     response_received: Optional[str] = None
     status: Optional[str] = None
     generated_opportunity: Optional[bool] = None
+    direction: Optional[Direction] = None
+    state: Optional[MessageState] = None
+    kind: Optional[MessageKind] = None
+    sent_at: Optional[datetime] = None
+    application_id: Optional[str] = None
 
 
 class ContactInteractionResponse(ContactInteractionBase):

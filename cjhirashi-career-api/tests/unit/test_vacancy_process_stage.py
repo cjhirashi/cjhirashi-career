@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from database import Base
+from models.application import Application
 from models.vacancy import Vacancy
 from repositories.career_repository import CareerRepository
 from schemas.career_search import VacancyCreate, VacancyResponse, VacancyUpdate
@@ -291,8 +293,8 @@ def test_response_exposes_computed_vacancy_status():
 
 
 # ---------------------------------------------------------------------------
-# Bloque C — CareerRepository de `vacancies` (SQLite async con sólo la tabla
-# `vacancies`; ids explícitos porque el listener usa secuencias de Postgres)
+# Bloque C — CareerRepository de `vacancies` (SQLite async con `vacancies` y
+# `applications`; ids explícitos porque el listener usa secuencias de Postgres)
 # ---------------------------------------------------------------------------
 
 USER = "usr-1"
@@ -303,6 +305,7 @@ async def repo_env():
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as conn:
         await conn.run_sync(Vacancy.__table__.create)
+        await conn.run_sync(Application.__table__.create)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     repo = CareerRepository(Vacancy, resource_key="vacancies")
 
@@ -314,6 +317,18 @@ async def repo_env():
 async def _create(repo, session, n, **extra):
     data = {"id": f"vac-{n}", "company": f"C{n}", "exact_role": "Dev", **extra}
     return await repo.create_for_user(session, USER, data)
+
+
+async def _stored(session, n, stage):
+    """Vacante ya en una etapa (como las anteriores a la spec 015), sin pasar por las reglas."""
+    session.add(Vacancy(id=f"vac-{n}", user_id=USER, company=f"C{n}", exact_role="Dev", process_stage=stage))
+    await session.commit()
+    return f"vac-{n}"
+
+
+async def _apply(session, vacancy_id, stage="applied"):
+    session.add(Application(id=f"apl-{vacancy_id}", user_id=USER, vacancy_id=vacancy_id, stage=stage))
+    await session.commit()
 
 
 @pytest.mark.requisito("RF-003")
@@ -361,7 +376,8 @@ async def test_repo_ignores_read_only_fields_in_data(repo_env):
 @pytest.mark.requisito("RF-021")
 async def test_repo_update_moves_timestamp_only_when_stage_changes(repo_env):
     repo, session = repo_env
-    vid = (await _create(repo, session, 1, process_stage="applied")).id
+    vid = await _stored(session, 1, "applied")
+    await _apply(session, vid)
     # Fecha de partida determinista (sin depender de que avance el reloj).
     t0 = datetime(2020, 1, 1, 12, 0, 0)
     await session.execute(
@@ -384,7 +400,7 @@ async def test_repo_update_moves_timestamp_only_when_stage_changes(repo_env):
 async def seeded(repo_env):
     repo, session = repo_env
     for i, stage in enumerate(PROCESS_STAGES, start=1):
-        await _create(repo, session, i, process_stage=stage)
+        await _stored(session, i, stage)
     return repo, session
 
 
@@ -472,8 +488,7 @@ async def http_env(monkeypatch):
         dbapi_conn.create_function("nextval", 1, lambda _seq: next(counter))
 
     async with engine.begin() as conn:
-        await conn.run_sync(User.__table__.create)
-        await conn.run_sync(Vacancy.__table__.create)
+        await conn.run_sync(Base.metadata.create_all)
     factory = async_sessionmaker(engine, expire_on_commit=False)
 
     async def _noop(*args, **kwargs):
@@ -509,14 +524,25 @@ async def http_env(monkeypatch):
 VAC = {"company": "ACME", "exact_role": "Dev"}
 
 
+async def _vacancy_in(client, stage, **extra):
+    """Vacante en una etapa por la vía válida (spec 015): se crea, se postula y se avanza."""
+    created = await client.post("/career/vacancies", json={**VAC, **extra})
+    assert created.status_code == 201, created.text
+    url = f"/career/vacancies/{created.json()['id']}"
+    if stage != "not_applied":
+        applied = await client.post("/career/applications", json={"vacancy_id": created.json()["id"]})
+        assert applied.status_code == 201, applied.text
+        moved = await client.put(url, json={"process_stage": stage})
+        assert moved.status_code == 200, moved.text
+    return (await client.get(url)).json()
+
+
 @pytest.mark.requisito("RF-001")
 @pytest.mark.requisito("RF-004")
 @pytest.mark.parametrize("entry", CATALOG["stages"], ids=lambda e: e["value"])
 async def test_http_post_and_put_with_each_stage(http_env, entry):
     client, _, _ = http_env
-    created = await client.post("/career/vacancies", json={**VAC, "process_stage": entry["value"]})
-    assert created.status_code == 201, created.text
-    body = created.json()
+    body = await _vacancy_in(client, entry["value"])
     assert body["process_stage"] == entry["value"]
     assert body["vacancy_status"] == entry["status"]
     assert body["process_stage_updated_at"]
@@ -525,6 +551,9 @@ async def test_http_post_and_put_with_each_stage(http_env, entry):
     assert put.status_code == 200
     assert put.json()["vacancy_status"] == entry["status"]
     assert _same_instant(put.json()["process_stage_updated_at"], body["process_stage_updated_at"])  # RF-022
+    if entry["value"] == "not_applied":
+        assert (await client.post("/career/applications", json={"vacancy_id": body["id"]})).status_code == 201
+        other = "screening"
     moved = await client.put(f"/career/vacancies/{body['id']}", json={"process_stage": other})
     assert moved.json()["process_stage"] == other
 
@@ -542,7 +571,7 @@ async def test_http_invalid_or_null_stage_is_422_and_does_not_change_data(http_e
     client, _, _ = http_env
     assert (await client.post("/career/vacancies", json={**VAC, "process_stage": "foo"})).status_code == 422
     assert (await client.post("/career/vacancies", json={**VAC, "process_stage": None})).status_code == 422
-    body = (await client.post("/career/vacancies", json={**VAC, "process_stage": "applied"})).json()
+    body = await _vacancy_in(client, "applied")
     url = f"/career/vacancies/{body['id']}"
     assert (await client.put(url, json={"process_stage": "foo"})).status_code == 422
     assert (await client.put(url, json={"process_stage": None})).status_code == 422
@@ -571,7 +600,7 @@ async def test_http_list_and_count_filter_by_vacancy_status(http_env):
 
     client, _, _ = http_env
     for stage in PROCESS_STAGES:
-        assert (await client.post("/career/vacancies", json={**VAC, "process_stage": stage})).status_code == 201
+        await _vacancy_in(client, stage)
     for statuses in (["pending"], ["in_process"], ["closed"], ["pending", "closed"], ["foo"]):
         params = {"filters": _json.dumps({"vacancy_status": statuses}), "limit": 100}
         rows = (await client.get("/career/vacancies", params=params)).json()

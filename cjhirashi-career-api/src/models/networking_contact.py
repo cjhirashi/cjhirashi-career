@@ -5,7 +5,7 @@ Career domain (v2) - Búsqueda.
 NOTE: Replaces the legacy `models/networking.py` (deleted), whose columns
 did not match the real `networking_contacts` table.
 """
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, CheckConstraint
+from sqlalchemy import Column, Date, Integer, String, Text, DateTime, ForeignKey, CheckConstraint
 from sqlalchemy.sql import func
 from database import Base
 
@@ -41,6 +41,16 @@ class NetworkingContact(Base):
     contact_status = Column(String(30), default="pending", nullable=True, index=True)
     how_originated = Column(Text, nullable=True)
     notes = Column(Text, nullable=True)
+
+    # use_alter: target_companies.weak_tie_contact_id ya apunta de vuelta a esta tabla.
+    target_company_id = Column(
+        String(20),
+        ForeignKey("target_companies.id", ondelete="SET NULL", use_alter=True,
+                   name="fk_networking_contacts_target_company"),
+        nullable=True,
+        index=True,
+    )
+    identified_on = Column(Date, nullable=True, index=True)
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

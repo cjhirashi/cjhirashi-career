@@ -5,6 +5,8 @@ Career domain (v2) - Búsqueda.
 from sqlalchemy import Column, Integer, Text, String, DateTime, ForeignKey, CheckConstraint
 from sqlalchemy.sql import func
 from database import Base
+from services.vacancy_stage import PROCESS_STAGES
+from services.search_catalog import sql_in
 
 
 from services.id_generator import register_id_listener
@@ -18,6 +20,7 @@ class Application(Base):
         CheckConstraint(
             "current_status IN ('applied', 'in_process', 'offer', 'rejected', 'archived')"
         ),
+        CheckConstraint(sql_in("stage", PROCESS_STAGES), name="ck_applications_stage"),
         CheckConstraint(
             "final_result IN ('offer_accepted', 'offer_rejected', 'rejected', 'negotiating')"
         ),
@@ -40,6 +43,15 @@ class Application(Base):
 
     notes = Column(Text, nullable=True)
 
+    # --- Plan con avance calculado (spec 015) ---
+    channel = Column(String(20), nullable=True)
+    market_segment_id = Column(String(20), ForeignKey("market_segments.id", ondelete="SET NULL"), nullable=True)
+    # Foto al postular: compatibilidad y contacto que había en ese momento.
+    fit_at_apply = Column(Integer, nullable=True)
+    contact_at_apply = Column(String(20), ForeignKey("networking_contacts.id", ondelete="SET NULL"), nullable=True)
+    # Etapa canónica; `vacancies.process_stage` la refleja.
+    stage = Column(String(30), nullable=True, index=True)
+    origin = Column(String(20), nullable=False, default="manual", server_default="manual")
 
     # --- Auditoría temporal ---
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
