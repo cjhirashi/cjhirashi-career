@@ -11,31 +11,47 @@ jobs:
     defaults:
       run:
         working-directory: cjhirashi-career-api
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: career_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d career_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt pytest pytest-asyncio httpx aiosqlite
-      - run: pytest tests/unit -q --tb=short
+      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install -r requirements.txt
+      # Las variables de la aplicación las fija tests/conftest.py; solo falta la base desechable.
+      - run: pytest -q
         env:
-          DATABASE_URL: sqlite+aiosqlite:///:memory:
-          SECRET_KEY: test-secret-key-minimum-32-characters-long
-          MINIO_ENDPOINT: localhost:9000
-          MINIO_ROOT_USER: minio
-          MINIO_ROOT_PASSWORD: minio123456789012345678
-          MINIO_BUCKET: test
-          MINIO_PUBLIC_URL: http://localhost:9000/test
+          TEST_DATABASE_URL: postgresql+asyncpg://test:test@127.0.0.1:5432/career_test
 
-  admin-build:
+  web:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [cjhirashi-career-admin, cjhirashi-career-portfolio]
     defaults:
       run:
-        working-directory: cjhirashi-career-admin
+        working-directory: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm ci
+      # package-lock.json no se versiona: se instala igual que en el Dockerfile.
+      - run: npm install
       - run: npm run build
+      - run: npx vitest run
