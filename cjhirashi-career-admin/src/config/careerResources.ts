@@ -45,6 +45,7 @@ export type FieldType =
   | 'code'
   | 'number'
   | 'date'
+  | 'time'
   | 'datetime'
   | 'boolean'
   | 'select'
@@ -647,6 +648,7 @@ export const searchPlansConfig: ResourceConfig = {
     { key: 'completion_percentage', label: 'Avance %', format: 'number' },
   ],
   fields: [
+    { name: 'name', label: 'Nombre del plan', type: 'text' },
     { name: 'period_start', label: 'Inicio de periodo', type: 'date' },
     { name: 'period_end', label: 'Fin de periodo', type: 'date' },
     { name: 'target_role_id', label: 'Rol objetivo', type: 'fk-select', fkResource: 'target-roles', fkLabelField: 'role_name' },
@@ -654,6 +656,9 @@ export const searchPlansConfig: ResourceConfig = {
     { name: 'target_interviews', label: 'Entrevistas objetivo', type: 'number' },
     { name: 'target_offers', label: 'Ofertas objetivo', type: 'number' },
     { name: 'completion_percentage', label: 'Porcentaje de avance', type: 'number' },
+    { name: 'weekly_capacity_hours', label: 'Horas disponibles por semana', type: 'number' },
+    { name: 'min_fit', label: 'Compatibilidad mínima para la meta', type: 'number' },
+    { name: 'strategy', label: 'Estrategia', type: 'textarea', fullWidth: true },
     {
       name: 'plan_status',
       label: 'Estado del plan',
@@ -689,6 +694,8 @@ export const searchPlansConfig: ResourceConfig = {
       },
     },
   ],
+  // El avance lo calcula la API a partir de lo registrado.
+  readOnlyFields: ['completion_percentage'],
 }
 
 export const networkingContactsConfig: ResourceConfig = {

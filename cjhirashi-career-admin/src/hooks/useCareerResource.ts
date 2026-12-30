@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { careerApi, ListParams } from '@/api/career'
 import { CareerEntity, SearchOverview, WeeklySearchMetrics } from '@/types/career'
+import type { PlanSummary, WeekReport } from '@/types/searchPlan'
 
 /**
  * Generic React Query wrapper around `careerApi` for a single career-domain
@@ -29,6 +30,16 @@ export function useCareerCount(resource: string, params: Pick<ListParams, 'searc
   })
 }
 
+// Partes de un plan de búsqueda: al guardarlas cambian sus reportes calculados.
+const PLAN_PART_RESOURCES = new Set([
+  'plan-goals',
+  'plan-channels',
+  'plan-blocks',
+  'plan-block-logs',
+  'plan-companies',
+  'follow-ups',
+])
+
 const PORTAL_CONFIG_RESOURCES = new Set(['portal-goals', 'portal-funnels', 'portal-annotations'])
 
 export function useCareerMutations<T = CareerEntity>(resource: string) {
@@ -42,6 +53,9 @@ export function useCareerMutations<T = CareerEntity>(resource: string) {
     // right away instead of waiting out useFkOptions's staleTime.
     if (resource === 'projects') {
       queryClient.invalidateQueries({ queryKey: ['fk-options', 'career', 'competencies'] })
+    }
+    if (PLAN_PART_RESOURCES.has(resource)) {
+      queryClient.invalidateQueries({ queryKey: careerQueryKey('search-plans') })
     }
     // Metas, embudos y anotaciones cambian lo que muestra el tablero de métricas; sin esto
     // se vería la versión anterior hasta que caduque la caché (5 min) o llegue el refresco.
@@ -94,3 +108,21 @@ export function useSearchOverview() {
   })
 }
 
+
+export function usePlanSummary(planId: string) {
+  return useQuery<PlanSummary>({
+    queryKey: careerQueryKey('search-plans', { summary: planId }),
+    queryFn: () => careerApi.planSummary(planId),
+    staleTime: 0,
+  })
+}
+
+export function usePlanWeek(planId: string, start?: string) {
+  return useQuery<WeekReport>({
+    queryKey: careerQueryKey('search-plans', { week: planId, start }),
+    queryFn: () => careerApi.planWeek(planId, start),
+    staleTime: 0,
+    // Sin plan activo la API responde 404: no es algo que reintentar.
+    retry: false,
+  })
+}

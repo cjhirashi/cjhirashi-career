@@ -6,11 +6,24 @@ import { fillWeeks } from './weekTrend'
  * Degradados del dashboard de búsqueda (estándar de gráficas: nada plano).
  * Son propios de este dashboard; CHART_COLORS sigue plano porque lo usa el portal.
  */
-const GRADIENTS = {
+export const GRADIENTS = {
   indigoCian: 'linear-gradient(90deg, #6366f1 0%, #06b6d4 100%)',
   cianVioleta: 'linear-gradient(90deg, #06b6d4 0%, #8b5cf6 100%)',
   violetaRosa: 'linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%)',
 } as const
+
+/** Barra de avance con degradado; `ratio` de 0 a 1. */
+export const GradientBar: React.FC<{ ratio: number; gradient?: string }> = ({
+  ratio,
+  gradient = GRADIENTS.indigoCian,
+}) => (
+  <div className="relative w-full h-2.5 rounded-full bg-slate-500/15 overflow-hidden">
+    <div
+      className="absolute inset-y-0 left-0 rounded-full"
+      style={{ width: `${Math.min(Math.max(ratio, 0), 1) * 100}%`, background: gradient }}
+    />
+  </div>
+)
 
 const STAGE_GRADIENTS = [GRADIENTS.indigoCian, GRADIENTS.cianVioleta, GRADIENTS.violetaRosa, GRADIENTS.violetaRosa]
 
@@ -42,12 +55,7 @@ export const FunnelBars: React.FC<{ funnel: SearchOverview['funnel']; rates: Kpi
               <span className="text-text-secondary break-words min-w-0">{stage.label}</span>
               <span className="text-text font-semibold mono">{stage.value}</span>
             </div>
-            <div className="relative w-full h-3 rounded-sm bg-glass overflow-hidden">
-              <div
-                className="absolute inset-y-0 left-0 rounded-sm"
-                style={{ width: `${(stage.value / max) * 100}%`, background: STAGE_GRADIENTS[i % STAGE_GRADIENTS.length] }}
-              />
-            </div>
+            <GradientBar ratio={stage.value / max} gradient={STAGE_GRADIENTS[i % STAGE_GRADIENTS.length]} />
           </div>
         )
       })}
@@ -76,7 +84,7 @@ export const TrendColumns: React.FC<{ weekly: WeeklySearchMetrics[] | undefined;
   const max = Math.max(...weeks.map((week) => week.applications), 1)
   return (
     <div>
-      <div className="flex items-end gap-2 h-44" role="img" aria-label="Postulaciones por semana, últimas 8 semanas">
+      <div className="flex items-end gap-1 sm:gap-2 h-44" role="img" aria-label="Postulaciones por semana, últimas 8 semanas">
         {weeks.map((week) => (
           <div key={week.weekStart} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full">
             <span className="text-text-secondary text-[11px] mono mb-1">{week.applications}</span>
@@ -94,7 +102,7 @@ export const TrendColumns: React.FC<{ weekly: WeeklySearchMetrics[] | undefined;
           </div>
         ))}
       </div>
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-1 sm:gap-2 mt-2">
         {weeks.map((week) => (
           <span key={week.weekStart} className="flex-1 min-w-0 text-center text-text-secondary text-[10px] truncate">
             {formatWeekLabel(week.weekStart)}
@@ -130,12 +138,7 @@ export const ChannelBars: React.FC<{ channels: PlatformResult[]; visibleLimit?: 
               {channel.applications} de {channel.vacancies}
             </span>
           </div>
-          <div className="relative w-full h-3 rounded-sm bg-glass overflow-hidden">
-            <div
-              className="absolute inset-y-0 left-0 rounded-sm"
-              style={{ width: `${(channel.applications / max) * 100}%`, background: GRADIENTS.violetaRosa }}
-            />
-          </div>
+          <GradientBar ratio={channel.applications / max} gradient={GRADIENTS.violetaRosa} />
         </div>
       ))}
       {withApplications.length > visibleLimit && (

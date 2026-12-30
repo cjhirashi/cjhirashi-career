@@ -5,6 +5,7 @@ import {
   SearchOverview,
   WeeklySearchMetrics,
 } from '@/types/career'
+import type { PlanSummary, WeekReport } from '@/types/searchPlan'
 
 /**
  * Generic client for the career-domain (v2) CRUD REST API.
@@ -107,6 +108,19 @@ export const careerApi = {
   weeklyMetrics: async (limit = 12): Promise<WeeklySearchMetrics[]> => {
     const response = await axiosInstance.get<WeeklySearchMetrics[]>('/career/metrics/weekly', {
       params: { limit },
+    })
+    return response.data
+  },
+
+  planSummary: async (planId: string): Promise<PlanSummary> => {
+    const response = await axiosInstance.get<PlanSummary>(`/career/search-plans/${planId}/summary`)
+    return response.data
+  },
+
+  /** `planId` admite «active»; `start` es cualquier día de la semana (por omisión, la actual). */
+  planWeek: async (planId: string, start?: string): Promise<WeekReport> => {
+    const response = await axiosInstance.get<WeekReport>(`/career/search-plans/${planId}/week`, {
+      params: { start },
     })
     return response.data
   },

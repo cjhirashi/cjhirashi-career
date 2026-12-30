@@ -21,8 +21,8 @@ const Mini: React.FC<{ label: string; value: React.ReactNode }> = ({ label, valu
 /**
  * Contenido de «Más detalle»: lo que antes vivía en el dashboard largo y en
  * «Métricas de Búsqueda». Sigue saliendo de search-overview; nada se captura aquí.
- * Se deja fuera la tasa de respuesta de empresas (incorrecta hasta corregirla)
- * y los segmentos de mercado (su contador es manual).
+ * Se deja fuera la tasa de respuesta de empresas (cuenta acuses; la humana tiene
+ * su propia tarjeta) y los segmentos de mercado (su contador es manual).
  */
 export const DashboardDetail: React.FC<{ overview: SearchOverview }> = ({ overview }) => (
   <div className="space-y-6">
@@ -116,8 +116,7 @@ export const DashboardDetail: React.FC<{ overview: SearchOverview }> = ({ overvi
             <Mini label="Ofertas objetivo" value={overview.active_search_plan.target_offers ?? '—'} />
           </div>
           <p className="text-text-secondary text-xs">
-            El avance del plan se captura a mano en la base y hoy vale{' '}
-            {overview.active_search_plan.completion_percentage}%. No se usa en el dashboard hasta que se calcule.
+            Avance calculado del plan: {overview.active_search_plan.completion_percentage}%.
           </p>
         </div>
       )}

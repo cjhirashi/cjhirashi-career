@@ -2,7 +2,13 @@ import React from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { SearchX } from 'lucide-react'
 import { CAREER_RESOURCES } from '@/config/careerResources'
-import { CareerResourceView } from '@/components/career/CareerResourceView'
+import { CareerResourceView, RecordPageProps } from '@/components/career/CareerResourceView'
+import { SearchPlanView } from '@/components/career/plan/SearchPlanView'
+
+/** Recursos cuyo registro tiene página propia en vez de la ficha genérica. */
+const RECORD_PAGES: Record<string, (page: RecordPageProps) => React.ReactNode> = {
+  'search-plans': (page) => <SearchPlanView key={page.item.id} {...page} />,
+}
 
 /**
  * Generic route for every career-domain (v2) resource: looks up the
@@ -32,7 +38,12 @@ export const CareerResourcePage: React.FC = () => {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <CareerResourceView key={config.key} config={config} listPath={`/career/${config.key}`} />
+      <CareerResourceView
+        key={config.key}
+        config={config}
+        listPath={`/career/${config.key}`}
+        renderRecordPage={RECORD_PAGES[config.key]}
+      />
     </div>
   )
 }

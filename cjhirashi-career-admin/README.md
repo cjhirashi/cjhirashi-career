@@ -6,7 +6,7 @@ SPA privada (puerto host 8002) con la que Carlos gestiona su carrera, los agente
 
 ## Qué incluye
 
-- **Panel y métricas**: dashboard, métricas de búsqueda (`/search-metrics`) y tablero de analítica del portafolio (`/metrics`, ver abajo).
+- **Panel y métricas**: dashboard de búsqueda de empleo (semana contra meta, horas, tasa de respuesta humana, seguimientos vencidos, embudo, tendencia y canales), vista de cada plan de búsqueda y tablero de analítica del portafolio (`/metrics`, ver abajo).
 - **Carrera**: vista genérica por recurso (`/career/:resourceKey/:recordSlug?`: identidad, competencias, evidencia, vacantes, aplicaciones, contactos, entrevistas, CVs, cartas…) y archivos (`/files`).
 - **Tareas** (`/tasks`): lista, kanban, calendario y Gantt.
 - **Plantillas y estilos de PDF** (`/agent/pdf-templates`, `/agent/pdf-template-styles`): las rutas conservan el prefijo `/agent` por compatibilidad.
@@ -42,6 +42,10 @@ Lee `/career/portal-metrics/*` (SPEC-0010). Arranca en los últimos 30 días, si
 - **Paneles:** desglose por pestañas (fuentes, páginas, ubicación con mapa, dispositivos; cada pestaña pide sus datos solo al abrirse), metas y embudo, recorridos y retención semanal, y calidad de los datos (muestra, porcentaje de bots y aviso si hay pocas visitas).
 - **Configuración (`/metrics/settings`, enlazada desde el tablero):** crea, edita y elimina metas, embudos y anotaciones. El usuario escribe valores simples (ruta, texto, segundos) y `configModel.ts` los traduce al diccionario `match` del servidor y los valida (un embudo necesita nombre y al menos 2 pasos). Al guardar se invalidan las consultas del tablero, que de otro modo mostraría la versión anterior hasta 5 minutos.
 - **Pruebas:** `src/tests/pages/MetricsPage.test.tsx`, `src/tests/api/portalAnalytics.test.ts`, `src/tests/components/portal/format.test.ts`, `src/tests/pages/PortalSettingsPage.test.tsx`, `src/tests/components/portal/configModel.test.ts`, `src/tests/hooks/useCareerMutationsPortal.test.tsx`.
+
+## Vista de un plan de búsqueda
+
+`/career/search-plans/{id}` tiene página propia (`components/career/plan/`): avance por semana, meta del periodo, canales y horas, agenda con «Hecho», empresas, seguimientos y lecciones. Las cifras llegan calculadas de `GET /career/search-plans/{id}/summary` y `/week`; el lápiz activa la edición de metas, canales, bloques, empresas y seguimientos, que reutiliza `ResourceForm`. Cambiar una meta que ya rigió semanas pasadas crea otra desde el lunes actual.
 
 ## Desarrollo, pruebas y despliegue
 

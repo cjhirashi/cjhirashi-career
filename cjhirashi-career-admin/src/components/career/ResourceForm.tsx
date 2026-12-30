@@ -301,6 +301,7 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({
           </div>
         )
       case 'date':
+      case 'time':
         return (
           <div key={field.name} className="form-group">
             <label htmlFor={commonProps.id} className="form-label">
@@ -309,7 +310,7 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({
             </label>
             <input
               {...commonProps}
-              type="date"
+              type={field.type}
               value={typeof value === 'string' ? value : ''}
               onChange={(e) => handleChange(field.name, e.target.value)}
               required={field.required}

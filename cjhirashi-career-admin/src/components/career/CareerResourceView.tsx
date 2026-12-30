@@ -298,6 +298,15 @@ const CodeBlockPre: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({ children
   )
 }
 
+export interface RecordPageProps {
+  item: CareerEntity
+  onBack: () => void
+  onEdit: () => void
+  onDelete: () => void
+  /** La ficha genérica con todos los campos del registro. */
+  details: React.ReactNode
+}
+
 interface CareerResourceViewProps {
   config: ResourceConfig
   pageSize?: number
@@ -313,6 +322,8 @@ interface CareerResourceViewProps {
   renderExtraRowAction?: (item: CareerEntity) => React.ReactNode
   /** Extra class applied to a row to highlight the current drill-down selection. */
   rowClassName?: (item: CareerEntity) => string
+  /** Página propia del registro abierto, en lugar de la ficha genérica. */
+  renderRecordPage?: (page: RecordPageProps) => React.ReactNode
   /** Table list URL. When set, opening a record appends `/{slug|id}` (e.g. `/agent/pdf-templates/cv-ats-optimizado`). */
   listPath?: string
 }
@@ -622,6 +633,7 @@ export const CareerResourceView: React.FC<CareerResourceViewProps> = ({
   renderExtraRowAction,
   rowClassName,
   listPath,
+  renderRecordPage,
 }) => {
   const navigate = useNavigate()
   const location = useLocation()
@@ -1183,6 +1195,20 @@ export const CareerResourceView: React.FC<CareerResourceViewProps> = ({
           <RecordView item={existing} fields={config.fields} resourceKey={config.key} />
         )}
       </SectionShell>
+    )
+  }
+
+  if (renderRecordPage && viewState === 'view' && activeItem) {
+    return (
+      <>
+        {renderRecordPage({
+          item: activeItem,
+          onBack: backToList,
+          onEdit: () => openEdit(activeItem),
+          onDelete: () => handleDelete(activeItem),
+          details: <RecordView item={activeItem} fields={config.fields} resourceKey={config.key} />,
+        })}
+      </>
     )
   }
 

@@ -21,6 +21,8 @@ export const toFormValue = (
     case 'date':
       // API returns "YYYY-MM-DD" already, but be defensive about datetimes.
       return typeof value === 'string' ? value.slice(0, 10) : ''
+    case 'time':
+      return typeof value === 'string' ? value.slice(0, 5) : ''
     case 'datetime':
       if (typeof value !== 'string') return ''
       // <input type="datetime-local"> needs "YYYY-MM-DDTHH:mm".
@@ -73,6 +75,7 @@ export const fromFormValue = (field: FieldConfig, raw: string | boolean): unknow
       return n
     }
     case 'date':
+    case 'time':
     case 'datetime':
       return str.trim() === '' ? null : str
     case 'string-array':

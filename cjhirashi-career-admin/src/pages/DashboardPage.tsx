@@ -1,11 +1,18 @@
 import React from 'react'
-import { Target, Briefcase, ClipboardList, Handshake, TrendingUp, Flag, Radar, Clock, Bell, Percent } from 'lucide-react'
+import { Target, Briefcase, ClipboardList, Handshake, TrendingUp, Radar } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useWeeklyMetrics, useSearchOverview, useCareerCount } from '@/hooks/useCareerResource'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { getErrorMessage } from '@/utils/errors'
 import { SectionCard } from '@/components/career/MetricsCharts'
-import { DataGap } from '@/components/career/dashboard/DataGap'
+import {
+  OverdueFollowUpsCard,
+  ResponseRateCard,
+  WeekGoalsCard,
+  WeekHoursCard,
+  WeekSelector,
+  useDashboardWeek,
+} from '@/components/career/dashboard/SearchWeek'
 import { FunnelBars, TrendColumns, ChannelBars } from '@/components/career/dashboard/DashboardCharts'
 import { DashboardDetail } from '@/components/career/dashboard/DashboardDetail'
 import { fillWeeks } from '@/components/career/dashboard/weekTrend'
@@ -80,6 +87,8 @@ export const DashboardPage: React.FC = () => {
   const { data: interviewsCount } = useCareerCount('interviews')
   const { data: contactsCount } = useCareerCount('networking-contacts')
 
+  const week = useDashboardWeek()
+
   const trendWeeks = fillWeeks(weeklyMetrics, 8)
   const hasAnyTrendRecord = trendWeeks.some((week) => week.hasRecord)
 
@@ -89,6 +98,7 @@ export const DashboardPage: React.FC = () => {
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-text">Dashboard</h1>
         <p className="text-text-secondary mt-2 break-words">Hola, {user?.full_name ?? 'Carlos'}</p>
+        <WeekSelector week={week} />
       </div>
 
       {/* Totales */}
@@ -104,17 +114,7 @@ export const DashboardPage: React.FC = () => {
 
       {!overviewLoading && !overviewError && overview && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Semana contra meta: las metas semanales todavía no existen en la base */}
-          <SectionCard
-            title="Semana contra meta"
-            subtitle="Cada barra se llena al llegar a la meta de la semana."
-            icon={Flag}
-          >
-            <DataGap
-              state="Sin dato"
-              reason="Las metas semanales todavía no existen en la base. Aparecerán cuando el plan de búsqueda las registre."
-            />
-          </SectionCard>
+          <WeekGoalsCard week={week} />
 
           {/* Embudo */}
           <SectionCard
@@ -148,9 +148,6 @@ export const DashboardPage: React.FC = () => {
                     <summary className="text-primary text-sm font-medium cursor-pointer min-h-[44px] flex items-center">
                       Ver tabla
                     </summary>
-                    <p className="text-text-secondary text-xs mb-2">
-                      La columna % Respuesta cuenta acuses automáticos y se corrige con el dato de respuestas humanas.
-                    </p>
                     <WeeklyTable weekly={weeklyMetrics ?? []} />
                   </details>
                 </div>
@@ -158,35 +155,11 @@ export const DashboardPage: React.FC = () => {
             </SectionCard>
           </div>
 
-          {/* Tasa de respuesta: sin dato hasta contar solo respuestas humanas */}
-          <SectionCard
-            title="Tasa de respuesta"
-            subtitle="Respuestas de personas por postulación. Un acuse automático no cuenta."
-            icon={Percent}
-          >
-            <DataGap
-              state="Sin dato"
-              reason="Hoy la cifra cuenta los acuses automáticos como respuestas. Se muestra cuando se cuente solo respuestas humanas registradas."
-            />
-          </SectionCard>
-
-          {/* Horas */}
-          <SectionCard
-            title="Horas de la semana"
-            subtitle="Tiempo registrado frente a las 18 h del plan."
-            icon={Clock}
-          >
-            <DataGap state="Sin registros" reason="Aún no hay bloques de tiempo registrados en el plan." />
-          </SectionCard>
-
-          {/* Seguimientos */}
-          <SectionCard
-            title="Seguimientos vencidos"
-            subtitle="Pendientes cuya fecha ya pasó sin cerrarse."
-            icon={Bell}
-          >
-            <DataGap state="—" reason="Todavía no existe la tabla de seguimientos; hoy viven en las notas de análisis." />
-          </SectionCard>
+          <ResponseRateCard />
+          <WeekHoursCard week={week} />
+          <div className="md:col-span-2">
+            <OverdueFollowUpsCard />
+          </div>
 
           {/* Canales de mercado */}
           <div className="md:col-span-2">
@@ -203,8 +176,8 @@ export const DashboardPage: React.FC = () => {
           <div className="md:col-span-2">
             <details className="group">
               <summary className="card cursor-pointer min-h-[44px] px-6 py-4 text-base font-semibold text-text list-none flex items-center justify-between">
-                Más detalle
-                <span className="text-text-secondary text-xs font-normal">Vacantes, aplicaciones, networking, empresas y plan</span>
+                <span className="whitespace-nowrap mr-3">Más detalle</span>
+                <span className="text-text-secondary text-xs font-normal text-right">Vacantes, aplicaciones, networking, empresas y plan</span>
               </summary>
               <div className="mt-6">
                 <DashboardDetail overview={overview} />

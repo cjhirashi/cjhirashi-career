@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent } from '../utils'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { useAuthStore } from '@/stores/authStore'
 import { careerApi } from '@/api/career'
+import { AxiosError } from 'axios'
+import { weekReport } from '../fixtures/searchPlan'
 import { SearchOverview } from '@/types/career'
 import { mockUser } from '../fixtures/mockData'
 import { fillWeeks, lastWeekStarts, mondayOf } from '@/components/career/dashboard/weekTrend'
@@ -83,6 +85,10 @@ describe('DashboardPage', () => {
     mockedCareerApi.weeklyMetrics.mockResolvedValue([])
     mockedCareerApi.searchOverview.mockResolvedValue(baseOverview)
     mockedCareerApi.count.mockResolvedValue(0)
+    mockedCareerApi.list.mockResolvedValue([])
+    mockedCareerApi.planWeek.mockRejectedValue(
+      new AxiosError('not found', '404', undefined, undefined, { status: 404 } as never),
+    )
   })
 
   describe('encabezado y totales', () => {
@@ -121,25 +127,69 @@ describe('DashboardPage', () => {
     })
   })
 
-  describe('semana contra meta y bloques sin dato', () => {
-    it('muestra Semana contra meta en Sin dato, porque las metas no existen', async () => {
+  describe('semana contra meta, horas, respuesta y seguimientos', () => {
+    it('sin plan activo lo dice en la semana y en las horas', async () => {
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Semana contra meta')).toBeInTheDocument())
-      expect(screen.getAllByText('Sin dato').length).toBeGreaterThanOrEqual(1)
+      await waitFor(() => expect(screen.getAllByText('Sin plan activo')).toHaveLength(2))
+      expect(screen.getByRole('button', { name: 'Semana siguiente' })).toBeDisabled()
     })
 
-    it('muestra la tasa de respuesta como Sin dato y no la cifra incorrecta', async () => {
+    it('muestra cada meta semanal con lo logrado y las horas como Sin registros', async () => {
+      mockedCareerApi.planWeek.mockResolvedValue(weekReport)
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Tasa de respuesta')).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByText('3 / 15')).toBeInTheDocument())
+      expect(screen.getByText('3 / 6')).toBeInTheDocument()
+      expect(screen.queryByText('3 / 7')).not.toBeInTheDocument()
+      expect(screen.getByText('Sin registros', { selector: 'p' })).toBeInTheDocument()
+    })
+
+    it('muestra las horas registradas frente a las del plan', async () => {
+      mockedCareerApi.planWeek.mockResolvedValue({ ...weekReport, hours: { logged: 4.5, planned: 18 } })
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('4.5 h')).toBeInTheDocument())
+      expect(screen.getByText('de 18 h')).toBeInTheDocument()
+    })
+
+    it('la tasa de respuesta queda en Sin dato mientras no haya mensajes clasificados', async () => {
+      mockedCareerApi.weeklyMetrics.mockResolvedValue([
+        {
+          week_start: '2026-12-28', applications_sent: 4, responses_received: 1,
+          response_rate_percentage: 25, interviews_scheduled: 0, offers: 0, rejections: 0,
+        },
+      ])
+      render(<DashboardPage />)
+      await waitFor(() =>
+        expect(
+          screen.getByText('Los mensajes de las postulaciones todavía no distinguen acuses de respuestas de personas.'),
+        ).toBeInTheDocument(),
+      )
       expect(screen.queryByText('30%')).not.toBeInTheDocument()
-      expect(screen.getAllByText('Sin dato').length).toBeGreaterThanOrEqual(2)
     })
 
-    it('muestra horas como Sin registros y seguimientos con guion', async () => {
+    it('calcula la tasa de respuesta de personas con la vista semanal', async () => {
+      mockedCareerApi.count.mockResolvedValue(5)
+      mockedCareerApi.weeklyMetrics.mockResolvedValue([
+        {
+          week_start: '2026-12-28', applications_sent: 8, responses_received: 1,
+          response_rate_percentage: 12.5, interviews_scheduled: 0, offers: 0, rejections: 0,
+        },
+      ])
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Horas de la semana')).toBeInTheDocument())
-      expect(screen.getByText('Sin registros')).toBeInTheDocument()
-      expect(screen.getByText('Seguimientos vencidos')).toBeInTheDocument()
+      await waitFor(() =>
+        expect(screen.getByText('1 de 8 postulaciones con respuesta de una persona o entrevista')).toBeInTheDocument(),
+      )
+    })
+
+    it('cuenta solo los seguimientos abiertos cuya fecha ya pasó', async () => {
+      mockedCareerApi.list.mockResolvedValue([
+        { id: 'fup-1', action: 'Escribir a Ana', due_on: '2020-01-05', done_at: null },
+        { id: 'fup-2', action: 'Ya hecho', due_on: '2020-01-05', done_at: '2020-01-06T00:00:00Z' },
+        { id: 'fup-3', action: 'Futuro', due_on: '2999-01-01', done_at: null },
+      ] as never)
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Escribir a Ana')).toBeInTheDocument())
+      expect(screen.queryByText('Ya hecho')).not.toBeInTheDocument()
+      expect(screen.queryByText('Futuro')).not.toBeInTheDocument()
     })
   })
 
