@@ -20,6 +20,11 @@ function PathProbe() {
 }
 
 vi.mock('@/api/career')
+// jsdom no puede dibujar Mermaid; cargar la librería real solo deja trabajo pesado
+// pendiente que consume el tiempo límite de la prueba siguiente.
+vi.mock('mermaid', () => ({
+  default: { initialize: vi.fn(), render: vi.fn(() => new Promise(() => {})) },
+}))
 
 const mockedCareerApi = vi.mocked(careerApi)
 

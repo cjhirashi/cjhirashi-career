@@ -8,6 +8,15 @@ subtipo: history
 > Append-only, orden cronológico inverso (lo más reciente arriba). Una entrada
 > Session-End por sesión, con el formato fijo de `method.md §10`.
 
+## [2026-12-30] Cierre de la batería: sin fallas ni pruebas saltadas
+- **Fase alcanzada:** prompt directo, solo pruebas.
+- **Admin:** la prueba de Mermaid cargaba la librería real y dejaba trabajo pendiente que hacía vencer a la siguiente; ahora se sustituye en esa prueba (las aserciones no cambian).
+- **API:** `test_auth_integration.py` (19 saltadas) apuntaba a `/api/v1/*`, rutas que ya no existen; actualizado a `/auth/*` y `/health` con códigos exactos.
+- **Gate:** verde con `--full`; API 575 passed, 0 skipped, cobertura 80.78 %.
+- **Sin desplegar:** los tres arreglos de producto de la entrada del 2026-12-29 (refresh, 401 sin token, reintento del Admin).
+- **Docs actualizadas:** ninguna — solo cambian pruebas.
+- **Modelos usados:** AIRA (claude-sonnet-5-6); sin subagentes.
+
 ## [2026-12-29] Suite del API en verde y compuerta abierta
 - **Fase alcanzada:** prompt directo de corrección (sin spec nueva): restaura contratos ya documentados.
 - **Fallas reales del producto:** `POST /auth/refresh` hacía `int(sub)` con IDs `usr-N` y respondía siempre 401; sin token la API respondía 403 (el contrato de `docs/API.md` es 401); el Admin reintentaba `/auth/refresh` sin fin ante un 401.
