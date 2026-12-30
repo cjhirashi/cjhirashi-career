@@ -31,7 +31,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
-      - run: pip install -r requirements.txt
+      # aiosqlite solo lo usan las pruebas, por eso no va en la imagen.
+      - run: pip install -r requirements.txt aiosqlite
       # Las variables de la aplicación las fija tests/conftest.py; solo falta la base desechable.
       - run: pytest -q
         env:
