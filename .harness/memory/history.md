@@ -439,3 +439,11 @@ subtipo: history
 - **Trampa:** en un worktree, usar el `venv_test` y el `node_modules` del portafolio de un clon con las dependencias completas.
 - **Modelos:** claude-sonnet-5-6.
 - **Docs actualizadas:** ADR-038, spec 015, READMEs de `src` y `models`.
+
+## [2026-12-30] Spec 015 — datos del plan en producción (F4)
+
+- **Qué:** respaldo, migración `a1c5e7f9b2d4`, carga del plan, `api` y `portfolio` desplegados; la integración del agente actualizada.
+- **Vuelta atrás:** imágenes `cjhirashi-career-api:pre-015` y `…-portfolio:pre-015` (el código anterior funciona con el esquema nuevo); datos, desde `respaldos/postgres_db-pre-015-*.dump`.
+- **Falta:** pantallas (F3) y reconstruir postulaciones tras el visto bueno.
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** tasks de la spec 015.

@@ -16,7 +16,7 @@ plan: ./plan.md
 - [x] F2 Canales con horas y resumen con todas las semanas.
 - [x] Docs (Art. 11): ADR-038, READMEs.
 - [ ] F3 Pantallas del Admin (móvil primero): Mi semana, Plan, Vacantes, Networking, Historial.
-- [ ] F4 Respaldo, migración y guion en producción, despliegue y prueba con el agente.
+- [x] F4 Respaldo, migración y guion en producción, despliegue y prueba con el agente (antes que F3, sin pantallas).
 
 ## Cobertura
 
