@@ -1,11 +1,10 @@
-import React, { Suspense } from 'react'
+import React from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 
 // Components
 import { PrivateRoute } from '@/components/PrivateRoute'
 import { Layout } from '@/components/Layout'
-import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -23,13 +22,6 @@ import { TasksPage } from '@/pages/TasksPage'
 import { AgentKeysPage } from '@/pages/AgentKeysPage'
 import { AgentPdfTemplatesPage } from '@/pages/AgentPdfTemplatesPage'
 import { AgentPdfTemplateStylesPage } from '@/pages/AgentPdfTemplateStylesPage'
-
-// Lazy: the only page that pulls in recharts (~100kB gzipped) - loading it
-// eagerly like the rest would add that weight to every page's first load,
-// not just this one.
-const SearchMetricsPage = React.lazy(() =>
-  import('@/pages/SearchMetricsPage').then((m) => ({ default: m.SearchMetricsPage }))
-)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -92,18 +84,8 @@ export const App: React.FC = () => {
             }
           />
 
-          <Route
-            path="/search-metrics"
-            element={
-              <PrivateRoute>
-                <Layout>
-                  <Suspense fallback={<LoadingSpinner fullScreen={false} message="Cargando métricas..." />}>
-                    <SearchMetricsPage />
-                  </Suspense>
-                </Layout>
-              </PrivateRoute>
-            }
-          />
+          {/* Métricas de Búsqueda se unió al Dashboard (sección «Más detalle») */}
+          <Route path="/search-metrics" element={<Navigate to="/dashboard" replace />} />
 
           <Route
             path="/files"

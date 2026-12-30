@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   BarChart3,
   FolderOpen,
-  LineChart,
   FileText,
   FileType,
   Palette,
@@ -37,7 +36,6 @@ const menuItems = [
   { label: 'Tareas', path: '/tasks', icon: ClipboardList, table: true as const, countKey: 'tasks' as const },
 ]
 
-const SEARCH_METRICS_DOMAIN_KEY = 'search'
 const PDF_DOMAIN_KEY = 'pdf'
 const SETTINGS_DOMAIN_KEY = 'settings'
 
@@ -241,17 +239,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle }) => {
 
                 {isOpen && isDomainExpanded && (
                   <div className="mt-1 space-y-0.5 mb-1">
-                    {domain.key === SEARCH_METRICS_DOMAIN_KEY && (
-                      <>
-                        <SidebarSubLink
-                          to="/search-metrics"
-                          label="Métricas de Búsqueda"
-                          icon={LineChart}
-                          active={isActive('/search-metrics')}
-                          onClick={closeMobileDrawer}
-                        />
-                      </>
-                    )}
                     {domain.resourceKeys.map((resourceKey) => {
                       const resource = CAREER_RESOURCES[resourceKey]
                       if (!resource) return null

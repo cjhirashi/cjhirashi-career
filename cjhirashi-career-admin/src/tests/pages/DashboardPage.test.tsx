@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '../utils'
+import { render, screen, waitFor, fireEvent } from '../utils'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { useAuthStore } from '@/stores/authStore'
 import { careerApi } from '@/api/career'
 import { SearchOverview } from '@/types/career'
 import { mockUser } from '../fixtures/mockData'
+import { fillWeeks, lastWeekStarts, mondayOf } from '@/components/career/dashboard/weekTrend'
 
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
@@ -84,34 +85,19 @@ describe('DashboardPage', () => {
     mockedCareerApi.count.mockResolvedValue(0)
   })
 
-  describe('rendering', () => {
-    it('should render dashboard page with title', () => {
+  describe('encabezado y totales', () => {
+    it('muestra el título y el saludo con el nombre', () => {
       render(<DashboardPage />)
-      expect(screen.getByText('Dashboard')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+      expect(screen.getByText('Hola, Demo User')).toBeInTheDocument()
     })
 
-    it('should display welcome message with user name', () => {
-      render(<DashboardPage />)
-      expect(screen.getByText(/Welcome back, Demo User!/i)).toBeInTheDocument()
-    })
-
-    it('should render quick stats section with real resource labels', () => {
-      render(<DashboardPage />)
-      expect(screen.getByText('Vacantes')).toBeInTheDocument()
-      expect(screen.getByText('Aplicaciones')).toBeInTheDocument()
-      expect(screen.getByText('Entrevistas')).toBeInTheDocument()
-      expect(screen.getByText('Contactos')).toBeInTheDocument()
-    })
-
-    it('should not render the Getting Started guide anymore', () => {
+    it('no muestra la guía de inicio', () => {
       render(<DashboardPage />)
       expect(screen.queryByText('Getting Started')).not.toBeInTheDocument()
-      expect(screen.queryByText('Set Your Professional Identity')).not.toBeInTheDocument()
     })
-  })
 
-  describe('quick stats cards', () => {
-    it('should render all four stat cards with counts from the API', async () => {
+    it('muestra los cuatro totales con las cifras de la API', async () => {
       mockedCareerApi.count.mockImplementation(async (resource) => {
         const counts: Record<string, number> = {
           vacancies: 30,
@@ -128,122 +114,185 @@ describe('DashboardPage', () => {
       expect(screen.getAllByText('8').length).toBeGreaterThan(0)
     })
 
-    it('should have a Lucide icon for each quick-stat card', () => {
+    it('usa una columna en móvil', () => {
       const { container } = render(<DashboardPage />)
-      const statCards = container.querySelectorAll('.stat-card')
-      expect(statCards.length).toBeGreaterThanOrEqual(4)
-      statCards.forEach((card) => {
-        expect(card.querySelector('svg')).toBeInTheDocument()
-      })
+      const totals = container.querySelector('.stat-card')?.parentElement
+      expect(totals).toHaveClass('grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4')
+    })
+  })
+
+  describe('semana contra meta y bloques sin dato', () => {
+    it('muestra Semana contra meta en Sin dato, porque las metas no existen', async () => {
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Semana contra meta')).toBeInTheDocument())
+      expect(screen.getAllByText('Sin dato').length).toBeGreaterThanOrEqual(1)
+    })
+
+    it('muestra la tasa de respuesta como Sin dato y no la cifra incorrecta', async () => {
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Tasa de respuesta')).toBeInTheDocument())
+      expect(screen.queryByText('30%')).not.toBeInTheDocument()
+      expect(screen.getAllByText('Sin dato').length).toBeGreaterThanOrEqual(2)
+    })
+
+    it('muestra horas como Sin registros y seguimientos con guion', async () => {
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Horas de la semana')).toBeInTheDocument())
+      expect(screen.getByText('Sin registros')).toBeInTheDocument()
+      expect(screen.getByText('Seguimientos vencidos')).toBeInTheDocument()
+    })
+  })
+
+  describe('tendencia por semana', () => {
+    it('muestra el aviso de actividad vacía cuando no hay ninguna semana con registro', async () => {
+      render(<DashboardPage />)
+      await waitFor(() =>
+        expect(screen.getByText('Aún no hay actividad de búsqueda registrada.')).toBeInTheDocument()
+      )
+    })
+
+    it('muestra la tabla detrás de «Ver tabla» cuando hay registros', async () => {
+      mockedCareerApi.weeklyMetrics.mockResolvedValue([
+        {
+          week_start: mondayOf(new Date()),
+          applications_sent: 3,
+          responses_received: 1,
+          response_rate_percentage: 33.3,
+          interviews_scheduled: 0,
+          offers: 0,
+          rejections: 0,
+        },
+      ])
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Ver tabla')).toBeInTheDocument())
+      expect(screen.getByText('% Respuesta')).toBeInTheDocument()
+      expect(screen.getAllByText('33.3%').length).toBeGreaterThan(0)
     })
   })
 
   describe('embudo de conversión', () => {
-    it('should render the funnel stage values and conversion-rate KPIs', async () => {
+    it('muestra las etapas y las tasas entre ellas', async () => {
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Embudo de Conversión')).toBeInTheDocument())
-      expect(screen.getByText('Vacantes → Aplicaciones')).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByText('Embudo de conversión')).toBeInTheDocument())
       expect(screen.getByText('40%')).toBeInTheDocument()
-      expect(screen.getByText('12 de 30')).toBeInTheDocument()
-      expect(screen.getByText('Tasa de Éxito Total')).toBeInTheDocument()
+      expect(screen.getByText(/12 de 30/)).toBeInTheDocument()
+      expect(screen.getByText(/Tasa de Éxito Total/)).toBeInTheDocument()
+    })
+
+    it('muestra el estado vacío cuando no hay vacantes', async () => {
+      mockedCareerApi.searchOverview.mockResolvedValue({
+        ...baseOverview,
+        funnel: baseOverview.funnel.map((stage) => ({ ...stage, value: 0 })),
+      })
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Aún no hay vacantes registradas.')).toBeInTheDocument())
     })
   })
 
-  describe('objetivos del plan de búsqueda', () => {
-    it('should render target-vs-actual progress for the active plan', async () => {
+  describe('canales de mercado', () => {
+    it('muestra los canales con aplicaciones', async () => {
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Objetivos del Plan de Búsqueda')).toBeInTheDocument())
-      expect(screen.getByText('CVs enviados')).toBeInTheDocument()
-      expect(screen.getByText('12 / 20')).toBeInTheDocument()
-      expect(screen.getAllByText('Entrevistas').length).toBeGreaterThan(0)
-      expect(screen.getByText('4 / 5')).toBeInTheDocument()
+      await waitFor(() => expect(screen.getByText('Canales de mercado')).toBeInTheDocument())
+      expect(screen.getByText('LinkedIn')).toBeInTheDocument()
+      expect(screen.getByText('8 de 20')).toBeInTheDocument()
     })
 
-    it('should show an empty state when there is no active plan', async () => {
+    it('muestra el estado vacío cuando ningún canal tiene aplicaciones', async () => {
+      mockedCareerApi.searchOverview.mockResolvedValue({ ...baseOverview, vacancies_by_platform: [] })
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Aún no hay aplicaciones por canal.')).toBeInTheDocument())
+    })
+
+    it('limita a 8 canales y permite ver todos', async () => {
+      const platforms = Array.from({ length: 10 }, (_, i) => ({
+        platform: `Canal ${i + 1}`,
+        vacancies: 10 + i,
+        applications: 10 - i,
+        interviews: 0,
+        offers: 0,
+        application_rate_percentage: 0,
+      }))
+      mockedCareerApi.searchOverview.mockResolvedValue({ ...baseOverview, vacancies_by_platform: platforms })
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Ver todos (10)')).toBeInTheDocument())
+      expect(screen.queryByText('Canal 9')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByText('Ver todos (10)'))
+      expect(screen.getByText('Canal 9')).toBeInTheDocument()
+    })
+  })
+
+  describe('más detalle', () => {
+    it('conserva vacantes, networking, empresas y plan dentro de Más detalle', async () => {
+      render(<DashboardPage />)
+      await waitFor(() => expect(screen.getByText('Más detalle')).toBeInTheDocument())
+      expect(screen.getByText('Tasa de Fit')).toBeInTheDocument()
+      expect(screen.getByText('Tasa de Oportunidad Generada')).toBeInTheDocument()
+      expect(screen.getByText('Plan de Búsqueda Activo')).toBeInTheDocument()
+      expect(screen.getByText('Empresas Diana')).toBeInTheDocument()
+    })
+
+    it('muestra el estado vacío del plan cuando no hay plan activo', async () => {
       mockedCareerApi.searchOverview.mockResolvedValue({ ...baseOverview, active_search_plan: null })
       render(<DashboardPage />)
       await waitFor(() =>
-        expect(screen.getByText('No hay un plan de búsqueda activo con metas definidas.')).toBeInTheDocument()
+        expect(screen.getByText('No hay ningún plan de búsqueda en progreso.')).toBeInTheDocument()
       )
     })
   })
 
-  describe('vacantes y networking', () => {
-    it('should render Vacantes KPIs and breakdowns', async () => {
+  describe('usuario', () => {
+    it('usa el nombre del usuario autenticado', () => {
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Tasa de Fit')).toBeInTheDocument())
-      expect(screen.getByText('85%')).toBeInTheDocument()
-      expect(screen.getByText('Tasa de Aplicación sobre Fit')).toBeInTheDocument()
+      expect(screen.getByText(/Demo User/)).toBeInTheDocument()
     })
 
-    it('should render Networking KPIs', async () => {
+    it('muestra el saludo con otro nombre', () => {
+      useAuthStore.setState({ user: { ...mockUser, full_name: 'John Doe' } })
       render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Tasa de Conversión de Contactos')).toBeInTheDocument())
-      expect(screen.getByText('Tasa de Oportunidad Generada')).toBeInTheDocument()
-    })
-
-    it('should render results by platform', async () => {
-      render(<DashboardPage />)
-      await waitFor(() => expect(screen.getByText('Vacantes por Plataforma')).toBeInTheDocument())
-    })
-
-    it('should show an empty state when no vacancy has a known platform/source', async () => {
-      mockedCareerApi.searchOverview.mockResolvedValue({ ...baseOverview, vacancies_by_platform: [] })
-      render(<DashboardPage />)
-      await waitFor(() =>
-        expect(screen.getByText('Aún no hay vacantes con plataforma u origen registrado.')).toBeInTheDocument()
-      )
+      expect(screen.getByText('Hola, John Doe')).toBeInTheDocument()
     })
   })
+})
 
-  describe('styling and structure', () => {
-    it('should have proper heading hierarchy', () => {
-      const { container } = render(<DashboardPage />)
-      const headings = container.querySelectorAll('h1, h2, h3')
-      expect(headings.length).toBeGreaterThan(0)
-    })
-
-    it('should have proper card styling', () => {
-      const { container } = render(<DashboardPage />)
-      const cards = container.querySelectorAll('.card')
-      expect(cards.length).toBeGreaterThan(0)
-    })
+describe('weekTrend', () => {
+  it('ubica cada fecha en el lunes de su semana (UTC)', () => {
+    expect(mondayOf(new Date('2026-12-30T12:00:00Z'))).toBe('2026-12-28')
+    expect(mondayOf(new Date('2026-12-28T00:00:00Z'))).toBe('2026-12-28')
+    expect(mondayOf(new Date('2026-12-27T23:59:00Z'))).toBe('2026-12-21')
   })
 
-  describe('responsive layout', () => {
-    it('should render grid layout for stats', () => {
-      const { container } = render(<DashboardPage />)
-      const grid = container.querySelector('.grid')
-      expect(grid).toBeInTheDocument()
-      expect(grid).toHaveClass('grid-cols-1', 'md:grid-cols-2', 'lg:grid-cols-4')
-    })
-
-    it('should have proper spacing', () => {
-      const { container } = render(<DashboardPage />)
-      // el bloque de encabezado (título + saludo) lleva `mb-8`
-      const header = container.querySelector('h1')?.closest('.mb-8')
-      expect(header).not.toBeNull()
-    })
+  it('devuelve las últimas N semanas, de la más antigua a la actual', () => {
+    const starts = lastWeekStarts(3, new Date('2026-12-30T12:00:00Z'))
+    expect(starts).toEqual(['2026-12-14', '2026-12-21', '2026-12-28'])
   })
 
-  describe('user context', () => {
-    it('should display authenticated user information', () => {
-      render(<DashboardPage />)
-      expect(screen.getByText(/Demo User/i)).toBeInTheDocument()
-    })
-
-    it('should handle different user names', () => {
-      useAuthStore.setState({
-        user: { ...mockUser, full_name: 'John Doe' },
-      })
-      render(<DashboardPage />)
-      expect(screen.getByText(/Welcome back, John Doe!/i)).toBeInTheDocument()
-    })
-
-    it('should handle null user gracefully', () => {
-      useAuthStore.setState({ user: null })
-      render(<DashboardPage />)
-      expect(screen.getByText(/Welcome back/i)).toBeInTheDocument()
-    })
+  it('rellena con ceros las semanas sin registro y suma las filas de una misma semana', () => {
+    const weeks = fillWeeks(
+      [
+        {
+          week_start: '2026-12-28',
+          applications_sent: 2,
+          responses_received: 1,
+          response_rate_percentage: 50,
+          interviews_scheduled: 0,
+          offers: 0,
+          rejections: 0,
+        },
+        {
+          week_start: '2026-12-29',
+          applications_sent: 1,
+          responses_received: 0,
+          response_rate_percentage: 0,
+          interviews_scheduled: 1,
+          offers: 0,
+          rejections: 0,
+        },
+      ],
+      3,
+      new Date('2026-12-30T12:00:00Z'),
+    )
+    expect(weeks.map((w) => w.weekStart)).toEqual(['2026-12-14', '2026-12-21', '2026-12-28'])
+    expect(weeks[0].hasRecord).toBe(false)
+    expect(weeks[2]).toMatchObject({ applications: 3, interviews: 1, hasRecord: true })
   })
 })
