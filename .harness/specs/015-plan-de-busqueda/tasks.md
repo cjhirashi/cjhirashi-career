@@ -15,7 +15,8 @@ plan: ./plan.md
 - [x] F2 Cálculo semanal, API, herramientas de agente y manifiesto.
 - [x] F2 Canales con horas y resumen con todas las semanas.
 - [x] Docs (Art. 11): ADR-038, READMEs.
-- [ ] F3 Pantallas del Admin (móvil primero): Mi semana, Plan, Vacantes, Networking, Historial.
+- [x] F3 Vista del registro de un plan (maqueta aprobada) y dashboard parte 2.
+- [ ] F3 Resto de pantallas: Mi semana, Vacantes, Networking, Historial.
 - [x] F4 Respaldo, migración y guion en producción, despliegue y prueba con el agente (antes que F3, sin pantallas).
 
 ## Cobertura

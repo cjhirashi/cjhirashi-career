@@ -447,3 +447,11 @@ subtipo: history
 - **Falta:** pantallas (F3) y reconstruir postulaciones tras el visto bueno.
 - **Modelos:** claude-sonnet-5-6.
 - **Docs actualizadas:** tasks de la spec 015.
+
+## [2026-12-30] Spec 015 — vista del plan y dashboard parte 2 (F3), y CI
+
+- **Qué:** página del registro de un plan en el Admin (`components/career/plan/`), dashboard con semana contra meta, horas, tasa de respuesta humana y seguimientos vencidos; `ci.yml` corregido (YAML inválido, Postgres desechable, `aiosqlite`, admin y portafolio) y comprobado en verde.
+- **Vuelta atrás:** imagen `cjhirashi-career-admin:pre-plan-vista`.
+- **Trampa:** `package-lock.json` no se versiona: en CI, `npm install` y no `npm ci`.
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** README del Admin, tasks de la spec 015.
