@@ -16,7 +16,7 @@ const STAGE_GRADIENTS = [GRADIENTS.indigoCian, GRADIENTS.cianVioleta, GRADIENTS.
 
 const formatWeekLabel = (isoDate: string): string => {
   const date = new Date(`${isoDate}T00:00:00Z`)
-  return date.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+  return date.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
 }
 
 /** Embudo: una barra por etapa, con la tasa de conversión entre etapas. */
