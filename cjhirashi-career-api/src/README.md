@@ -78,9 +78,11 @@ El avance se calcula, no se guarda. `services/plan_progress.py` (cálculo), `ser
 | Ruta | Devuelve |
 |------|----------|
 | `GET /career/search-plans/{id\|active}/week?start=` | meta, real e ids; agenda, horas, seguimientos, borradores, avisos |
-| `GET /career/search-plans/{id\|active}/summary` | semana contra semana, totales y canales |
+| `GET /career/search-plans/{id\|active}/summary` | todas las semanas con meta y real (`figures`, `figures_total`), totales, canales con horas y conversión |
 | `POST /career/search-plans/{id\|active}/weeks/{lunes}/close` | cierra la semana con su foto |
 
-CRUD: `plan-goals`, `plan-blocks`, `plan-block-logs`, `plan-companies`, `plan-weeks`, `follow-ups`. Carga de un plan aprobado y conciliación: `scripts/reconcile_search_plan.py --plan <id> --data <plan.json> --replaces <id>` (simulacro; `--apply` escribe). El JSON del plan es personal y vive fuera del repositorio.
+Los canales del plan y sus horas semanales son registros `plan-channels`; si suman más que `weekly_capacity_hours` se avisa (`channels_over_capacity`), sin corregirlo. La última semana absorbe un resto de menos de 4 días del periodo.
+
+CRUD: `plan-goals`, `plan-channels`, `plan-blocks`, `plan-block-logs`, `plan-companies`, `plan-weeks`, `follow-ups`. Carga de un plan aprobado y conciliación: `scripts/reconcile_search_plan.py --plan <id> --data <plan.json> --replaces <id>` (simulacro; `--apply` escribe). El JSON del plan es personal y vive fuera del repositorio.
 
 Tests: [../tests/README.md](../tests/README.md) · Migraciones: [../alembic/README.md](../alembic/README.md)

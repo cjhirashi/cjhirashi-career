@@ -16,7 +16,7 @@ from models.interview import Interview
 from models.networking_contact import NetworkingContact
 from models.search_plan import SearchPlan
 from models.search_plan_parts import (
-    FollowUp, PlanBlock, PlanBlockLog, PlanCompany, PlanGoal, PlanWeek,
+    FollowUp, PlanBlock, PlanBlockLog, PlanChannel, PlanCompany, PlanGoal, PlanWeek,
 )
 from models.target_company import TargetCompany
 from models.vacancy import Vacancy
@@ -30,6 +30,7 @@ class PlanData:
 
     plan: SearchPlan
     goals: list = field(default_factory=list)
+    channels: list = field(default_factory=list)
     blocks: list = field(default_factory=list)
     logs: list = field(default_factory=list)
     companies: list = field(default_factory=list)  # (PlanCompany, TargetCompany)
@@ -56,6 +57,8 @@ async def active_plan(db: AsyncSession, user_id: str) -> Optional[SearchPlan]:
 async def load(db: AsyncSession, user_id: str, plan: SearchPlan) -> PlanData:
     data = PlanData(plan=plan)
     data.goals = await _all(db, PlanGoal, user_id, PlanGoal.plan_id == plan.id)
+    channels = await _all(db, PlanChannel, user_id, PlanChannel.plan_id == plan.id)
+    data.channels = sorted(channels, key=lambda c: (c.position is None, c.position or 0, c.name))
     data.blocks = await _all(db, PlanBlock, user_id, PlanBlock.plan_id == plan.id)
     data.logs = await _all(db, PlanBlockLog, user_id, PlanBlockLog.block_id.in_([b.id for b in data.blocks]))
     links = await _all(db, PlanCompany, user_id, PlanCompany.plan_id == plan.id)
@@ -216,8 +219,27 @@ def goals_in_force(data: PlanData, week: date) -> list:
     return sorted(chosen.values(), key=lambda g: (g.scope != "week", order[g.metric]))
 
 
+def weeks_of(plan: SearchPlan) -> list:
+    """(monday, last day) of every week of the plan."""
+    today = calendar.today()
+    first = plan.period_start or today
+    return calendar.plan_weeks(first, plan.period_end or max(today, first))
+
+
+def week_end(plan: SearchPlan, week: date) -> date:
+    return dict(weeks_of(plan)).get(week, week + timedelta(days=6))
+
+
+def week_of(plan: SearchPlan, day: date) -> date:
+    """Monday of the plan week that holds `day`."""
+    for monday, last in weeks_of(plan):
+        if monday <= day <= last:
+            return monday
+    return calendar.monday_of(day)
+
+
 def goal_results(data: PlanData, week: date) -> list:
-    sunday = week + timedelta(days=6)
+    sunday = week_end(data.plan, week)
     results = []
     for goal in goals_in_force(data, week):
         first, last = week, sunday
@@ -239,8 +261,7 @@ def completion_of(results: list) -> Optional[int]:
 
 def elapsed_weeks(plan: SearchPlan) -> list:
     today = calendar.today()
-    first = plan.period_start or today
-    return calendar.weeks_between(first, min(today, plan.period_end or today))
+    return [monday for monday, _ in weeks_of(plan) if monday <= today]
 
 
 def _week_completion(data: PlanData, week: date) -> Optional[int]:
@@ -316,7 +337,7 @@ def _planned_hours(data: PlanData) -> float:
 
 
 def _warnings(data: PlanData, week: date) -> list:
-    sunday, today = week + timedelta(days=6), calendar.today()
+    sunday, today = week_end(data.plan, week), calendar.today()
     in_week = _applications_between(data, week, sunday)
     marks = {a.id: application_warnings(a, data.plan) for a in in_week}
     applied = {a.vacancy_id for a in data.applications}
@@ -337,8 +358,27 @@ def _warnings(data: PlanData, week: date) -> list:
     return [{"code": code, "message": message, "ids": ids} for code, message, ids in found if ids]
 
 
+def _channels(data: PlanData) -> dict:
+    return {
+        "channels": [{"id": c.id, "name": c.name, "weekly_hours": c.weekly_hours} for c in data.channels],
+        "channel_hours": sum(c.weekly_hours for c in data.channels),
+    }
+
+
+def _capacity_warning(data: PlanData) -> list:
+    """Says so, never adjusts the hours."""
+    capacity, total = data.plan.weekly_capacity_hours, _channels(data)["channel_hours"]
+    if not capacity or total <= capacity:
+        return []
+    return [{
+        "code": "channels_over_capacity",
+        "message": f"Los canales suman {total} h a la semana: {total - capacity} h más que las {capacity} disponibles",
+        "ids": [c.id for c in data.channels],
+    }]
+
+
 def week_report(data: PlanData, week: date) -> dict:
-    sunday = week + timedelta(days=6)
+    sunday = week_end(data.plan, week)
     results = goal_results(data, week)
     record = data.weeks.get(week)
     counted = set(_applications(data, week, sunday))
@@ -356,6 +396,7 @@ def week_report(data: PlanData, week: date) -> dict:
         "applications_not_counted": [a.id for a in _applications_between(data, week, sunday) if a.id not in counted],
         "agenda": _agenda(data, week),
         "hours": {"logged": measure(data, "hours", week, sunday)[0], "planned": _planned_hours(data)},
+        **_channels(data),
         "follow_ups": [
             {"id": f.id, "due_on": f.due_on, "action": f.action, "application_id": f.application_id,
              "contact_id": f.contact_id}
@@ -366,7 +407,7 @@ def week_report(data: PlanData, week: date) -> dict:
             {"id": m.id, "contact_id": m.contact_id, "state": m.state}
             for m in data.messages if m.state in ("draft", "approved")
         ],
-        "warnings": _warnings(data, week),
+        "warnings": _warnings(data, week) + _capacity_warning(data),
     }
 
 
@@ -383,18 +424,65 @@ def _by_channel(data: PlanData, first: date, last: date) -> dict:
     return channels
 
 
+# Columns of the week-by-week table.
+TABLE_METRICS = (
+    "vacancies_reviewed", "applications", "contacts_identified", "messages_sent", "companies_researched",
+)
+
+
+def _figures(data: PlanData, week: date, end: date, results: list, started: bool) -> dict:
+    goals = {(r["metric"], r["scope"]): r for r in results}
+    figures = {}
+    for metric in TABLE_METRICS:
+        weekly = goals.get((metric, "week"))
+        goal = weekly or goals.get((metric, "period"))
+        actual = None
+        if started:
+            actual = weekly["actual"] if weekly else measure(data, metric, week, end)[0]
+        figures[metric] = {
+            "target": goal["target"] if goal else None, "actual": actual,
+            "scope": goal["scope"] if goal else None,
+        }
+    return figures
+
+
+def _figures_total(weeks: list) -> dict:
+    """Adds up the rows; a period goal is counted once, not once per week."""
+    totals = {}
+    for metric in TABLE_METRICS:
+        rows = [week["figures"][metric] for week in weeks]
+        targets = [r["target"] for r in rows if r["target"] is not None]
+        scope = next((r["scope"] for r in reversed(rows) if r["scope"]), None)
+        target = (targets[-1] if scope == "period" else sum(targets)) if targets else None
+        totals[metric] = {
+            "target": target, "actual": sum(r["actual"] or 0 for r in rows), "scope": scope,
+        }
+    return totals
+
+
+def _summary_week(data: PlanData, week: date, end: date) -> dict:
+    today = calendar.today()
+    started = week <= today
+    record = data.weeks.get(week)
+    frozen = record.snapshot if record is not None and record.snapshot else None
+    results = frozen["goals"] if frozen else goal_results(data, week)
+    completion = frozen["completion_percentage"] if frozen else completion_of(results)
+    return {
+        "start": week,
+        "end": end,
+        "status": "future" if not started else "current" if today <= end else "past",
+        "closed": frozen is not None,
+        "completion_percentage": completion if started else None,
+        "goals": {
+            f"{r['metric']}:{r['scope']}": {"target": r["target"], "actual": r["actual"] if started else None}
+            for r in results
+        },
+        "figures": _figures(data, week, end, results, started),
+    }
+
+
 def summary_report(data: PlanData) -> dict:
-    weeks = []
-    for week in elapsed_weeks(data.plan):
-        record = data.weeks.get(week)
-        frozen = record.snapshot if record is not None and record.snapshot else None
-        results = frozen["goals"] if frozen else goal_results(data, week)
-        weeks.append({
-            "start": week,
-            "closed": frozen is not None,
-            "completion_percentage": frozen["completion_percentage"] if frozen else completion_of(results),
-            "goals": {f"{r['metric']}:{r['scope']}": {"target": r["target"], "actual": r["actual"]} for r in results},
-        })
+    weeks = [_summary_week(data, week, end) for week, end in weeks_of(data.plan)]
     today = calendar.today()
     first = data.plan.period_start or today
     last = data.plan.period_end or today
@@ -402,6 +490,9 @@ def summary_report(data: PlanData) -> dict:
         "plan": _plan_header(data.plan),
         "completion_percentage": completion_over(data),
         "weeks": weeks,
+        "figures_total": _figures_total(weeks),
+        **_channels(data),
+        "warnings": _capacity_warning(data),
         "totals": {metric: measure(data, metric, first, last)[0] for metric in GOAL_METRICS},
         "by_channel": _by_channel(data, first, last),
     }

@@ -35,6 +35,23 @@ class PlanGoalResponse(PlanGoalCreate, _Stored):
     pass
 
 
+class PlanChannelCreate(BaseModel):
+    plan_id: str
+    name: str = Field(..., min_length=1, max_length=100)
+    weekly_hours: int = Field(..., ge=0, le=168)
+    position: Optional[int] = None
+
+
+class PlanChannelUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    weekly_hours: Optional[int] = Field(None, ge=0, le=168)
+    position: Optional[int] = None
+
+
+class PlanChannelResponse(PlanChannelCreate, _Stored):
+    pass
+
+
 class PlanBlockCreate(BaseModel):
     plan_id: str
     weekday: int = Field(..., ge=0, le=6, description="0 = lunes")
@@ -149,6 +166,28 @@ class Warning_(BaseModel):
     ids: List[str]
 
 
+class ChannelHours(BaseModel):
+    id: str
+    name: str
+    weekly_hours: int
+
+
+class Figure(BaseModel):
+    target: Optional[int]
+    actual: Optional[float] = Field(None, description="Nulo en las semanas que aún no empiezan")
+    scope: Optional[GoalScope] = Field(None, description="period: la meta es de todo el plan, no de la semana")
+
+
+class SummaryWeek(BaseModel):
+    start: dt.date
+    end: dt.date
+    status: str = Field(..., description="past, current o future")
+    closed: bool
+    completion_percentage: Optional[int]
+    goals: Dict[str, Dict[str, Optional[float]]]
+    figures: Dict[str, Figure]
+
+
 class WeekReport(BaseModel):
     plan: PlanHeader
     week: Dict[str, Any]
@@ -157,6 +196,8 @@ class WeekReport(BaseModel):
     applications_not_counted: List[str]
     agenda: List[Dict[str, Any]]
     hours: Dict[str, float]
+    channels: List[ChannelHours]
+    channel_hours: int
     follow_ups: List[Dict[str, Any]]
     drafts: List[Dict[str, Any]]
     warnings: List[Warning_]
@@ -165,7 +206,11 @@ class WeekReport(BaseModel):
 class PlanSummary(BaseModel):
     plan: PlanHeader
     completion_percentage: Optional[int]
-    weeks: List[Dict[str, Any]]
+    weeks: List[SummaryWeek]
+    figures_total: Dict[str, Figure]
+    channels: List[ChannelHours]
+    channel_hours: int
+    warnings: List[Warning_]
     totals: Dict[str, float]
     by_channel: Dict[str, Dict[str, int]]
 

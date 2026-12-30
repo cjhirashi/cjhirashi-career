@@ -13,6 +13,7 @@ plan: ./plan.md
 - [x] F1 Modelo, migración aditiva y ensayo sobre copia.
 - [x] F1 Guion de carga y conciliación, ensayado sobre copia.
 - [x] F2 Cálculo semanal, API, herramientas de agente y manifiesto.
+- [x] F2 Canales con horas y resumen con todas las semanas.
 - [x] Docs (Art. 11): ADR-038, READMEs.
 - [ ] F3 Pantallas del Admin (móvil primero): Mi semana, Plan, Vacantes, Networking, Historial.
 - [ ] F4 Respaldo, migración y guion en producción, despliegue y prueba con el agente.
@@ -35,3 +36,4 @@ Pruebas en `tests/unit/test_search_plan_progress.py` (PT) y `tests/unit/test_car
 | RF-010 | F2 | CA (manifiesto y cobertura de rutas) | Pass |
 | RF-011 | F2 | PT `records_of_another_user_*` | Pass |
 | RF-012 | F1 | PT `reconcile_*`; ensayo sobre copia | Pass |
+| RF-013 | F2 | PT `plan_weeks_*`, `summary_lists_every_week_*` | Pass |

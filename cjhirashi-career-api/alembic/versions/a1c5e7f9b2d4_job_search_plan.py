@@ -51,6 +51,14 @@ def _new_tables() -> dict:
             sa.CheckConstraint(_in("scope", ("week", "period")), name="ck_plan_goals_scope"),
             sa.CheckConstraint("target > 0", name="ck_plan_goals_target"),
         ], ("plan_id",)),
+        "plan_channels": ("pch", [
+            _fk("plan_id", "search_plans.id"),
+            sa.Column("name", sa.String(100), nullable=False),
+            sa.Column("weekly_hours", sa.Integer, nullable=False),
+            sa.Column("position", sa.Integer),
+            sa.UniqueConstraint("plan_id", "name", name="uq_plan_channels_plan_name"),
+            sa.CheckConstraint("weekly_hours >= 0", name="ck_plan_channels_hours"),
+        ], ("plan_id",)),
         "plan_blocks": ("plb", [
             _fk("plan_id", "search_plans.id"),
             sa.Column("weekday", sa.Integer, nullable=False),

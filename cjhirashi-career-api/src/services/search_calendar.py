@@ -41,6 +41,19 @@ def weeks_between(first: date, last: date) -> list:
     return weeks
 
 
+# A trailing week with fewer days than this inside the plan is part of the previous one.
+MIN_DAYS_OF_A_WEEK = 4
+
+
+def plan_weeks(first: date, last: date) -> list:
+    """(monday, last day) of each week of a plan; nothing of the period is left out."""
+    mondays = weeks_between(first, last)
+    if len(mondays) > 1 and (last - mondays[-1]).days + 1 < MIN_DAYS_OF_A_WEEK:
+        mondays.pop()
+        return [(m, m + timedelta(days=6)) for m in mondays[:-1]] + [(mondays[-1], last)]
+    return [(m, m + timedelta(days=6)) for m in mondays]
+
+
 def minutes_between(start: Optional[time], end: Optional[time]) -> int:
     if start is None or end is None:
         return 0

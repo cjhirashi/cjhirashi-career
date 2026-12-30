@@ -1,5 +1,5 @@
 """
-Parts of a job-search plan (spec 015): goals, weekly agenda, logged hours,
+Parts of a job-search plan (spec 015): goals, channels, weekly agenda, logged hours,
 target companies, weekly reviews and follow-ups.
 """
 from sqlalchemy import (
@@ -42,6 +42,22 @@ class PlanGoal(_Owned, Base):
     target = Column(Integer, nullable=False)
     # Monday from which this goal applies; NULL = since the start of the plan.
     from_week = Column(Date, nullable=True)
+
+
+class PlanChannel(_Owned, Base):
+    """A channel of the plan and the weekly hours it takes."""
+
+    __tablename__ = "plan_channels"
+    __table_args__ = (
+        UniqueConstraint("plan_id", "name", name="uq_plan_channels_plan_name"),
+        CheckConstraint("weekly_hours >= 0", name="ck_plan_channels_hours"),
+    )
+
+    user_id = _fk("users.id")
+    plan_id = _fk("search_plans.id")
+    name = Column(String(100), nullable=False)
+    weekly_hours = Column(Integer, nullable=False)
+    position = Column(Integer, nullable=True)
 
 
 class PlanBlock(_Owned, Base):
@@ -115,7 +131,7 @@ class FollowUp(_Owned, Base):
 
 
 for _model, _prefix in (
-    (PlanGoal, "plg"), (PlanBlock, "plb"), (PlanBlockLog, "pbl"),
+    (PlanGoal, "plg"), (PlanChannel, "pch"), (PlanBlock, "plb"), (PlanBlockLog, "pbl"),
     (PlanCompany, "plc"), (PlanWeek, "plw"), (FollowUp, "fup"),
 ):
     register_id_listener(_model, _prefix)

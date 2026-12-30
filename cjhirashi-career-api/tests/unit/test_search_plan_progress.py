@@ -354,6 +354,7 @@ async def test_reconcile_loads_the_plan_once_and_creates_no_application(env):
     approved = {
         "name": "Rol", "capacity_hours": 2,
         "goals": [["vacancies_reviewed", "week", 3], ["interviews", "period", 1]],
+        "channels": [["Canal A", 3], ["Canal B", 2]],
         "agenda": [[0, "09:00", "11:00", "Canal"], [3, "15:00", "23:59", "Reservado", True]],
         "companies": {"1": ["acme"], "2": ["ausente"]},
     }
@@ -368,7 +369,7 @@ async def test_reconcile_loads_the_plan_once_and_creates_no_application(env):
         await db.commit()
     async with maker() as db:
         dry = await reconcile_script.reconcile(db, "spl-5", approved, "spl-4")
-    assert dry["blocks"] == 2 and len(dry["goals"]) == 2
+    assert dry["blocks"] == 2 and len(dry["goals"]) == 2 and len(dry["channels"]) == 2
     async with maker() as db:
         assert (await db.execute(text("select count(*) from plan_goals"))).scalar() == 0
         first = await reconcile_script.reconcile(db, "spl-5", approved, "spl-4", apply=True)
@@ -376,7 +377,7 @@ async def test_reconcile_loads_the_plan_once_and_creates_no_application(env):
     assert first["companies_not_found"] == ["ausente"] and first["companies"] == ["tco-1"]
     async with maker() as db:
         second = await reconcile_script.reconcile(db, "spl-5", approved, "spl-4", apply=True)
-        assert (second["goals"], second["blocks"], second["companies"]) == ([], 0, [])
+        assert (second["goals"], second["channels"], second["blocks"], second["companies"]) == ([], [], 0, [])
         old = await db.get(SearchPlan, "spl-4")
         assert (old.plan_status, old.lessons_learned) == ("cancelled", "se queda")
         assert (await db.execute(text("select count(*) from applications"))).scalar() == 0
@@ -384,3 +385,45 @@ async def test_reconcile_loads_the_plan_once_and_creates_no_application(env):
             "select sum(extract(epoch from end_time - start_time)) / 3600 from plan_blocks where not is_blocked"
         ))
         assert float(hours.scalar()) == 2
+
+
+@pytest.mark.requisito("RF-013")
+def test_plan_weeks_fold_a_stub_into_the_last_one():
+    weeks = calendar.plan_weeks(date(2030, 1, 1), date(2030, 1, 28))
+    assert [w for w, _ in weeks] == [date(2029, 12, 31), date(2030, 1, 7), date(2030, 1, 14), date(2030, 1, 21)]
+    assert weeks[-1][1] == date(2030, 1, 28)
+    assert calendar.plan_weeks(date(2030, 1, 7), date(2030, 1, 17))[-1] == (date(2030, 1, 14), date(2030, 1, 20))
+
+
+@needs_postgres
+@pytest.mark.requisito("RF-013")
+async def test_summary_lists_every_week_with_its_figures_and_the_channels_warn(env):
+    api, other, _ = env
+    plan = await _plan(api, weekly_capacity_hours=10)
+    await _goals(api, plan, vacancies_reviewed=5, applications=2)
+    await api.create("plan-goals", plan_id=plan["id"], metric="companies_researched", scope="period", target=3)
+    hours = [("Canal A", 6), ("Canal B", 4), ("Canal C", 3)]
+    for position, (name, value) in enumerate(hours):
+        await api.create("plan-channels", plan_id=plan["id"], name=name, weekly_hours=value, position=position)
+    await api.call("POST", "plan-channels", 409, json={"plan_id": plan["id"], "name": "Canal A", "weekly_hours": 1})
+    await other.call("POST", "plan-channels", 422, json={"plan_id": plan["id"], "name": "x", "weekly_hours": 1})
+    await api.create("vacancies", company="A", exact_role="R")
+    await api.create("target-companies", company_name="Acme", last_researched_at=str(TODAY))
+    company = (await api.get("target-companies"))[0]
+    await api.create("plan-companies", plan_id=plan["id"], target_company_id=company["id"])
+
+    summary = await api.get("search-plans/active/summary")
+    assert [w["status"] for w in summary["weeks"]] == ["current", "future", "future", "future"]
+    first, later = summary["weeks"][0]["figures"], summary["weeks"][1]["figures"]
+    assert first["vacancies_reviewed"] == {"target": 5, "actual": 1, "scope": "week"}
+    assert first["companies_researched"] == {"target": 3, "actual": 1, "scope": "period"}
+    assert first["messages_sent"] == {"target": None, "actual": 0, "scope": None}
+    assert later["applications"] == {"target": 2, "actual": None, "scope": "week"}
+    total = summary["figures_total"]
+    assert total["vacancies_reviewed"] == {"target": 20, "actual": 1, "scope": "week"}
+    assert total["companies_researched"] == {"target": 3, "actual": 1, "scope": "period"}
+    assert [c["name"] for c in summary["channels"]] == [name for name, _ in hours]
+    assert (summary["channel_hours"], summary["plan"]["weekly_capacity_hours"]) == (13, 10)
+    assert [w["code"] for w in summary["warnings"]] == ["channels_over_capacity"]
+    week = await api.get("search-plans/active/week")
+    assert week["channel_hours"] == 13 and "channels_over_capacity" in [w["code"] for w in week["warnings"]]

@@ -4,8 +4,8 @@ Loads an approved search plan into the model of spec 015 and reconciles old rows
 
 The plan itself (goals, agenda, target companies) is personal data: it comes from a JSON file
 kept outside the repository, with `name`, `capacity_hours`, `goals` [[metric, scope, target]],
-`agenda` [[weekday (0 = Monday), start, end, activity, blocked?]] and `companies`
-{priority: [start of the company name]}.
+`channels` [[name, weekly hours]], `agenda` [[weekday (0 = Monday), start, end, activity, blocked?]]
+and `companies` {priority: [start of the company name]}.
 
 It only fills what is empty: no text is changed, nothing is deleted and no
 application is created (vacancies without one are listed for the owner to review).
@@ -30,7 +30,7 @@ from models.application import Application  # noqa: E402
 from models.application_interaction import ApplicationInteraction  # noqa: E402
 from models.contact_interaction import ContactInteraction  # noqa: E402
 from models.search_plan import SearchPlan  # noqa: E402
-from models.search_plan_parts import PlanBlock, PlanCompany, PlanGoal  # noqa: E402
+from models.search_plan_parts import PlanBlock, PlanChannel, PlanCompany, PlanGoal  # noqa: E402
 from models.search_platform import SearchPlatform  # noqa: E402
 from models.target_company import TargetCompany  # noqa: E402
 from models.vacancy import Vacancy  # noqa: E402
@@ -56,6 +56,11 @@ async def _load_plan(db, plan, approved, replaces, report):
         if (metric, scope) not in present:
             db.add(PlanGoal(user_id=user_id, plan_id=plan.id, metric=metric, scope=scope, target=target))
             report["goals"].append(f"{metric}:{scope}={target}")
+
+    if not await _all(db, PlanChannel, user_id, PlanChannel.plan_id == plan.id):
+        for position, (name, hours) in enumerate(approved.get("channels", [])):
+            db.add(PlanChannel(user_id=user_id, plan_id=plan.id, name=name, weekly_hours=hours, position=position))
+            report["channels"].append(f"{name}={hours}")
 
     if not await _all(db, PlanBlock, user_id, PlanBlock.plan_id == plan.id):
         for weekday, start, end, activity, *blocked in approved["agenda"]:
@@ -125,7 +130,7 @@ async def reconcile(db, plan_id: str, approved: dict, replaces: str | None = Non
     if plan is None:
         raise SystemExit(f"No existe el plan {plan_id}")
     report = {
-        "applied": apply, "plan": {}, "goals": [], "blocks": 0, "companies": [], "companies_not_found": [],
+        "applied": apply, "plan": {}, "goals": [], "channels": [], "blocks": 0, "companies": [], "companies_not_found": [],
         "contact_messages": {}, "application_messages": {}, "doubtful_contact_messages": [],
         "doubtful_application_messages": [], "platforms_linked": 0,
     }

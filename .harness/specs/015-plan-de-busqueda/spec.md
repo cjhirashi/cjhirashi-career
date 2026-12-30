@@ -47,5 +47,7 @@ producción (fase 4) quedan fuera.
   un `human_reply` o una entrevista.
 - **RF-010** Los agentes leen y escriben todo lo anterior por la integración existente (manifiesto).
 - **RF-011** Una referencia a un registro de otro usuario se rechaza.
+- **RF-013** Los canales del plan y sus horas semanales son datos (`plan-channels`); si superan la capacidad se avisa
+  sin corregir. El resumen lista todas las semanas del plan, con meta y real, y el total.
 - **RF-012** La carga de `spl-5` y la conciliación son un guion repetible, en simulacro por omisión; no crea
   postulaciones (las 19 vacantes sin postulación esperan el visto bueno del propietario).

@@ -432,3 +432,10 @@ subtipo: history
 - **Falta:** pantallas (fase 3); en producción, respaldo, migración, guion con `--apply`, despliegue y «Actualizar» la integración en Elbora (fase 4).
 - **Modelos:** claude-sonnet-5-6.
 - **Docs actualizadas:** ADR-038, READMEs de `src` y `models`.
+
+## [2026-12-30] Spec 015 — canales del plan y resumen con todas las semanas (RF-013)
+
+- **Qué:** tabla `plan_channels` (en la migración `a1c5e7f9b2d4`, aún sin aplicar), CRUD y manifiesto; el resumen lista todas las semanas con meta y real y el total; aviso si los canales superan la capacidad.
+- **Trampa:** en un worktree, usar el `venv_test` y el `node_modules` del portafolio de un clon con las dependencias completas.
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** ADR-038, spec 015, READMEs de `src` y `models`.

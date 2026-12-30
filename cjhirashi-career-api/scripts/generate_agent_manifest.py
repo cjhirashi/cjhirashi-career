@@ -40,13 +40,14 @@ Publicar (lo público cambia al instante, hazlo solo cuando lo pidan):
 - Imágenes: sube con `career_subir_archivo` y pon el `download_url` en `image_url`, `photo_url` o `hero_photo_url`.
 
 Plan de búsqueda (el avance se calcula; nunca lo escribas ni pongas cifras a mano):
-- Las cifras de la semana o del plan salen de `career_plan_semana` y `career_plan_resumen` (plan_id o "active"); cada meta trae meta, real e ids.
+- Las cifras de la semana o del plan salen de `career_plan_semana` y `career_plan_resumen` (plan_id o "active"); cada meta trae meta, real e ids. El resumen trae además todas las semanas (figures: meta y real; real nulo si no ha empezado), figures_total, channels y channel_hours.
+- Los canales del plan y sus horas son registros plan-channels, no texto. Si channel_hours pasa de weekly_capacity_hours, avisa; no cambies las horas por tu cuenta.
 - Registra toda vacante revisada, también la descartada (evaluation do_not_apply + discard_reason).
 - Postular = crear en applications (channel: cold, relational, recruiter, inbound); la etapa se cambia ahí (`stage`) y la vacante la refleja. Con compatibilidad baja o sin contacto se guarda con `warnings`: díselo a la persona.
 - Mensajes a contactos (contact-interactions): se crean `state` draft; approved cuando la persona apruebe; sent solo cuando de verdad se envió. La respuesta recibida es otro registro con direction in. Comentarios en redes: kind comment (no cuentan).
 - Respuestas a una postulación (application-interactions): kind submission, auto_ack (acuse automático, no cuenta como respuesta), human_reply o rejection.
 - plan-goals: plan_id*, metric* (vacancies_reviewed, applications, contacts_identified, messages_sent, new_conversations, recruiters_approached, companies_researched, interviews, hours), target*, scope (week, period), from_week (lunes); para cambiar una meta crea otra con from_week.
-- plan-blocks: plan_id*, weekday* (0 lunes), start_time*, end_time*, activity*. plan-block-logs («Hecho»): block_id*, date, minutes. plan-companies: plan_id*, target_company_id*. plan-weeks: plan_id*, week_start*, review, adjustments. follow-ups: due_on*, action*, application_id o contact_id, done_at.
+- plan-channels: plan_id*, name*, weekly_hours*, position. plan-blocks: plan_id*, weekday* (0 lunes), start_time*, end_time*, activity*. plan-block-logs («Hecho»): block_id*, date, minutes. plan-companies: plan_id*, target_company_id*. plan-weeks: plan_id*, week_start*, review, adjustments. follow-ups: due_on*, action*, application_id o contact_id, done_at.
 
 Campos principales (* obligatorio al crear):
 - vacancies: company*, exact_role*, vacancy_url, source, posted_date, location, work_modality, seniority_level, salary_min, salary_max, required_skills[], fit_percentage, evaluation (apply, do_not_apply, pending_review), process_stage (not_applied, applied, screening, hr_interview, technical_interview, technical_test, final_interview, offer, hiring_process, hired, rejected, withdrawn, no_response), priority, offer_summary, analysis_notes, found_date, discard_reason, target_company_id, search_platform_id, cv_version_id, contact_id.
@@ -193,7 +194,7 @@ def build() -> dict:
               "GET", "search-plans/{plan_id}/week",
               {"plan_id": _text('Id del plan o "active".'), "start": _text("AAAA-MM-DD de cualquier día de la semana; hoy si se omite.")},
               ["plan_id"], ["start"]),
-        _tool("plan_resumen", "Plan de búsqueda completo: cumplimiento, semana contra semana, totales y conversión por canal.",
+        _tool("plan_resumen", "Plan de búsqueda completo: todas las semanas con meta y real, total, canales con horas y conversión por canal.",
               "GET", "search-plans/{plan_id}/summary", {"plan_id": _text('Id del plan o "active".')}, ["plan_id"]),
         _tool("plan_cerrar_semana", "Cierra una semana con su revisión y guarda la foto de las cifras. No se reabre.",
               "POST", "search-plans/{plan_id}/weeks/{start}/close",

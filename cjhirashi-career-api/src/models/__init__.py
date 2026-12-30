@@ -32,7 +32,7 @@ from models.interview import Interview
 from models.contact_interaction import ContactInteraction
 from models.networking_activity import NetworkingActivity
 from models.search_plan_parts import (  # noqa: F401
-    FollowUp, PlanBlock, PlanBlockLog, PlanCompany, PlanGoal, PlanWeek,
+    FollowUp, PlanBlock, PlanBlockLog, PlanCompany, PlanGoal, PlanChannel, PlanWeek,
 )
 
 # Dominio 3: Presencia Digital

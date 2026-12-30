@@ -12,12 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from middleware.auth import get_current_user
 from models.search_plan import SearchPlan
-from models.search_plan_parts import FollowUp, PlanBlock, PlanBlockLog, PlanCompany, PlanGoal, PlanWeek
+from models.search_plan_parts import FollowUp, PlanBlock, PlanBlockLog, PlanChannel, PlanCompany, PlanGoal, PlanWeek
 from models.user import User
 from routes.career_common import build_crud_router
 from schemas.career_plan import (
     FollowUpCreate, FollowUpResponse, FollowUpUpdate,
     PlanBlockCreate, PlanBlockLogCreate, PlanBlockLogResponse, PlanBlockLogUpdate, PlanBlockResponse, PlanBlockUpdate,
+    PlanChannelCreate, PlanChannelResponse, PlanChannelUpdate,
     PlanCompanyCreate, PlanCompanyResponse, PlanCompanyUpdate,
     PlanGoalCreate, PlanGoalResponse, PlanGoalUpdate,
     PlanSummary, PlanWeekCreate, PlanWeekResponse, PlanWeekUpdate, WeekClose, WeekReport,
@@ -28,6 +29,7 @@ router = APIRouter(prefix="/career", tags=["Career - Search plan"])
 
 for _prefix, _model, _create, _update, _response, _name in (
     ("/plan-goals", PlanGoal, PlanGoalCreate, PlanGoalUpdate, PlanGoalResponse, "plan goal"),
+    ("/plan-channels", PlanChannel, PlanChannelCreate, PlanChannelUpdate, PlanChannelResponse, "plan channel"),
     ("/plan-blocks", PlanBlock, PlanBlockCreate, PlanBlockUpdate, PlanBlockResponse, "agenda block"),
     ("/plan-block-logs", PlanBlockLog, PlanBlockLogCreate, PlanBlockLogUpdate, PlanBlockLogResponse, "block log"),
     ("/plan-companies", PlanCompany, PlanCompanyCreate, PlanCompanyUpdate, PlanCompanyResponse, "plan company"),
@@ -60,7 +62,7 @@ async def week(
     db: AsyncSession = Depends(get_db),
 ):
     data = await _plan_data(db, current_user.id, plan_id)
-    return plan_progress.week_report(data, calendar.monday_of(start or calendar.today()))
+    return plan_progress.week_report(data, plan_progress.week_of(data.plan, start or calendar.today()))
 
 
 @router.get("/search-plans/{plan_id}/summary", response_model=PlanSummary, summary="Plan total and week by week")

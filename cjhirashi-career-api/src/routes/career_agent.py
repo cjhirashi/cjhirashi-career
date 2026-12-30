@@ -51,6 +51,7 @@ RESOURCES = (
     "search-platforms",
     "market-segments",
     "plan-goals",
+    "plan-channels",
     "plan-blocks",
     "plan-block-logs",
     "plan-companies",

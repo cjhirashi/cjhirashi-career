@@ -333,6 +333,13 @@ class PlanGoalRules(WriteRules):
         return changed and start < calendar.monday_of(calendar.today())
 
 
+class PlanChannelRules(WriteRules):
+    owned = {"plan_id": SearchPlan}
+
+    async def prepare(self, db, user_id, data, current):
+        return _without_nulls(data, "name", "weekly_hours")
+
+
 class PlanBlockRules(WriteRules):
     owned = {"plan_id": SearchPlan}
 
@@ -396,6 +403,7 @@ _RULES = {
     "contact-interactions": ContactInteractionRules(),
     "target-companies": TargetCompanyRules(),
     "plan-goals": PlanGoalRules(),
+    "plan-channels": PlanChannelRules(),
     "plan-blocks": PlanBlockRules(),
     "plan-block-logs": PlanBlockLogRules(),
     "plan-companies": PlanCompanyRules(),

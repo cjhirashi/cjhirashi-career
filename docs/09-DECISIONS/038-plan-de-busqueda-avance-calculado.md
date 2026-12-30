@@ -14,6 +14,7 @@ Las metas vivían en un JSON libre, el avance se capturaba a mano y la etapa de 
 - El avance **no se guarda**: `services/plan_progress.py` lo calcula por semana (lunes a domingo, `America/Mexico_City`) y devuelve los ids de cada cifra. Cerrar una semana guarda una foto.
 - La etapa se escribe en la postulación y la vacante la refleja.
 - Las reglas de escritura viven en `services/search_rules.py` y las usa `CareerRepository`, así valen para la API y para los agentes.
+- Los canales del plan son filas (`plan_channels`) y no párrafos: sus horas se suman y se comparan con la capacidad, que solo se avisa. La tabla semana a semana sale del resumen; la última semana absorbe un resto de menos de 4 días.
 - Solo cuentan los mensajes enviados; la respuesta es `human_reply` (o una entrevista).
 - Compatibilidad baja o falta de contacto marcan, no bloquean.
 - Migración solo aditiva; la carga del plan y la conciliación de datos viejos son un guion aparte (`scripts/reconcile_search_plan.py`), en simulacro por omisión.

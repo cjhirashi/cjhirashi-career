@@ -53,6 +53,7 @@ TABLE_PREFIXES: dict[str, str] = {
     "search_plans":               "spl",
     "search_platforms":           "spf",
     "plan_goals":                 "plg",
+    "plan_channels":              "pch",
     "plan_blocks":                "plb",
     "plan_block_logs":            "pbl",
     "plan_companies":             "plc",
