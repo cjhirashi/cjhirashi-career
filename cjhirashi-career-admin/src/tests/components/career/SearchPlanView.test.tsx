@@ -96,6 +96,19 @@ describe('SearchPlanView', () => {
     expect(api.update.mock.calls[0][2]).toHaveProperty('done_at')
   })
 
+  it('al editar empresa o seguimiento solo ofrece lo que se puede cambiar', async () => {
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'Editar plan' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar empresa Empresa Uno' }))
+    let dialog = screen.getByRole('dialog', { name: 'Editar empresa' })
+    expect(within(dialog).getByLabelText(/Prioridad/)).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText(/^Empresa/)).not.toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cerrar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Editar seguimiento Escribir a Ana' }))
+    dialog = screen.getByRole('dialog', { name: 'Editar seguimiento' })
+    expect(within(dialog).queryByText('Contacto')).not.toBeInTheDocument()
+  })
+
   it('el lápiz abre la edición y da de alta un canal en el plan', async () => {
     show()
     expect(screen.queryByText('+ Canal')).not.toBeInTheDocument()

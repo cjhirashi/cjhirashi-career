@@ -15,7 +15,7 @@ import { TABLE_METRICS, WeekProgressCard } from './WeekProgressCard'
 import {
   METRIC_LABELS, PLAN_STATUS_LABELS, byNumberThenId, longDate, mondayOfDay, num, periodLabel, todayCdmx,
 } from './planFormat'
-import { PLAN_PARTS } from './planResources'
+import { PLAN_PARTS, PLAN_PART_EDITS } from './planResources'
 
 /** De cada meta, la que rige la semana de `monday`: la de inicio más reciente. */
 export const goalsInForce = (goals: CareerEntity[], monday: string): CareerEntity[] => {
@@ -226,7 +226,7 @@ export const SearchPlanView: React.FC<RecordPageProps> = ({ item, onBack, onEdit
                       {company.priority != null && (
                         <span className="text-text-secondary text-xs whitespace-nowrap">Prioridad {num(company.priority)}</span>
                       )}
-                      {editing && <IconAction label={`Editar empresa ${label}`} onClick={() => open(PLAN_PARTS.company, company)} />}
+                      {editing && <IconAction label={`Editar empresa ${label}`} onClick={() => open(PLAN_PART_EDITS.company, company)} />}
                     </li>
                   )
                 })}
@@ -242,7 +242,7 @@ export const SearchPlanView: React.FC<RecordPageProps> = ({ item, onBack, onEdit
               followUps={followUpList.data ?? []}
               editing={editing}
               onAdd={() => setDialog({ config: PLAN_PARTS.followUp })}
-              onEdit={(followUp) => setDialog({ config: PLAN_PARTS.followUp, record: followUp })}
+              onEdit={(followUp) => setDialog({ config: PLAN_PART_EDITS.followUp, record: followUp })}
             />
 
             <PlanCard title="Lecciones del plan anterior" subtitle="Lo que este plan cambia.">

@@ -73,3 +73,14 @@ export const PLAN_PARTS = {
     },
   ]),
 }
+
+/** Al editar solo se ofrece lo que la API deja cambiar. */
+const without = (config: ResourceConfig, ...names: string[]): ResourceConfig => ({
+  ...config,
+  fields: config.fields.filter((field) => !names.includes(field.name)),
+})
+
+export const PLAN_PART_EDITS = {
+  company: without(PLAN_PARTS.company, 'target_company_id'),
+  followUp: without(PLAN_PARTS.followUp, 'contact_id', 'application_id'),
+}
