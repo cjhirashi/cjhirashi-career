@@ -5,7 +5,7 @@ estado: approved
 fecha: 2026-12-30
 feature_id: "015"
 anchor_mode: advisory
-anchor_commit: null
+anchor_commit: 8e10aa91
 covers:
   - .harness/specs/015-plan-de-busqueda/**
   - cjhirashi-career-api/src/models/search_plan*.py
