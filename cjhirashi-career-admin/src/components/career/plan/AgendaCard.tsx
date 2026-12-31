@@ -11,8 +11,10 @@ interface AgendaCardProps {
   planId: string
   agenda: AgendaDay[]
   editing: boolean
-  onAdd: () => void
-  onEdit: (block: CareerEntity) => void
+  onAdd?: () => void
+  onEdit?: (block: CareerEntity) => void
+  /** Solo los bloques de ese día, con opción de ver la semana completa. */
+  onlyDate?: string
 }
 
 const BlockRow: React.FC<{
@@ -51,11 +53,13 @@ const BlockRow: React.FC<{
   </li>
 )
 
-export const AgendaCard: React.FC<AgendaCardProps> = ({ planId, agenda, editing, onAdd, onEdit }) => {
+export const AgendaCard: React.FC<AgendaCardProps> = ({ planId, agenda, editing, onAdd, onEdit, onlyDate }) => {
+  const [wholeWeek, setWholeWeek] = useState(false)
   const { createMutation, deleteMutation } = useCareerMutations('plan-block-logs')
   const [error, setError] = useState<string | null>(null)
   const today = todayCdmx()
-  const days = agenda.filter((day) => day.blocks.length > 0)
+  const oneDay = Boolean(onlyDate) && !wholeWeek
+  const days = agenda.filter((day) => day.blocks.length > 0 && (!oneDay || day.date === onlyDate))
   const busy = createMutation.isPending || deleteMutation.isPending
 
   const toggle = (block: AgendaBlock, date: string) => {
@@ -77,7 +81,10 @@ export const AgendaCard: React.FC<AgendaCardProps> = ({ planId, agenda, editing,
     }) as unknown as CareerEntity
 
   return (
-    <PlanCard title="Agenda de la semana" subtitle="Tus bloques; cada uno se marca con «Hecho».">
+    <PlanCard
+      title={oneDay ? 'Bloques de hoy' : 'Agenda de la semana'}
+      subtitle="Tus bloques; cada uno se marca con «Hecho»."
+    >
       {error && (
         <p role="alert" className="text-red-600 dark:text-red-400 text-sm mb-2">
           {error}
@@ -100,7 +107,7 @@ export const AgendaCard: React.FC<AgendaCardProps> = ({ planId, agenda, editing,
                 onToggle={() => toggle(block, day.date)}
                 edit={
                   editing ? (
-                    <IconAction label={`Editar bloque ${block.activity}`} onClick={() => onEdit(record(block, day.weekday))} />
+                    <IconAction label={`Editar bloque ${block.activity}`} onClick={() => onEdit?.(record(block, day.weekday))} />
                   ) : undefined
                 }
               />
@@ -109,8 +116,15 @@ export const AgendaCard: React.FC<AgendaCardProps> = ({ planId, agenda, editing,
         </div>
       ))}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-text-secondary text-sm">{days.length === 0 ? 'Sin bloques todavía' : ''}</span>
-        <TextAction onClick={onAdd}>+ Bloque</TextAction>
+        <span className="text-text-secondary text-sm">
+          {days.length === 0 ? (oneDay ? 'Hoy no hay bloques' : 'Sin bloques todavía') : ''}
+        </span>
+        {onlyDate && (
+          <TextAction onClick={() => setWholeWeek((value) => !value)}>
+            {wholeWeek ? 'Ver solo hoy' : 'Ver toda la semana'}
+          </TextAction>
+        )}
+        {onAdd && <TextAction onClick={onAdd}>+ Bloque</TextAction>}
       </div>
     </PlanCard>
   )

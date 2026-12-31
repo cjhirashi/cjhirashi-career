@@ -10,6 +10,10 @@ const STATIC_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/metrics': 'Métricas',
   '/search-metrics': 'Métricas de Búsqueda',
+  '/search/week': 'Mi semana',
+  '/search/vacancies': 'Vacantes',
+  '/search/networking': 'Networking',
+  '/search/history': 'Historial',
   '/files': 'Archivos',
   '/tasks': 'Tareas',
   '/profile': 'Perfil',
@@ -20,6 +24,7 @@ const STATIC_TITLES: Record<string, string> = {
 // Prefix titles - for routes with an optional trailing param
 // (/career/:resourceKey/:recordSlug?, etc).
 const PREFIX_TITLES: [string, string][] = [
+  ['/search/networking/', 'Networking'],
   ['/agent/pdf-template-styles', 'Estilos PDF'],
   ['/agent/pdf-templates', 'Plantillas PDF'],
 ]

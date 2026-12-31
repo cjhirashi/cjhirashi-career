@@ -94,6 +94,8 @@ export interface JsonListConfig {
 }
 
 export interface FieldConfig {
+  /** No se ofrece al crear el registro. */
+  editOnly?: boolean
   name: string
   label: string
   type: FieldType
@@ -979,6 +981,8 @@ export const vacanciesConfig: ResourceConfig = {
       name: 'process_stage',
       label: 'Etapa del proceso',
       type: 'select',
+      // Una vacante nueva entra sin postular: la API rechaza otra etapa sin postulación.
+      editOnly: true,
       options: VACANCY_STAGE_OPTIONS,
       helpText:
         'Dónde va esta vacante en tu proceso. Puedes saltar o retroceder etapas. El estado (Por postular / En proceso / Cerrada) se calcula solo.',

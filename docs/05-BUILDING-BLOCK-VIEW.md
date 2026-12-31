@@ -44,6 +44,7 @@ SPA React 18 + Vite + TypeScript (Tailwind, React Query, Zustand, React Router, 
 | Área | Rutas | Contenido |
 |---|---|---|
 | Panel y métricas | `/dashboard`, `/metrics`, `/metrics/settings`, `/search-metrics` | KPIs de búsqueda; analítica del portafolio con comparación, filtros, metas, embudos y anotaciones |
+| Búsqueda | `/search/week`, `/search/vacancies`, `/search/networking/:contactId?`, `/search/history` | Semana contra meta, vacantes por etapa con «Postular», conversación por contacto y semana contra semana (spec 015) |
 | Carrera | `/career/:resourceKey/:recordSlug?`, `/files` | Vista genérica de cada recurso de carrera (`config/careerResources.ts`) y archivos |
 | Tareas | `/tasks` | Lista, kanban, calendario y Gantt |
 | Agentes | `/agent/chat`, `/agent/catalog`, `/agent/instructions`, `/agent/tools`, `/agent/memory`, `/agent/tasks`, `/agent/audit-log`, `/agent/metrics`, `/agent/pdf-templates`, `/agent/pdf-template-styles` | Chat, catálogo y configuración de agentes, memoria, tareas programadas, auditoría y plantillas de PDF |

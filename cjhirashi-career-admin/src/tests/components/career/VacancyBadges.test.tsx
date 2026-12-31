@@ -79,7 +79,9 @@ describe('Vacantes: badges de Estado y Etapa en la tabla', () => {
     render(<CareerResourceView config={CAREER_RESOURCES.vacancies} />)
     await screen.findByText('ACME')
     fireEvent.click(screen.getByRole('button', { name: 'Nuevo' }))
-    await screen.findByText('Etapa del proceso')
+    await screen.findByText('Notas de análisis')
+    // Una vacante nueva entra sin postular: el alta no ofrece etapa (spec 015, F3).
+    expect(screen.queryByText('Etapa del proceso')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Estado')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('En etapa desde')).not.toBeInTheDocument()
     expect(screen.queryByText('Estado de la aplicación')).not.toBeInTheDocument()

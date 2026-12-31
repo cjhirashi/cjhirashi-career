@@ -21,6 +21,14 @@ export interface SummaryWeek {
   end: string
   status: 'past' | 'current' | 'future'
   figures: Record<string, Figure>
+  closed: boolean
+  completion_percentage: number | null
+}
+
+export interface ChannelResult {
+  applications: number
+  responses: number
+  interviews: number
 }
 
 export interface PlanSummary {
@@ -28,6 +36,7 @@ export interface PlanSummary {
   weeks: SummaryWeek[]
   figures_total: Record<string, Figure>
   totals: Record<string, number>
+  by_channel: Record<string, ChannelResult>
 }
 
 export interface GoalResult {
@@ -36,6 +45,7 @@ export interface GoalResult {
   scope: 'week' | 'period'
   target: number
   actual: number
+  ids: string[]
 }
 
 export interface AgendaBlock {
@@ -59,4 +69,7 @@ export interface WeekReport {
   goals: GoalResult[]
   agenda: AgendaDay[]
   hours: { logged: number; planned: number }
+  applications_not_counted: string[]
+  drafts: { id: string; contact_id: string; state: string }[]
+  warnings: { code: string; message: string; ids: string[] }[]
 }

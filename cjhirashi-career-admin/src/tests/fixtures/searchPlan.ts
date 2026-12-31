@@ -34,15 +34,21 @@ export const planSummary: PlanSummary = {
     end: start,
     status: i === 0 ? 'current' : 'future',
     figures: figures(i === 0 ? 2 : null),
+    closed: false,
+    completion_percentage: i === 0 ? 40 : null,
   })),
   figures_total: figures(2, 4),
   totals: { interviews: 1 },
+  by_channel: {},
 }
 
 export const weekReport: WeekReport = {
   plan: planHeader,
   week: { start: '2026-12-28', end: '2027-01-03' },
-  goals: METRICS.map(([metric, target, scope], i) => ({ goal_id: `plg-${i}`, metric, scope, target, actual: 3 })),
+  goals: METRICS.map(([metric, target, scope], i) => ({ goal_id: `plg-${i}`, metric, scope, target, actual: 3, ids: [] })),
   agenda: [],
   hours: { logged: 0, planned: 0 },
+  applications_not_counted: [],
+  drafts: [],
+  warnings: [],
 }

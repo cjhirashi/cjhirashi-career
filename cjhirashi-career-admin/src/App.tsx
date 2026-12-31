@@ -22,6 +22,10 @@ import { TasksPage } from '@/pages/TasksPage'
 import { AgentKeysPage } from '@/pages/AgentKeysPage'
 import { AgentPdfTemplatesPage } from '@/pages/AgentPdfTemplatesPage'
 import { AgentPdfTemplateStylesPage } from '@/pages/AgentPdfTemplateStylesPage'
+import { MyWeekPage } from '@/pages/search/MyWeekPage'
+import { VacanciesPage } from '@/pages/search/VacanciesPage'
+import { NetworkingPage } from '@/pages/search/NetworkingPage'
+import { HistoryPage } from '@/pages/search/HistoryPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -86,6 +90,24 @@ export const App: React.FC = () => {
 
           {/* Métricas de Búsqueda se unió al Dashboard (sección «Más detalle») */}
           <Route path="/search-metrics" element={<Navigate to="/dashboard" replace />} />
+
+          {/* Pantallas del plan de búsqueda */}
+          {[
+            { path: '/search/week', page: <MyWeekPage /> },
+            { path: '/search/vacancies', page: <VacanciesPage /> },
+            { path: '/search/networking/:contactId?', page: <NetworkingPage /> },
+            { path: '/search/history', page: <HistoryPage /> },
+          ].map(({ path, page }) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <PrivateRoute>
+                  <Layout>{page}</Layout>
+                </PrivateRoute>
+              }
+            />
+          ))}
 
           <Route
             path="/files"

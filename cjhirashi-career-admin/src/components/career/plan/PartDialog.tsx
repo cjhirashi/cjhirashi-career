@@ -13,6 +13,24 @@ export interface PartRequest {
   presetValues?: Record<string, unknown>
   /** true: guardar crea otro registro en vez de modificar el abierto. */
   saveAsNew?: (payload: Record<string, unknown>) => Record<string, unknown> | null
+  /** Valores con los que abre un registro nuevo. */
+  defaults?: Record<string, unknown>
+  title?: string
+  note?: React.ReactNode
+  submitLabel?: string
+  canDelete?: boolean
+}
+
+/**
+ * Lo que viaja a la API: al crear, un campo vacío no se envía (rige el valor por
+ * omisión), y la hora escrita en el navegador sale con su zona.
+ */
+export const toRequest = (config: ResourceConfig, payload: Record<string, unknown>, creating: boolean) => {
+  const out = { ...payload }
+  for (const field of config.fields) {
+    if (field.type === 'datetime' && out[field.name]) out[field.name] = new Date(String(out[field.name])).toISOString()
+  }
+  return creating ? Object.fromEntries(Object.entries(out).filter(([, value]) => value !== null)) : out
 }
 
 /** Alta, edición y borrado de una parte del plan en una ventana. */
@@ -21,16 +39,22 @@ export const PartDialog: React.FC<PartRequest & { onClose: () => void }> = ({
   record,
   presetValues,
   saveAsNew,
+  defaults,
+  title: customTitle,
+  note,
+  submitLabel,
+  canDelete = true,
   onClose,
 }) => {
   const { createMutation, updateMutation, deleteMutation } = useCareerMutations(config.key)
   const [error, setError] = useState<string | null>(null)
   const done = { onSuccess: onClose, onError: (err: unknown) => setError(getErrorMessage(err)) }
   const noun = config.labelSingular.toLowerCase()
-  const title = record ? `Editar ${noun}` : `${config.genderFeminine ? 'Nueva' : 'Nuevo'} ${noun}`
+  const title = customTitle ?? (record ? `Editar ${noun}` : `${config.genderFeminine ? 'Nueva' : 'Nuevo'} ${noun}`)
 
-  const save = (payload: Record<string, unknown>) => {
+  const save = (values: Record<string, unknown>) => {
     setError(null)
+    const payload = toRequest(config, values, !record)
     if (!record) return createMutation.mutate(payload, done)
     const copy = saveAsNew?.(payload)
     if (copy) return createMutation.mutate(copy, done)
@@ -49,16 +73,18 @@ export const PartDialog: React.FC<PartRequest & { onClose: () => void }> = ({
           {error}
         </p>
       )}
+      {note}
       <ResourceForm
         config={config}
-        initialValues={record ?? { scope: 'week' }}
+        initialValues={record ?? { scope: 'week', ...defaults }}
+        submitLabel={submitLabel}
         presetValues={presetValues}
         onSubmit={save}
         onCancel={onClose}
         isSubmitting={createMutation.isPending || updateMutation.isPending}
         layout="stacked"
       />
-      {record && (
+      {record && canDelete && (
         <button type="button" onClick={remove} className="text-red-600 dark:text-red-400 text-sm font-medium min-h-[44px]">
           Eliminar
         </button>

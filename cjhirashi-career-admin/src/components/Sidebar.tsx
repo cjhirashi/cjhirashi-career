@@ -14,6 +14,13 @@ import {
   Settings,
   AlertTriangle,
   KeyRound,
+  CalendarCheck,
+  Briefcase,
+  Users,
+  History,
+  Target,
+  Search,
+  Radar,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -59,6 +66,16 @@ const PDF_LINKS: NavLink[] = [
 const SETTINGS_LINKS: NavLink[] = [
   { label: 'API keys de agentes', path: '/settings/agent-keys', icon: KeyRound },
   { label: 'Reportes de Falla', path: '/settings/error-reports', icon: AlertTriangle, countKey: 'errorsPending' },
+]
+
+const SEARCH_DOMAIN_KEY = 'job-search'
+
+const SEARCH_LINKS: NavLink[] = [
+  { label: 'Mi semana', path: '/search/week', icon: CalendarCheck },
+  { label: 'Vacantes', path: '/search/vacancies', icon: Briefcase },
+  { label: 'Networking', path: '/search/networking', icon: Users },
+  { label: 'Historial', path: '/search/history', icon: History },
+  { label: 'Plan', path: '/career/search-plans', icon: Target },
 ]
 
 const RecordCount: React.FC<{ count?: number }> = ({ count }) => {
@@ -212,6 +229,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle }) => {
             )}
           </Link>
         ))}
+
+        <NavAccordion
+          domainKey={SEARCH_DOMAIN_KEY}
+          label="Búsqueda"
+          icon={Radar}
+          links={SEARCH_LINKS}
+          isOpen={isOpen}
+          isExpanded={expandedDomain === SEARCH_DOMAIN_KEY}
+          onToggle={handleDomainToggle}
+          isActive={isActive}
+          counts={counts.nav}
+          onLinkClick={closeMobileDrawer}
+        />
 
         <div className="pt-2 mt-2 border-t border-border space-y-1">
           {CAREER_DOMAINS.map((domain) => {

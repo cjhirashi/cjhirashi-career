@@ -43,6 +43,17 @@ Lee `/career/portal-metrics/*` (SPEC-0010). Arranca en los últimos 30 días, si
 - **Configuración (`/metrics/settings`, enlazada desde el tablero):** crea, edita y elimina metas, embudos y anotaciones. El usuario escribe valores simples (ruta, texto, segundos) y `configModel.ts` los traduce al diccionario `match` del servidor y los valida (un embudo necesita nombre y al menos 2 pasos). Al guardar se invalidan las consultas del tablero, que de otro modo mostraría la versión anterior hasta 5 minutos.
 - **Pruebas:** `src/tests/pages/MetricsPage.test.tsx`, `src/tests/api/portalAnalytics.test.ts`, `src/tests/components/portal/format.test.ts`, `src/tests/pages/PortalSettingsPage.test.tsx`, `src/tests/components/portal/configModel.test.ts`, `src/tests/hooks/useCareerMutationsPortal.test.tsx`.
 
+## Pantallas de la búsqueda
+
+Menú «Búsqueda» (`pages/search/`, piezas en `components/career/search/`):
+
+- **Mi semana** (`/search/week`): una columna por meta (tocarla abre los registros), avisos, bloques de hoy, seguimientos y borradores por aprobar.
+- **Vacantes** (`/search/vacancies`): por etapa; «Postular» y «Descartar» desde la tarjeta.
+- **Networking** (`/search/networking`): contactos y conversación en línea de tiempo.
+- **Historial** (`/search/history`): semana contra semana, total, resultado por canal y cierre de semana.
+
+«Postular» y «Marcar enviado» solo anotan en Career: no envían nada a terceros.
+
 ## Vista de un plan de búsqueda
 
 `/career/search-plans/{id}` tiene página propia (`components/career/plan/`): avance por semana, meta del periodo, canales y horas, agenda con «Hecho», empresas, seguimientos y lecciones. Las cifras llegan calculadas de `GET /career/search-plans/{id}/summary` y `/week`; el lápiz activa la edición de metas, canales, bloques, empresas y seguimientos, que reutiliza `ResourceForm`. Cambiar una meta que ya rigió semanas pasadas crea otra desde el lunes actual.

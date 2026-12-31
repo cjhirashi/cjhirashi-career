@@ -54,9 +54,12 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({
   const visibleFields = useMemo(
     () =>
       config.fields.filter(
-        (f) => !config.readOnlyFields?.includes(f.name) && (!presetValues || !(f.name in presetValues))
+        (f) =>
+          !config.readOnlyFields?.includes(f.name) &&
+          (!presetValues || !(f.name in presetValues)) &&
+          (!f.editOnly || Boolean(initialValues?.id))
       ),
-    [config.fields, config.readOnlyFields, presetValues]
+    [config.fields, config.readOnlyFields, presetValues, initialValues?.id]
   )
 
   const [values, setValues] = useState<FormState>(() => buildInitialState(visibleFields, initialValues))

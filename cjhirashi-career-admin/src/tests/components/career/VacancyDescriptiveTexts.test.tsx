@@ -45,7 +45,7 @@ describe('RF-008 RF-009 RF-010: textos descriptivos de la vacante en el Admin', 
     render(<CareerResourceView config={CAREER_RESOURCES.vacancies} />)
     await screen.findByText('ACME')
     fireEvent.click(screen.getByRole('button', { name: 'Nuevo' }))
-    await screen.findByText('Etapa del proceso')
+    await screen.findByText('Notas de análisis')
     const areas = LABELS.map((l) => screen.getByLabelText(l, { exact: true }))
     for (const area of areas) expect(area.tagName).toBe('TEXTAREA')
     const all = Array.from(document.querySelectorAll('textarea'))

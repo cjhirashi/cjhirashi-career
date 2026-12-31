@@ -51,7 +51,8 @@ Dependencias: API (`models/vacancy.py`, `schemas/career_search.py`), Alembic, Ad
 - Un atributo **`process_stage_updated_at`** (fecha del último cambio de etapa), de
   sólo lectura, que mantiene la API.
 - Renombrar `application_status` → `process_stage`, con CHECK en BD y backfill.
-- Admin: columnas Estado y Etapa con badge; selector de etapa en el formulario.
+- Admin: columnas Estado y Etapa con badge; selector de etapa en el formulario (al crear no se ofrece desde la
+  spec 015: una vacante nueva entra sin postular).
   Detalle de UX → sección §8 (la aporta `experto-ux-ui`).
 
 ### Fuera de alcance

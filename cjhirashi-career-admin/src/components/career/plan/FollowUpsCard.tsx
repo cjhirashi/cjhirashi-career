@@ -13,9 +13,11 @@ export const FollowUpsCard: React.FC<{
   followUps: CareerEntity[]
   editing: boolean
   onAdd: () => void
-  onEdit: (item: CareerEntity) => void
-}> = ({ followUps, editing, onAdd, onEdit }) => {
-  const open = openFollowUps(followUps)
+  onEdit?: (item: CareerEntity) => void
+  /** Solo los que vencen hasta ese día (los vencidos entran). */
+  until?: string
+}> = ({ followUps, editing, onAdd, onEdit, until }) => {
+  const open = openFollowUps(followUps).filter((item) => !until || String(item.due_on) <= until)
   const { options: contacts } = useFkOptions(
     open.some((item) => item.contact_id) ? 'networking-contacts' : undefined,
     'name',
@@ -35,7 +37,7 @@ export const FollowUpsCard: React.FC<{
   return (
     <PlanCard
       title="Seguimientos"
-      subtitle="Pendientes con fecha límite."
+      subtitle={until ? 'Los que vencen en la semana o ya vencieron.' : 'Pendientes con fecha límite.'}
       action={<TextAction onClick={onAdd}>+ Seguimiento</TextAction>}
     >
       {error && (
@@ -60,7 +62,7 @@ export const FollowUpsCard: React.FC<{
                     {contact ? ` · ${contact}` : ''}
                   </p>
                 </div>
-                {editing && <IconAction label={`Editar seguimiento ${String(item.action)}`} onClick={() => onEdit(item)} />}
+                {editing && <IconAction label={`Editar seguimiento ${String(item.action)}`} onClick={() => onEdit?.(item)} />}
                 <TextAction
                   onClick={() => markDone(item)}
                   disabled={updateMutation.isPending}

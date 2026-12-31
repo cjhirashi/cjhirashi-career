@@ -40,6 +40,16 @@ const PLAN_PART_RESOURCES = new Set([
   'follow-ups',
 ])
 
+// Al escribir un registro de la búsqueda cambian los reportes del plan y los
+// recursos que la API refleja (etapa de la vacante, estado del contacto).
+const SEARCH_MIRRORS: Record<string, string[]> = {
+  vacancies: [],
+  applications: ['vacancies'],
+  'networking-contacts': [],
+  'contact-interactions': ['networking-contacts'],
+  interviews: [],
+}
+
 const PORTAL_CONFIG_RESOURCES = new Set(['portal-goals', 'portal-funnels', 'portal-annotations'])
 
 export function useCareerMutations<T = CareerEntity>(resource: string) {
@@ -56,6 +66,13 @@ export function useCareerMutations<T = CareerEntity>(resource: string) {
     }
     if (PLAN_PART_RESOURCES.has(resource)) {
       queryClient.invalidateQueries({ queryKey: careerQueryKey('search-plans') })
+    }
+    const mirrors = SEARCH_MIRRORS[resource]
+    if (mirrors) {
+      for (const key of ['search-plans', ...mirrors]) {
+        queryClient.invalidateQueries({ queryKey: careerQueryKey(key) })
+      }
+      queryClient.invalidateQueries({ queryKey: ['fk-options', 'career', resource] })
     }
     // Metas, embudos y anotaciones cambian lo que muestra el tablero de métricas; sin esto
     // se vería la versión anterior hasta que caduque la caché (5 min) o llegue el refresco.
@@ -114,6 +131,35 @@ export function usePlanSummary(planId: string) {
     queryKey: careerQueryKey('search-plans', { summary: planId }),
     queryFn: () => careerApi.planSummary(planId),
     staleTime: 0,
+    retry: false,
+  })
+}
+
+/** Todos los registros de un recurso (la API entrega 100 por página). */
+export function useCareerAll<T = CareerEntity>(resource: string, enabled = true) {
+  return useQuery({
+    queryKey: careerQueryKey(resource, { all: true }),
+    queryFn: async () => {
+      const rows: T[] = []
+      for (;;) {
+        const page = await careerApi.list<T>(resource, { skip: rows.length, limit: 100 })
+        rows.push(...page)
+        if (page.length < 100) return rows
+      }
+    },
+    enabled,
+  })
+}
+
+export function useCloseWeek(planId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ start, payload }: { start: string; payload: Record<string, unknown> }) =>
+      careerApi.closeWeek(planId, start, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: careerQueryKey('search-plans') })
+      queryClient.invalidateQueries({ queryKey: careerQueryKey('plan-weeks') })
+    },
   })
 }
 

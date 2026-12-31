@@ -125,6 +125,10 @@ export const careerApi = {
     return response.data
   },
 
+  closeWeek: async (planId: string, start: string, payload: Record<string, unknown>): Promise<void> => {
+    await axiosInstance.post(`/career/search-plans/${planId}/weeks/${start}/close`, payload)
+  },
+
   githubRepos: async (): Promise<GitHubRepo[]> => {
     const response = await axiosInstance.get<GitHubRepo[]>('/career/github/repos')
     return response.data

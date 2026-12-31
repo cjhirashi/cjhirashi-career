@@ -16,7 +16,7 @@ plan: ./plan.md
 - [x] F2 Canales con horas y resumen con todas las semanas.
 - [x] Docs (Art. 11): ADR-038, READMEs.
 - [x] F3 Vista del registro de un plan (maqueta aprobada) y dashboard parte 2.
-- [ ] F3 Resto de pantallas: Mi semana, Vacantes, Networking, Historial.
+- [x] F3 Resto de pantallas: Mi semana, Vacantes, Networking, Historial.
 - [x] F4 Respaldo, migración y guion en producción, despliegue y prueba con el agente (antes que F3, sin pantallas).
 
 ## Cobertura
@@ -38,3 +38,4 @@ Pruebas en `tests/unit/test_search_plan_progress.py` (PT) y `tests/unit/test_car
 | RF-011 | F2 | PT `records_of_another_user_*` | Pass |
 | RF-012 | F1 | PT `reconcile_*`; ensayo sobre copia | Pass |
 | RF-013 | F2 | PT `plan_weeks_*`, `summary_lists_every_week_*` | Pass |
+| RF-014 | F3 | `SearchPages.test.tsx` (admin); revisión en Chromium | Pass |

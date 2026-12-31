@@ -123,7 +123,6 @@ describe('SearchPlanView', () => {
         plan_id: 'spl-9',
         name: 'Eventos',
         weekly_hours: 2,
-        position: null,
       }),
     )
   })
