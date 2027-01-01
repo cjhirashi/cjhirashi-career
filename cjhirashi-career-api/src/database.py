@@ -48,6 +48,9 @@ async def get_db():
     """
     Dependency para obtener sesión de base de datos.
     Uso: db: AsyncSession = Depends(get_db)
+
+    El commit corre antes de enviar la respuesta (spec 016): un fallo al
+    confirmar responde 500. Depende de la versión de FastAPI fijada.
     """
     async with AsyncSessionLocal() as session:
         try:

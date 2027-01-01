@@ -1,5 +1,6 @@
 # Core Framework
-fastapi==0.104.1
+# 0.106-0.117 run `yield` dependency exit (the DB commit) before the response is sent.
+fastapi==0.106.0
 uvicorn[standard]==0.24.0
 python-multipart==0.0.6
 

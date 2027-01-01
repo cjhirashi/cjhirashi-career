@@ -50,7 +50,7 @@ Secuencias detalladas: [06-RUNTIME-VIEW.md](./06-RUNTIME-VIEW.md).
 | Capa | Tecnología | Versión |
 |---|---|---|
 | Portal y Admin | React + TypeScript + Vite, Tailwind, React Query, Zustand, React Router; Recharts en el Admin | React 18, Vite 5, TypeScript 5, Node 20 |
-| API | FastAPI + SQLAlchemy (async, asyncpg) + Alembic + Pydantic | FastAPI 0.104, SQLAlchemy 2.0, Python 3.11 (imagen) |
+| API | FastAPI + SQLAlchemy (async, asyncpg) + Alembic + Pydantic | FastAPI 0.106 (commit antes de responder, spec 016), SQLAlchemy 2.0, Python 3.11 (imagen) |
 | Autenticación | PyJWT (HS256, acceso 7 días, refresco 30) + bcrypt | PyJWT 2.8 |
 | PDF | WeasyPrint + plantillas HTML | WeasyPrint 69 |
 | Archivos | MinIO (cliente `minio`) | — |

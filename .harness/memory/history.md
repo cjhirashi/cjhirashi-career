@@ -455,3 +455,11 @@ subtipo: history
 - **Trampa:** `package-lock.json` no se versiona: en CI, `npm install` y no `npm ci`.
 - **Modelos:** claude-sonnet-5-6.
 - **Docs actualizadas:** README del Admin, tasks de la spec 015.
+
+## [2027-01-01] Spec 016 — commit antes de responder
+
+- **Qué:** `fastapi` 0.104.1 → 0.106.0; el commit de `get_db` corre antes de enviar la respuesta.
+- **Vuelta atrás:** imagen `cjhirashi-career-api:pre-016`; sin migración.
+- **Trampa:** `venv_test` local tiene otra versión de FastAPI; las pruebas se corren en la imagen de la API, con `aiosqlite` añadido.
+- **Modelos:** claude-sonnet-5-6.
+- **Docs actualizadas:** docs/01, ARCHITECTURE de la API, spec 016.

@@ -247,13 +247,8 @@ class CareerRepository(Generic[ModelType]):
         Create a row, forcing `user_id` from the authenticated user (never
         from payload).
 
-        Commits explicitly rather than relying on `database.get_db()`'s
-        post-response commit: that commit runs *after* the HTTP response has
-        already been sent to the client (it fires when the dependency's
-        AsyncExitStack is closed, which happens outside the ASGI `send()`
-        call), so a client issuing an immediate follow-up request can race
-        the commit and see stale/missing data. Explicit commit here
-        guarantees the write is durable before the response is returned.
+        Commits here so the row can be reloaded below; `database.get_db()`
+        would otherwise commit only when the request ends.
         """
         data = dict(data)
         data.pop("user_id", None)

@@ -34,7 +34,7 @@ La API es el **único escritor** de PostgreSQL en el ecosistema. Centraliza:
 - Archivos (MinIO), plantillas PDF
 - Endpoints públicos read-only para el Portal
 
-**Stack:** FastAPI 0.104 · SQLAlchemy 2.0 async · asyncpg · Pydantic v2 · Alembic
+**Stack:** FastAPI 0.106 · SQLAlchemy 2.0 async · asyncpg · Pydantic v2 · Alembic
 
 **Estado:** en producción — 18 routers registrados en `src/app.py`, 377 operaciones HTTP, 60 tablas y 58 migraciones Alembic. Los agentes de IA son externos (ADR-032); el subsistema Bedrock y Qdrant se retiraron el 2026-11-11 (ADR-033) y el descubrimiento de vacantes el 2026-11-12 (ADR-034).
 
