@@ -1,5 +1,6 @@
 """Pruebas de integración de autenticación contra las rutas vigentes (`/auth/*`, `/health`)."""
 import pytest
+from config import settings
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from app import app
@@ -81,13 +82,15 @@ class TestAuthIntegration:
         response = await async_client.post("/auth/refresh", json={})
         assert response.status_code == 422
 
-    async def test_register_new_user(self, async_client: AsyncClient):
+    async def test_register_new_user(self, async_client: AsyncClient, monkeypatch):
         """Register should create new user"""
+        monkeypatch.setattr(settings, "ALLOW_REGISTRATION", True)
         response = await async_client.post("/auth/register", json={"username": "newuser", "email": "newuser@example.com", "password": "SecurePassword123!", "full_name": "New User"})
         assert response.status_code == 201
 
-    async def test_register_duplicate_username(self, async_client: AsyncClient, test_user: User):
+    async def test_register_duplicate_username(self, async_client: AsyncClient, test_user: User, monkeypatch):
         """Register should reject duplicate username"""
+        monkeypatch.setattr(settings, "ALLOW_REGISTRATION", True)
         response = await async_client.post("/auth/register", json={"username": "testuser", "email": "another@example.com", "password": "SecurePassword123!", "full_name": "New User"})
         assert response.status_code == 400
 
