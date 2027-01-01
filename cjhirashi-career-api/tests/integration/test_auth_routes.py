@@ -9,6 +9,8 @@ from app import app
 from models import User
 from services.auth_service import AuthService
 from database import get_db
+from config import settings
+from sqlalchemy import select
 
 
 # Fixture para cliente de prueba
@@ -26,6 +28,10 @@ async def client(db_session: AsyncSession):
 
 class TestRegisterEndpoint:
     """Tests para POST /auth/register"""
+
+    @pytest.fixture(autouse=True)
+    def registro_abierto(self, monkeypatch):
+        monkeypatch.setattr(settings, "ALLOW_REGISTRATION", True)
 
     @pytest.mark.asyncio
     async def test_register_success(self, client):
@@ -111,6 +117,21 @@ class TestRegisterEndpoint:
         )
 
         assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_register_cerrado(client, db_session, monkeypatch):
+    """Con el registro apagado responde 403 y no crea la cuenta."""
+    monkeypatch.setattr(settings, "ALLOW_REGISTRATION", False)
+
+    response = await client.post(
+        "/auth/register",
+        json={"username": "cerrado", "email": "cerrado@example.com", "password": "Password123!"}
+    )
+
+    assert response.status_code == 403
+    found = await db_session.execute(select(User).where(User.username == "cerrado"))
+    assert found.scalar_one_or_none() is None
 
 
 class TestLoginEndpoint:

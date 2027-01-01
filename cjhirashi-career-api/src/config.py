@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "cjhirashi-career API"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
+    ALLOW_REGISTRATION: bool = False  # Alta de cuentas; cerrada por defecto
 
     # -------------------------------------------------------------------------
     # Subida de archivos (límites locales; almacenamiento real en MinIO)

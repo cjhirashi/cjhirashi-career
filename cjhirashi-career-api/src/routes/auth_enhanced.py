@@ -55,6 +55,12 @@ async def register(
     Raises:
         HTTPException 400: If username or email already exists
     """
+    if not settings.ALLOW_REGISTRATION:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Registration is disabled"
+        )
+
     repo = UserRepository(db)
 
     # Check if user already exists
