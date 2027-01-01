@@ -1,6 +1,6 @@
 # API REST — cjhirashi-career
 
-API central del ecosistema cjhirashi-career. Orquesta autenticación JWT, CRUD de carrera profesional (≈48 recursos bajo `/career`), Agent Bedrock (harness local), PDF, archivos (MinIO), analítica del portafolio, integraciones (GitHub) y endpoints públicos para el Portal. 294 operaciones HTTP, 60 modelos y 58 migraciones Alembic. El harness de agentes y Qdrant se retirarán de la API con la spec 009 (ADR-029; en curso, aún no aplicado).
+API central del ecosistema cjhirashi-career. Orquesta autenticación JWT, CRUD de carrera profesional (≈48 recursos bajo `/career`), PDF, archivos (MinIO), analítica del portafolio, integraciones (GitHub) y endpoints públicos para el Portal. 294 operaciones HTTP, 60 modelos y 58 migraciones Alembic.
 
 **URL base (Docker interno):** `http://cjhirashi-career-api:8000`  
 **URL base (local):** `http://localhost:8000`  
@@ -26,13 +26,11 @@ flowchart TB
 
     PG[(PostgreSQL)]
     MinIO[(MinIO)]
-    AWS[AWS Bedrock]
 
     Admin -->|JWT| Routes
     Portal -->|/public sin auth| Routes
     Models --> PG
     Services --> MinIO
-    Services --> AWS
 ```
 
 ---
@@ -59,7 +57,6 @@ Cada dominio tiene su README detallado en [`docs/sections/`](docs/sections/READM
 | Carrera — Búsqueda | `/career/*` | [career-search](docs/sections/career-search/README.md) |
 | Carrera — Presencia digital | `/career/*` | [career-digital](docs/sections/career-digital/README.md) |
 | Carrera — Métricas | `/career/metrics` | [career-metrics](docs/sections/career-metrics/README.md) |
-| Agent Bedrock | `/bedrock` | bedrock (retirado, ADR-033) |
 | Tareas del agente | `/agent-tasks` | [bedrock-tasks](docs/sections/bedrock-tasks/README.md) |
 | Plantillas PDF | `/pdf-templates` | [pdf-templates](docs/sections/pdf-templates/README.md) |
 | Estilos PDF | `/pdf-template-styles` | [pdf-template-styles](docs/sections/pdf-template-styles/README.md) |
@@ -137,7 +134,6 @@ Cada paquete Python describe **qué hace cada módulo** (no el contrato HTTP):
 | Raíz (`app.py`, `config.py`, `database.py`) | [src/README.md](src/README.md) |
 | `routes/` | [src/routes/README.md](src/routes/README.md) |
 | `services/` | [src/services/README.md](src/services/README.md) |
-| `services/bedrock/` | src/services/bedrock/README.md (retirado, ADR-033) |
 | `models/` | [src/models/README.md](src/models/README.md) |
 | `schemas/` | [src/schemas/README.md](src/schemas/README.md) |
 | `repositories/` | [src/repositories/README.md](src/repositories/README.md) |

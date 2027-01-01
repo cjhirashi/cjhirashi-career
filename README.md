@@ -9,7 +9,7 @@
 
 **cjhirashi-career** es la plataforma personal integrada de Carlos Jiménez Hirashi: un portafolio público profesional y un panel de administración privado para gestionar la carrera, ambos sobre una API central y una única fuente de verdad (PostgreSQL).
 
-> Estado a **2026-11-12**: los tres módulos de aplicación (`admin`, `portfolio`, `api`) corren en producción. Los agentes de IA son **externos** y entran por la API con el rol `agent` ([ADR-032](docs/09-DECISIONS/032-agentes-externos-y-bedrock-fuera-de-operacion.md)); el subsistema Bedrock y Qdrant se retiraron el 2026-11-11 ([ADR-033](docs/09-DECISIONS/033-retiro-del-subsistema-bedrock.md)) y el descubrimiento de vacantes el 2026-11-12 ([ADR-034](docs/09-DECISIONS/034-retiro-del-descubrimiento-de-vacantes.md)). El MCP Server (Canal 3) se retiró el 2026-09-04 ([ADR-023](docs/09-DECISIONS/023-retirar-mcp-server.md)).
+> Estado a **2026-11-12**: los tres módulos de aplicación (`admin`, `portfolio`, `api`) corren en producción. Los agentes de IA son **externos** y entran por la API con el rol `agent` ([ADR-032](docs/09-DECISIONS/032-agentes-externos-y-bedrock-fuera-de-operacion.md)) y el descubrimiento de vacantes se retiró el 2026-11-12 ([ADR-034](docs/09-DECISIONS/034-retiro-del-descubrimiento-de-vacantes.md)). El MCP Server (Canal 3) se retiró el 2026-09-04 ([ADR-023](docs/09-DECISIONS/023-retirar-mcp-server.md)).
 
 ---
 
@@ -33,7 +33,7 @@ Orquestación: `docker-compose.yml`, con la red Docker externa `net-cjhirashi-ca
 
 ## Qué hace cada módulo
 
-**Admin Panel**: panel y métricas de búsqueda; recursos de carrera (identidad, competencias, evidencia, vacantes, aplicaciones, networking, CVs y cartas); archivos; plantillas y estilos de PDF; mensajes de contacto; analítica del portafolio (tablero, metas, embudos, anotaciones); registro de errores; secciones del Admin configurables; y tareas. El panel conserva el área del subsistema de agentes Bedrock (catálogo, instrucciones, herramientas, memoria, auditoría, métricas y chat), fuera de operación ([ADR-032](docs/09-DECISIONS/032-agentes-externos-y-bedrock-fuera-de-operacion.md)).
+**Admin Panel**: panel y métricas de búsqueda; recursos de carrera (identidad, competencias, evidencia, vacantes, aplicaciones, networking, CVs y cartas); archivos; plantillas y estilos de PDF; mensajes de contacto; analítica del portafolio (tablero, metas, embudos, anotaciones); registro de errores; secciones del Admin configurables; y tareas.
 
 **Portal público** (9 páginas): Inicio, Sobre mí, Proyectos (y detalle), Blog (y entrada), Contacto (los mensajes llegan al Admin), Privacidad (con borrado de los datos propios del visitante) y 404. Incluye un rastreador de analítica con respeto a DNT/GPC.
 
@@ -43,10 +43,10 @@ Orquestación: `docker-compose.yml`, con la red Docker externa `net-cjhirashi-ca
 
 | Spec | Estado | Tema |
 |---|---|---|
-| 001 a 004, 007 | verified | Sidebar contextual, imágenes y configuración de agentes, herramientas y metodologías (001 a 004 quedaron sin efecto al retirarse el subsistema Bedrock, ADR-033), vacantes por etapa |
+| 001 a 004, 007 | verified | Sidebar contextual, imágenes y configuración de agentes, herramientas y metodologías (001 a 004 sin efecto, ADR-033), vacantes por etapa |
 | 006 | approved | Tablas y frontends del checklist de carrera |
 | 008, 011 | implemented | Descripción de empresa y puesto en vacantes; formulario de contacto al Admin |
-| 009 | superseded | Harness de agentes fuera de la API: sin efecto tras el retiro del subsistema Bedrock ([ADR-033](docs/09-DECISIONS/033-retiro-del-subsistema-bedrock.md)) |
+| 009 | superseded | Agentes fuera de la API: sin efecto (ADR-033) |
 | 010 | implemented | Analítica profesional del portafolio |
 
 La fuente de verdad del estado de cada spec es el `estado:` de su `spec.md` en `.harness/specs/`.
